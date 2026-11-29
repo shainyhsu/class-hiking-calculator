@@ -1080,22 +1080,32 @@ var CORE = (function () {
   // v86: remove isolated elevation spikes with a distance-weighted Hampel filter
   // before the 20 m resampling.  The old 3-point smoothing was index-based, so
   // its effective distance changed with each device's sampling interval.
+  var CE_CACHE = [];   // V123: the same track is cleaned up to six times while the page opens; keep the last four results
   function cleanElevationByDistance(raw) {
-    var n = raw.length, dist = [0], i, j, vals, med, dev, mad, lim, out = raw.map(function (p) { return { lat: p.lat, lon: p.lon, ele: p.ele, t: p.t }; });
-    for (i = 1; i < n; i++) dist.push(dist[i - 1] + hav(raw[i - 1].lat, raw[i - 1].lon, raw[i].lat, raw[i].lon));
+    var n = raw.length, h = 2166136261, i, p;
+    for (i = 0; i < n; i++) { p = raw[i]; h = Math.imul(h ^ ((p.lat * 1e7) | 0), 16777619); h = Math.imul(h ^ ((p.lon * 1e7) | 0), 16777619); h = Math.imul(h ^ (p.ele === null ? -1 : (p.ele * 100) | 0), 16777619); h = Math.imul(h ^ (p.t === undefined ? -2 : (+p.t) | 0), 16777619); }
+    var key = n + ':' + h, hit = null;
+    for (i = 0; i < CE_CACHE.length; i++) if (CE_CACHE[i].key === key && CE_CACHE[i].src.length === n && sameTrack(CE_CACHE[i].src, raw)) { hit = CE_CACHE[i]; break; }
+    if (!hit) { hit = { key: key, src: raw.map(copyPt), out: cleanElevationCore(raw) }; CE_CACHE.unshift(hit); if (CE_CACHE.length > 4) CE_CACHE.pop(); }
+    return hit.out.map(copyPt);   // callers get their own objects
+  }
+  function copyPt(p) { return { lat: p.lat, lon: p.lon, ele: p.ele, t: p.t }; }
+  function sameTrack(a, b) { for (var i = 0; i < a.length; i++) if (a[i].lat !== b[i].lat || a[i].lon !== b[i].lon || a[i].ele !== b[i].ele || +a[i].t !== +b[i].t && !(a[i].t === undefined && b[i].t === undefined)) return false; return true; }
+  function cleanElevationCore(raw) {   // V123: same rule as before (40 m window, median, MAD), with numeric sorts and the MAD read outward from the median
+    var n = raw.length, dist = new Float64Array(n), i, j, v, m, out = raw.map(copyPt), buf = new Float64Array(n);
+    for (i = 1; i < n; i++) dist[i] = dist[i - 1] + hav(raw[i - 1].lat, raw[i - 1].lon, raw[i].lat, raw[i].lon);
     for (var pass = 0; pass < 2; pass++) {
       for (i = 0; i < n; i++) {
-        if (out[i].ele === null || !isFinite(out[i].ele)) continue;
-        vals = [];
-        for (j = i; j >= 0 && dist[i] - dist[j] <= 40; j--) if (out[j].ele !== null && isFinite(out[j].ele)) vals.push(+out[j].ele);
-        for (j = i + 1; j < n && dist[j] - dist[i] <= 40; j++) if (out[j].ele !== null && isFinite(out[j].ele)) vals.push(+out[j].ele);
-        if (vals.length < 5) continue;
-        vals.sort(function (a, b) { return a - b; });
-        med = vals[Math.floor(vals.length / 2)];
-        dev = vals.map(function (v) { return Math.abs(v - med); }).sort(function (a, b) { return a - b; });
-        mad = dev[Math.floor(dev.length / 2)];
-        lim = Math.max(15, 6 * 1.4826 * mad);
-        if (Math.abs(out[i].ele - med) > lim) out[i].ele = med;
+        var e = out[i].ele;
+        if (e === null || !isFinite(e)) continue;
+        m = 0;
+        for (j = i; j >= 0 && dist[i] - dist[j] <= 40; j--) { v = out[j].ele; if (v !== null && isFinite(v)) buf[m++] = +v; }
+        for (j = i + 1; j < n && dist[j] - dist[i] <= 40; j++) { v = out[j].ele; if (v !== null && isFinite(v)) buf[m++] = +v; }
+        if (m < 5) continue;
+        var w = buf.subarray(0, m).sort(), c = m >> 1, med = w[c], lo = c - 1, hi = c + 1, mad = 0;
+        for (var k = 1; k <= c; k++) { var dl = lo >= 0 ? med - w[lo] : Infinity, dr = hi < m ? w[hi] - med : Infinity; if (dl <= dr) { mad = dl; lo--; } else { mad = dr; hi++; } }   // k-th smallest |w - med|
+        var lim = Math.max(15, 6 * 1.4826 * mad);
+        if (Math.abs(e - med) > lim) out[i].ele = med;
       }
     }
     return out;
