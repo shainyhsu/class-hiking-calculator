@@ -36,6 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V123 | 2026-11-30 05:28 | Opening the page with a saved route is about twice as fast: the elevation cleanup is quicker and runs once per track instead of up to six times. Results unchanged.
 - V122 | 2026-11-26 19:11 | The KMZ/ZIP reader (JSZip) now loads only when such a file is opened, so the page opens lighter; dead code for the old body-weight boxes is removed. Results unchanged.
 - V121 | 2026-11-26 14:32 | Walk records over several days: the part is chosen by how much of the route it walks along while on it, not by being matched from end to end, so a day spent around the camp at both ends of an out-and-back no longer passes for the day of the walk.
 - V120 | 2026-11-26 14:12 | Walk records over several days: a part that fits the route now comes before the whole record, so a day's plan reads that day only (day 3 of a 5-day file no longer starts at the stays of day 2 or runs on to day 5).
