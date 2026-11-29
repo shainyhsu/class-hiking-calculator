@@ -2282,6 +2282,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   var T = { parsed: null, name: '', fileName: '', reversed: false, range: null, full: null, track: null, stats: null,
             secsFull: [], secs: null, cps: [], seq: 1, isSample: true, warn: '', suggest: null, recorded: false,
             zStart: null, trackRaw: null, fullFix: null, calFor: null, calG: null, stash: null, mirrored: false, preMirror: null, undoTurn: null, preSample: null };   // V109: preSample = what 載入範例 replaced
+  var DEFER = false, DEFER_DUE = false;   // V123: on open, the plan paints first; the calibration and the walk analysis follow a frame later
   var LAST = null, PM = null;   // PM: model parameters with the team speed (v27)
   var ACT = null, ACT_R = 60, ACT_END = 15, ACT_TOL = 100;   // V77 實走分析圖: a stop within 60 m (route distance) of a named point is that point's stop (15 m at the start and the end); points up to 100 m past the record's ends count as walked
   var PMODE = 'cp', BDS = [], DRAG = null, SUPPRESS = false, PZ = 1, PDRAG = null;   // V54: PZ = 1 / pinch zoom (the point circles keep their size), PDRAG = a point being moved   // v31: profile click mode, section boundaries on screen, boundary drag
@@ -2840,7 +2841,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('runRow').hidden = !(hasRun() || !runIsOne());
     $('runFlatTxt').textContent = nf1(runFlat());
     $('runNote').textContent = runIsOne() ? _t('目前 ×1：平地每小時 ') + nf1(runFlat()) + _t(' km 的跑者。') : _t('上坡與平路 ×') + f2(ru) + _t('：') + slowTxt(ru).replace(_t('走路時間'), _t('跑步時間')) + _t('；下坡 ×') + f2(rd) + _t('：') + slowTxt(rd).replace(_t('走路時間'), _t('跑步時間')) + _t('。');
-    renderCal();
+    if (DEFER) DEFER_DUE = true; else renderCal();
   }
   var ICON_CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8.5 3.2 3.1L13 4.6"/></svg>';
   var ICON_BACK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 2.5 7 6 10.5"/><path d="M2.75 7h7a3.5 3.5 0 0 1 0 7h-1.5"/></svg>';
@@ -3115,8 +3116,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     ctx.lit = sunBand(ctx, ctx.clocks);
     groupSun(ctx);
     LAST = ctx;
+    if (!DEFER) DEFER_DUE = false;   // V123: a full render does the deferred work itself
     renderStatus(); renderSections(); renderSummary(ctx); renderTeam(); renderStrip(ctx); renderProfile(ctx); renderTable(ctx); renderCopy(ctx); foldSubs(ctx);
-    try { renderAct(); } catch (e) { ACT = null; $('btnAct').hidden = true; }   // V77: the 實走分析圖 never stops the page
+    if (DEFER) DEFER_DUE = true;
+    else try { renderAct(); } catch (e) { ACT = null; $('btnAct').hidden = true; }   // V77: the 實走分析圖 never stops the page
     syncTitles();
     $('kmTog').checked = hasKm(); $('hrTog').checked = !!S.hourPts; $('cutTog').checked = S.cutPts !== false;   // v33, v50
     save();
@@ -5979,7 +5982,17 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     T.preSample = T.isSample && T.track && saved && saved.isSample && preSampleOk(saved.preSample) ? saved.preSample : null;   // V109: also when the example itself was renewed
     if (T.full) setRangeInputs();
     bind();
-    render();
+    DEFER = true;   // V123: paint first
+    try { render(); } finally { DEFER = false; }
+    if (DEFER_DUE) requestAnimationFrame(function () { setTimeout(renderLate, 0); });
+  }
+  function renderLate() {   // V123: what the first paint skipped, unless a later render already did it
+    if (!DEFER_DUE) return;
+    DEFER_DUE = false;
+    try { renderCal(); } catch (e) { /* the calibration card stays empty */ }
+    try { renderAct(); } catch (e) { ACT = null; $('btnAct').hidden = true; }
+    syncTitles();
+    schedulePreview();
   }
   init();
 })();
