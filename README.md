@@ -36,6 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V127 | 2026-11-30 11:25 | The plan tab shows a still 3D orbit thumbnail under the profile thumbnail; a tap opens the Export tab and plays the orbit.
 - V126 | 2026-11-30 11:15 | 3D labels now stand in two see-through side columns, one run of point numbers in each, showing arrival time and height, laid out so their lines cross as little as possible.
 - V125 | 2026-11-30 10:41 | The 3D orbit no longer shows the every-hour and every-km points, whether or not the A4 picture uses them, so the labels stay readable.
 - V124 | 2026-11-30 10:15 | New 3D terrain orbit under the A4 preview: the camera circles the whole track over OpenTopoMap and the MOI 20 m terrain, with each point labeled by name, distance and height, and a Share 3D video button that copies a link which opens the plan and plays the orbit.

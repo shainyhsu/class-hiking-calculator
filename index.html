@@ -6065,10 +6065,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       k.el.style.display = k.lb.style.display = s.ok ? '' : 'none';
       if (s.ok) vis.push({ k: k, x: s.x, y: s.y - 16, w: 0 });
     });
+    if (!lay) return;   // the pins are not made yet
     vis.sort(function (a, b) { return a.k.p.i - b.k.p.i; });
     lay.classList.remove('one');
     var n = vis.length, lh = n ? vis[0].k.lb.offsetHeight : 30;
-    if (Math.ceil(n / 2) * (lh + G) > H - 4) { lay.classList.add('one'); lh = vis[0].k.lb.offsetHeight; }   // too many for two lines each
+    if (n && Math.ceil(n / 2) * (lh + G) > H - 4) { lay.classList.add('one'); lh = vis[0].k.lb.offsetHeight; }   // too many for two lines each
     var cap = Math.max(1, Math.floor((H - 4 + G) / (lh + G)));
     vis.forEach(function (o) { o.w = o.k.lb.offsetWidth; });
     function stack(c, side) {   // labels in reading order, each near its pin, none overlapping
