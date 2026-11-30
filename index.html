@@ -5971,7 +5971,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var p = ptAt(tr, cp.d);
       var zz = C.zAt(tr, cp.d);
       return { lon: p.lon, lat: p.lat, i: i, name: cp.name || '', km: km(R(cp.d)), z: nf(zz), zz: isFinite(zz) ? +zz : 0 };
-    });
+    }).filter(function (q, i) { var k = cps[i].kind; return k !== 'hour' && k !== 'km'; });   // V125: no every-hour or every-km points in 3D, whatever the A4 shows
     var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
     line.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
     return { line: line, ze: ze, pts: pts, c: [(x0 + x1) / 2, (y0 + y1) / 2] };
