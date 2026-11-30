@@ -1,6 +1,7 @@
 # Hike Time Estimator: changelog
 
 Newest first. Each update of the page is one version. Times are Taiwan time (UTC+8).
+- V124 | 2026-11-30 10:15 | New 3D terrain orbit under the A4 preview: the camera circles the whole track over OpenTopoMap and the MOI 20 m terrain, with each point labeled by name, distance and height, and a Share 3D video button that copies a link which opens the plan and plays the orbit.
 - V123 | 2026-11-30 05:28 | Opening the page with a saved route is about twice as fast: the elevation cleanup is quicker and runs once per track instead of up to six times, and the plan now shows before the calibration and walk analysis are worked out. Results unchanged.
 - V122 | 2026-11-26 19:11 | The KMZ/ZIP reader (JSZip) now loads only when such a file is opened, so the page opens lighter; dead code for the old body-weight boxes is removed. Results unchanged.
 - V121 | 2026-11-26 14:32 | Walk records over several days: the part is chosen by how much of the route it walks along while on it, not by being matched from end to end, so a day spent around the camp at both ends of an out-and-back no longer passes for the day of the walk.
