@@ -336,7 +336,7 @@ td .del{min-width:28px}
 .tpin .tplab{position:absolute;bottom:22px;left:4px;background:rgba(255,255,255,.92);color:#1d1d1d;border-radius:6px;padding:2px 6px;font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .tpin.tl .tplab{left:auto;right:4px;text-align:right}
 .tpin .tplab small{display:block;font-weight:500;font-size:10px;opacity:.8}
-.tpin svg{width:18px;height:24px;display:block}
+.tpin svg{width:18px;height:24px;display:block}.tpin .tpleg{position:absolute;left:8px;bottom:22px;width:2px;height:0;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.6)}
 #calOut{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
 .calmsg{margin:0;font-size:1.08rem;color:var(--ink);line-height:1.7;font-weight:500}
 .caltbl{font-size:.84rem}
@@ -6009,21 +6009,41 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       lab.textContent = p.i + ' ' + p.name;
       var sm = document.createElement('small'); sm.textContent = p.km + ' km｜' + p.z + ' m'; lab.appendChild(sm);
       el.appendChild(lab);
+      var leg = document.createElement('i'); leg.className = 'tpleg'; el.appendChild(leg);
       el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 23s7-7.6 7-13.2A7 7 0 0 0 2 9.8C2 15.4 9 23 9 23z" fill="#d7261e" stroke="#fff" stroke-width="1.5"/><circle cx="9" cy="9.6" r="2.6" fill="#fff"/></svg>');
       lay.appendChild(el); TOPO.mk.push({ el: el, p: p });
     });
   }
-  function topoSides() {   // each label opens toward the middle of the frame, so a pin near an edge keeps its label inside;
-    var m = TOPO.map, W = m.getContainer().clientWidth, shown = [];   // a label that would cover an earlier one waits until they part
+  function topoSides() {   // each label opens toward the middle of the frame; a label that would cover another one is lifted
+    var m = TOPO.map, box = m.getContainer(), W = box.clientWidth, bx = box.getBoundingClientRect(), top = bx.top + 2, shown = [], all = [];   // above it on a longer stem
     TOPO.mk.forEach(function (k) {
-      var el = k.el, lb = el.firstChild, s = topoXY(k.p.lon, k.p.lat, k.p.zz);
+      var el = k.el, s = topoXY(k.p.lon, k.p.lat, k.p.zz);
       el.style.transform = 'translate(' + (s.x - 9).toFixed(1) + 'px,' + (s.y - 24).toFixed(1) + 'px)';
       el.style.display = s.ok ? '' : 'none';
-      el.classList.toggle('tl', s.x > W / 2);
-      lb.style.visibility = '';
-      var r = lb.getBoundingClientRect();
-      if (shown.some(function (o) { return r.left < o.right + 2 && r.right > o.left - 2 && r.top < o.bottom + 2 && r.bottom > o.top - 2; })) lb.style.visibility = 'hidden';
-      else shown.push(r);
+      if (s.ok) all.push({ k: k, s: s });
+    });
+    all.sort(function (a, b) { return b.s.y - a.s.y; });   // the lowest pin keeps its label low; the ones behind it climb
+    all.forEach(function (o) {   // tries: up toward the middle, up the other way, then hanging below the pin the same two ways
+      var el = o.k.el, lb = el.firstChild, leg = lb.nextSibling, best = null;
+      lb.style.visibility = ''; lb.style.bottom = ''; leg.style.height = '0'; leg.style.bottom = '';
+      [[o.s.x > W / 2, 1], [o.s.x <= W / 2, 1], [o.s.x > W / 2, -1], [o.s.x <= W / 2, -1]].some(function (c) {
+        el.classList.toggle('tl', c[0]);
+        var r = lb.getBoundingClientRect(), up = c[1] > 0, dy = 0, lh = r.bottom - r.top;
+        if (!up) r = { left: r.left, right: r.right, top: r.bottom + 26, bottom: r.bottom + 26 + lh };   // the base spot under the pin tip
+        for (var n = 0; n < 14; n++) {
+          var hit = shown.filter(function (q) { var t = r.top - (up ? dy : -dy), b = r.bottom - (up ? dy : -dy); return r.left < q.right + 3 && r.right > q.left - 3 && t < q.bottom + 3 && b > q.top - 3; });
+          if (!hit.length) break;
+          dy = up ? r.bottom - Math.min.apply(null, hit.map(function (q) { return q.top; })) + 3 : Math.max.apply(null, hit.map(function (q) { return q.bottom; })) - r.top + 3;
+        }
+        var t = up ? r.top - dy : r.top + dy, b = t + lh;
+        if (t >= top && b <= bx.bottom - 2 && r.left >= bx.left && r.right <= bx.right) { best = { tl: c[0], up: up, dy: dy, r: { left: r.left, right: r.right, top: t, bottom: b }, lh: lh }; return true; }
+        return false;
+      });
+      if (!best) { lb.style.visibility = 'hidden'; return; }
+      el.classList.toggle('tl', best.tl);
+      if (best.up) { lb.style.bottom = (22 + best.dy) + 'px'; leg.style.height = best.dy + 'px'; }
+      else { lb.style.bottom = -(best.lh + 2 + best.dy) + 'px'; leg.style.bottom = -(best.dy + 2) + 'px'; leg.style.height = (best.dy + 2) + 'px'; }
+      shown.push(best.r);
     });
   }
   TOPO.place = function () { topoSides(); };   // read by the tests
