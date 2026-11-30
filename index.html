@@ -596,7 +596,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
 .thumb{position:relative;min-height:150px;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--soft);overflow:hidden;cursor:pointer;color:var(--ink)}
 .thumb svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .thumb:empty{display:none}
-.thumbcol{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}   /* V127: profile and 3D thumbnails stacked */
+.thumbcol{display:grid;gap:8px;grid-auto-rows:minmax(0,1fr)}   /* V126: profile and 3D thumbnails stacked */
 .thumbcol .thumb{min-height:110px}
 </style>
 
@@ -3380,7 +3380,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       '<text x="10" y="' + (H - 8) + '" font-size="12" fill="currentColor" opacity=".7">' + f(z0) + ' m</text>' +
       '<text x="' + (W - 10) + '" y="' + (H - 8) + '" font-size="13" font-weight="600" text-anchor="end" fill="currentColor">' + (D / 1000).toFixed(1) + ' km</text></svg>';
   }
-  function renderThumb3d() {   // V127: a still, drawn here from the track (no map, no 3D engine); a tap plays the real orbit
+  function renderThumb3d() {   // V126: a still, drawn here from the track (no map, no 3D engine); a tap plays the real orbit
     var box = $('thumb3d'); if (!box) return;
     var raw = T.track && T.track.raw;
     if (!raw || raw.length < 2) { box.replaceChildren(); return; }
@@ -6221,7 +6221,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (TOPO.map) { TOPO.map.resize(); topoFit(); } }, 250); });
     document.addEventListener('visibilitychange', function () { if (TOPO.map) topoGo(TOPO.want); });
     if (window.IntersectionObserver) new IntersectionObserver(function (es) { TOPO.seen = es[es.length - 1].isIntersecting; if (TOPO.map) topoGo(TOPO.want); }).observe($('topoBox'));
-    if ($('thumb3d')) $('thumb3d').addEventListener('click', function () {   // V127: the plan's 3D still plays the orbit on the 匯出 tab
+    if ($('thumb3d')) $('thumb3d').addEventListener('click', function () {   // V126: the plan's 3D still plays the orbit on the 匯出 tab
       var box = $('topoBox'); if (!T.track) return;
       if (window.__tabFor) window.__tabFor(box);
       setTimeout(function () { box.scrollIntoView({ block: 'start', behavior: 'smooth' }); if (!TOPO.map) topoPlay(); else topoGo(true); }, 60);
