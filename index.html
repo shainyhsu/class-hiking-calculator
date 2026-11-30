@@ -6356,7 +6356,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
   }
   window.__savekit.seal = seal; window.__savekit.unseal = unseal; window.__savekit.csv = csv; window.__savekit.shortLink = shortLink; window.__savekit.fetchParts = fetchParts; window.__savekit.fetchLatest = fetchLatest;
-  function home() { return location.origin + location.pathname.replace(/[^\/]*$/, ''); }
+  function home() {   // V124: a page opened as a file (file://, Android content://) links to the public site, since a file address opens nowhere else
+    if (!/^https?:$/.test(location.protocol)) { var cn = document.querySelector('link[rel=canonical]'); if (cn && cn.href) return cn.href; }
+    return location.origin + location.pathname.replace(/[^\/]*$/, '');
+  }
   // ---------- v3: the case this work belongs to ----------
   var CK = H.key + '.case';
   function hash(t) { var h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + '.' + t.length; }
