@@ -2351,6 +2351,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   window.SAVEKIT_HOOK = { app: 'ctp', key: LS_KEY,   // V64: save link and file (see the save kit at the end)
     get: function () { if (SNAP) return exampleState(); if (!T.parsed) return null; save(); try { var o = JSON.parse(localStorage.getItem(LS_KEY)); if (o) delete o.preSample; return o; } catch (e) { return null; } },   // V109: the route behind the example stays on this device
     name: function () { return snapName().replace(/\.html$/, ''); },
+    hold: function (on) { CLEARED = on !== false; },   // V127: a link is being loaded: this page writes nothing more before it reloads
     clear: function () {   // V82: 清空資料: no route, not even the example, default settings; old versions removed (language and theme are kept); the save kit then reloads
       CLEARED = true;
       try { LS_OLD.forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem(LS_KEY, JSON.stringify({ empty: true })); } catch (e) { /* no storage */ }
@@ -6469,12 +6470,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   window.__savekit.stamp = stamp; window.__savekit.hash = hash;
   window.__savekit.newCase = function () { setCase(null); };   // the app calls this when a new file or the sample replaces the work
-  if (window.addEventListener) window.addEventListener('load', function () { setTimeout(function () { var c = getCase(); if (c && c.h === 'p') { c.h = curHash(); setCase(c); } }, 300); });
+  if (window.addEventListener) window.addEventListener('load', function () { setTimeout(function () { var c = getCase(); if (!PUT && c && c.h === 'p') { c.h = curHash(); setCase(c); } }, 300); });
+  var PUT = false;
   function put(w, cs) {   // w = wrapper read from a link or a file; cs = its case (null: the loaded work starts without one)
     if (!w || w.app !== H.app || !w.data || typeof w.data !== 'object') { alert(T('這不是這個工具存的資料，沒有載入。', 'This was not saved by this tool, so nothing was loaded.')); return false; }
     var had = false; try { had = !!localStorage.getItem(H.key); } catch (e) { had = false; }
     if (had && !confirm(T('載入會取代這台裝置上目前的資料，確定嗎？', 'Loading replaces the current data on this device. Continue?'))) return false;
-    try { localStorage.setItem(H.key, JSON.stringify(grow(w.data))); setCase(cs ? { id: cs.id, key: cs.key, v: cs.v || 1, t: cs.t || w.saved || '', h: 'p' } : null); } catch (e) { alert(T('這個瀏覽器存不下，無法載入。', 'This browser has no room to store it, so it could not be loaded.')); return false; }
+    PUT = true; if (H.hold) H.hold();   // V127: the route on screen must not be saved over the one just loaded
+    try { localStorage.setItem(H.key, JSON.stringify(grow(w.data))); setCase(cs ? { id: cs.id, key: cs.key, v: cs.v || 1, t: cs.t || w.saved || '', h: 'p' } : null); } catch (e) { PUT = false; if (H.hold) H.hold(false); alert(T('這個瀏覽器存不下，無法載入。', 'This browser has no room to store it, so it could not be loaded.')); return false; }
     history.replaceState(null, '', home() + (/[#&]3d(?:&|$)/.test(location.hash) ? '#3d' : '')); location.reload();   // V124: a 3D video link plays after the reload
     return true;
   }
