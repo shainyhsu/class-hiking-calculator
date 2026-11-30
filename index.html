@@ -6014,7 +6014,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       lay.appendChild(el); TOPO.mk.push({ el: el, p: p });
     });
   }
-  function topoSides() {   // each label opens toward the middle of the frame; a label that would cover another one is lifted
+  function topoSides() {   // each label opens toward the middle of the frame; a label that would cover another one, or the track, is lifted
     var m = TOPO.map, box = m.getContainer(), W = box.clientWidth, bx = box.getBoundingClientRect(), top = bx.top + 2, shown = [], all = [];   // above it on a longer stem
     TOPO.mk.forEach(function (k) {
       var el = k.el, s = topoXY(k.p.lon, k.p.lat, k.p.zz);
@@ -6023,21 +6023,43 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (s.ok) all.push({ k: k, s: s });
     });
     all.sort(function (a, b) { return b.s.y - a.s.y; });   // the lowest pin keeps its label low; the ones behind it climb
-    all.forEach(function (o) {   // tries: up toward the middle, up the other way, then hanging below the pin the same two ways
+    var seg = [], sp = TOPO.smpD === TOPO.d ? TOPO.smp : (TOPO.smpD = TOPO.d, TOPO.smp = topoSample()), prev = null;   // V126: the track on screen, so a label keeps off it
+    for (var i = 0; i < sp.length; i += 2) {
+      var q = topoXY(sp[i][0], sp[i][1], sp[i][2]), p = q.ok ? { x: q.x + bx.left, y: q.y + bx.top } : null;
+      if (p && prev) seg.push([prev.x, prev.y, p.x, p.y]);
+      prev = p;
+    }
+    function onTrack(l, t, r, b) {   // does any piece of the track cross this box (Liang-Barsky)
+      return seg.some(function (g) {
+        if (Math.max(g[0], g[2]) < l || Math.min(g[0], g[2]) > r || Math.max(g[1], g[3]) < t || Math.min(g[1], g[3]) > b) return false;
+        var x0 = g[0], y0 = g[1], dx = g[2] - x0, dy = g[3] - y0, u0 = 0, u1 = 1, P = [-dx, dx, -dy, dy], Q = [x0 - l, r - x0, y0 - t, b - y0];
+        for (var k = 0; k < 4; k++) {
+          if (P[k] === 0) { if (Q[k] < 0) return false; continue; }
+          var u = Q[k] / P[k];
+          if (P[k] < 0) { if (u > u1) return false; if (u > u0) u0 = u; } else { if (u < u0) return false; if (u < u1) u1 = u; }
+        }
+        return true;
+      });
+    }
+    all.forEach(function (o) {   // tries: up toward the middle, up the other way, then hanging below the pin the same two ways; first clear of the track too, then clear of labels only
       var el = o.k.el, lb = el.firstChild, leg = lb.nextSibling, best = null;
       lb.style.visibility = ''; lb.style.bottom = ''; leg.style.height = '0'; leg.style.bottom = '';
-      [[o.s.x > W / 2, 1], [o.s.x <= W / 2, 1], [o.s.x > W / 2, -1], [o.s.x <= W / 2, -1]].some(function (c) {
-        el.classList.toggle('tl', c[0]);
-        var r = lb.getBoundingClientRect(), up = c[1] > 0, dy = 0, lh = r.bottom - r.top;
-        if (!up) r = { left: r.left, right: r.right, top: r.bottom + 26, bottom: r.bottom + 26 + lh };   // the base spot under the pin tip
-        for (var n = 0; n < 14; n++) {
-          var hit = shown.filter(function (q) { var t = r.top - (up ? dy : -dy), b = r.bottom - (up ? dy : -dy); return r.left < q.right + 3 && r.right > q.left - 3 && t < q.bottom + 3 && b > q.top - 3; });
-          if (!hit.length) break;
-          dy = up ? r.bottom - Math.min.apply(null, hit.map(function (q) { return q.top; })) + 3 : Math.max.apply(null, hit.map(function (q) { return q.bottom; })) - r.top + 3;
-        }
-        var t = up ? r.top - dy : r.top + dy, b = t + lh;
-        if (t >= top && b <= bx.bottom - 2 && r.left >= bx.left && r.right <= bx.right) { best = { tl: c[0], up: up, dy: dy, r: { left: r.left, right: r.right, top: t, bottom: b }, lh: lh }; return true; }
-        return false;
+      [true, false].some(function (keep) {
+        return [[o.s.x > W / 2, 1], [o.s.x <= W / 2, 1], [o.s.x > W / 2, -1], [o.s.x <= W / 2, -1]].some(function (c) {
+          el.classList.toggle('tl', c[0]);
+          var r = lb.getBoundingClientRect(), up = c[1] > 0, dy = 0, lh = r.bottom - r.top, ok = false;
+          if (!up) r = { left: r.left, right: r.right, top: r.bottom + 26, bottom: r.bottom + 26 + lh };   // the base spot under the pin tip
+          for (var n = 0; n < 80; n++) {
+            var t = up ? r.top - dy : r.top + dy, b = t + lh;
+            if (t < top || b > bx.bottom - 2) break;
+            var hit = shown.filter(function (q) { return r.left < q.right + 3 && r.right > q.left - 3 && t < q.bottom + 3 && b > q.top - 3; });
+            if (hit.length) { dy = up ? r.bottom - Math.min.apply(null, hit.map(function (q) { return q.top; })) + 3 : Math.max.apply(null, hit.map(function (q) { return q.bottom; })) - r.top + 3; continue; }
+            if (keep && onTrack(r.left - 4, t - 4, r.right + 4, b + 4)) { if (dy > 80) break; dy += 6; continue; }   // a short climb only, so it leaves room for the rest
+            ok = true; break;
+          }
+          if (ok && r.left >= bx.left && r.right <= bx.right) { var t2 = up ? r.top - dy : r.top + dy; best = { tl: c[0], up: up, dy: dy, r: { left: r.left, right: r.right, top: t2, bottom: t2 + lh }, lh: lh }; return true; }
+          return false;
+        });
       });
       if (!best) { lb.style.visibility = 'hidden'; return; }
       el.classList.toggle('tl', best.tl);
