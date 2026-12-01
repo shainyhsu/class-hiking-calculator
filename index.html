@@ -6152,6 +6152,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (!TOPO.run || !TOPO.map) return;
     if (!TOPO.t0) TOPO.t0 = t - TOPO.b / 360 * TOPO_LOOP;
     TOPO.b = ((t - TOPO.t0) / TOPO_LOOP * 360) % 360;
+    TOPO.f = (TOPO.f || 0) + 1;
+    if (TOPO.f % 20 === 1) {   // V128: finer DEM tiles keep arriving, so the ground under the centre is read again; a stale height left the pins floating
+      var ce = TOPO.map.queryTerrainElevation ? TOPO.map.queryTerrainElevation(TOPO.c) : null;
+      if (ce !== null && isFinite(ce)) TOPO.ce = ce;
+    }
     TOPO.map.jumpTo({ center: TOPO.c, elevation: TOPO.ce, zoom: TOPO.zoom, bearing: TOPO.b, pitch: TOPO.pitch });
     topoSides();
     TOPO.raf = requestAnimationFrame(topoTick);
@@ -6207,7 +6212,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     TOPO.d = d; TOPO.key = k; TOPO.c = d.c;
     if (!same) TOPO.map.getSource('trk').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d.line } });
     topoPins();
-    if (!same) topoFit();
+    if (!same) { topoFit(); [1500, 5000].forEach(function (ms) { setTimeout(function () { if (TOPO.map) topoFit(); }, ms); }); }   // V128: refit as the new route's tiles come in
   }
   function topoBind() {
     $('topoPlay').addEventListener('click', topoPlay);
