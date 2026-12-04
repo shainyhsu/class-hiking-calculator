@@ -556,6 +556,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
 #profile .cpm.grab .cpc{stroke:var(--accent);stroke-width:3}
 /* V57: the picture's orientation choice sits with its button */
 .picgrp{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px}
+.picbtns{display:inline-flex;flex-wrap:wrap;gap:8px}   /* V129: picture and PDF wrap together, so on a phone they stay side by side */
 #profile .cplead{pointer-events:none}
 
 /* 寬螢幕兩欄：左欄檔案＋設定，右欄剖面／路段／時間表／摘要；手機維持單欄原順序 */
@@ -823,10 +824,10 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
 
   <section class="card sharecard" aria-labelledby="hCopy">
     <h2 id="hCopy" tabindex="-1">匯出<button type="button" class="hinfo" data-help="hpShare" aria-expanded="false" aria-controls="hpShare" aria-label="說明" title="說明">i</button></h2>
-    <div class="helppanel" id="hpShare" hidden><div class="hp-sec"><p class="hint">圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。<br>複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。<br>GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。</p></div></div>
+    <div class="helppanel" id="hpShare" hidden><div class="hp-sec"><p class="hint">圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。<br>PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。<br>複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。<br>GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。</p></div></div>
     <div class="ttlrow"><label for="picTitle">計畫圖標題</label><input type="text" id="picTitle" maxlength="80" autocomplete="off" spellcheck="false"></div>
     <div class="tools">
-      <span class="picgrp"><span class="seg" role="radiogroup" aria-label="圖片方向"><input type="radio" name="pori" id="poP" value="p" checked><label for="poP">直式</label><input type="radio" name="pori" id="poL" value="l"><label for="poL">橫式</label></span><button class="btn primary" id="btnPic" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnPicTxt">下載圖片</span></button></span>
+      <span class="picgrp"><span class="seg" role="radiogroup" aria-label="圖片方向"><input type="radio" name="pori" id="poP" value="p" checked><label for="poP">直式</label><input type="radio" name="pori" id="poL" value="l"><label for="poL">橫式</label></span><span class="picbtns"><button class="btn primary" id="btnPic" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnPicTxt">下載圖片</span></button><button class="btn" id="btnPdf" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.75H4.5A1.75 1.75 0 0 0 2.75 3.5v9a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V6z"/><path d="M9 1.75V6h4.25"/><path d="M5.5 9.25h5M5.5 11.75h3.5"/></svg><span id="btnPdfTxt">下載 PDF</span></button></span></span>
       <button class="btn" id="btn3d" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 12.75 6 5.5l2.4 3.6 1.6-2.1 4.25 5.75z"/><path d="M8 2.25v1.5M11.9 3.6l-1 1.1M4.1 3.6l1 1.1"/></svg>分享3D影片</button>
       <button class="btn" id="btnGpx" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 12.5c1.6-.4 2.2-2.6 4.3-3.2 2.4-.7 2.8-3.4 4.7-5.3"/><circle cx="3.25" cy="12.6" r="1.25"/><circle cx="12.75" cy="3.6" r="1.25"/></svg><span id="btnGpxTxt">下載 GPX</span></button>
       <button class="btn" id="btnCopy" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8.25" height="8.25" rx="1.5"/><path d="M10.75 5.25V3.75a1.25 1.25 0 0 0-1.25-1.25h-6A1.25 1.25 0 0 0 2.25 3.75v6A1.25 1.25 0 0 0 3.5 11h1.75"/></svg>複製全文</button>
@@ -858,7 +859,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     </div>
     <p class="error" id="actError" hidden></p>
     <p class="hint" id="actMsg" aria-live="polite"></p>
-    <p class="acthead" id="actHead" hidden>實走分析圖預覽 <button class="btn primary sm" id="btnActPic" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnActPicTxt">分享圖片</span></button> <button class="btn sm" id="btnActSave" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.25M5.25 7.5 8 10.25 10.75 7.5M3 12.75h10"/></svg><span id="btnActSaveTxt">儲存圖片</span></button></p>
+    <p class="acthead" id="actHead" hidden>實走分析圖預覽 <button class="btn primary sm" id="btnActPic" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnActPicTxt">分享圖片</span></button> <button class="btn sm" id="btnActPdf" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.75H4.5A1.75 1.75 0 0 0 2.75 3.5v9a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V6z"/><path d="M9 1.75V6h4.25"/><path d="M5.5 9.25h5M5.5 11.75h3.5"/></svg><span id="btnActPdfTxt">分享 PDF</span></button> <button class="btn sm" id="btnActSave" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v7.25M5.25 7.5 8 10.25 10.75 7.5M3 12.75h10"/></svg><span id="btnActSaveTxt">儲存圖片</span></button></p>
     <div class="ttlrow" id="actTtlRow" hidden><label for="actTitle">實走圖標題</label><input type="text" id="actTitle" maxlength="80" autocomplete="off" spellcheck="false"></div>
     <p class="hint picinfo" id="actInfo" aria-live="polite"></p>
     <div class="pages" id="actPages" aria-label="實走分析圖預覽"></div>
@@ -925,6 +926,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"\u003cbr>\u003cbr>實走分析讀不出這筆紀錄，小休不提供套用。": "\u003cbr>\u003cbr>The walk analysis cannot read this record, so no short breaks are suggested."});   // Q2
   Object.assign(EN, {"實走小休量不出來（紀錄要能做出實走分析圖，各方向移動 15 分鐘以上），小休維持現值。": "Short breaks could not be measured (the records need a walk analysis and 15 min or more of moving each way); short breaks stay as they are.", "每小時 {0} 分": " {0} min per hour", "移動不到 15 分鐘，維持 {0} 分": " under 15 min of moving, keeps {0} min", "已套用小休：上坡與平路 {0} 分、下坡 {1} 分（{2} 筆紀錄的實走小休）。": "Short breaks applied: uphill & flat {0} min, downhill {1} min (short breaks walked in {2} records).", "實走小休（{0} 筆紀錄，10 分鐘以內的停留）：上坡與平路{1}、下坡{2}。按「最佳化」一起套用到「小休」。": "Short breaks walked ({0} records, stops under 10 min): uphill & flat{1}, downhill{2}. “Apply fit” applies them to “Short breaks” as well.", "由 {0} 筆歷史紀錄的實走小休算出（「清除參數」回到預設 16、5 分）。": " From the short breaks walked in {0} past records (“Clear parameters” returns to the defaults of 16 and 5 min).", "上傳歷史 GPX（「進階」的勞侖茲函數最佳化）時，也會照實走分析量出這隊每小時的小休，按「最佳化」一起套用到這裡；沒有可用的紀錄就用預設 16 分、5 分。": "When you upload past GPX records (Lorentz fit under “Advanced”), the team’s short breaks per hour are also measured as in the walk analysis and applied here with “Apply fit”; without usable records the defaults of 16 and 5 min stay.", "每筆紀錄也照實走分析量出小休（10 分鐘以內的停留，上坡與平路、下坡分開），合計後按「最佳化」一起套用到「小休」；「清除參數」會把小休改回預設 16 分、5 分（手動改過的不動）。": "Each record’s short breaks (stops under 10 min, uphill & flat and downhill apart) are also measured as in the walk analysis; their total goes into “Short breaks” with “Apply fit”. “Clear parameters” returns short breaks to the defaults of 16 and 5 min (unless you changed them by hand)."});   // V112
   Object.assign(EN, {"紀錄共 {0} 段（相隔 3 小時以上就分段），用和路線對得最好的一段：{1}–{2}。": " The record has {0} parts (split where 3 hours or more apart); using the part that fits the route best: {1}–{2}."});   // V119
+  Object.assign(EN, {"下載 PDF": "Download PDF", "分享 PDF": "Share PDF", "製作 PDF 中…": "Making the PDF…", "已分享 PDF。": "PDF shared.", "PDF 做不出來。": "The PDF could not be made.", "PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。": "PDF: the same A4 pages in one PDF file, a single file even with several pages; each page’s JPG goes into the PDF as it is, with no further compression. Messaging apps often compress pictures; send the PDF file instead and the other side opens the original 300 dpi pages."});   // V129
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -4326,7 +4328,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function renderAct() {
     var ad = actData(), txt = '';
     ACT = ad && !ad.err ? ad : null;
-    $('btnAct').hidden = !ACT; $('btnActPic').hidden = !ACT; $('btnActSave').hidden = !ACT; $('actClear').hidden = !T.act;
+    $('btnAct').hidden = !ACT; $('btnActPic').hidden = !ACT; $('btnActPdf').hidden = !ACT; $('btnActSave').hidden = !ACT; $('actClear').hidden = !T.act;
     if (ad && ad.err === 'short') txt = _t('紀錄不到 10 分鐘或有時間的點太少，做不出實走分析圖。');
     else if (ad && ad.err === 'match') txt = _t('這份紀錄的位置和時間對不起來，做不出實走分析圖。');   // V82: a record is always laid onto its own track when nothing else fits
     else if (ACT && ACT.src.own) txt = _f('目前的路線本身是有時間的紀錄，「實走分析圖」直接用它；{0}。', shortTxt(actView(ACT.c), true));   // V94
@@ -4800,7 +4802,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function schedulePreview() { clearTimeout(PREV_T); PREV_T = setTimeout(drawPicPreview, 700); }
   function drawPicPreview() {
     var box = $('picPages'), info = $('picInfo');
-    if (!box || (!LAST && !ACT)) { if (box && !LAST) { box.replaceChildren(); info.textContent = ''; $('actPages').replaceChildren(); $('actInfo').textContent = ''; $('actHead').hidden = true; $('btnActPic').hidden = true; $('btnActSave').hidden = true; } return; }   // V82
+    if (!box || (!LAST && !ACT)) { if (box && !LAST) { box.replaceChildren(); info.textContent = ''; $('actPages').replaceChildren(); $('actInfo').textContent = ''; $('actHead').hidden = true; $('btnActPic').hidden = true; $('btnActPdf').hidden = true; $('btnActSave').hidden = true; } return; }   // V82
     if (DRAG || PDRAG) { schedulePreview(); return; }
     var host = (LAST ? box : $('actPages')).parentNode, cs = getComputedStyle(host), wIn = host.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);   // V111: no route: the share card is hidden, so measure the walk card
     if (!(wIn > 0)) return;   // card not on screen (the empty preview box itself is hidden, so measure the card)
@@ -4816,8 +4818,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     function actPart() {   // V77: the 實走分析圖 under it
       var ab = $('actPages'), ai = $('actInfo');
-      if (!ACT) { ab.replaceChildren(); ai.textContent = ''; $('actHead').hidden = true; $('btnActPic').hidden = true; $('btnActSave').hidden = true; return null; }
-      return makePicDoc(land, Math.max(1, kpx * 1.4), true).then(function (d2) { if (my !== PREV_N) return; $('actHead').hidden = false; $('btnActPic').hidden = false; $('btnActSave').hidden = false; show(d2, ab, ai); });
+      if (!ACT) { ab.replaceChildren(); ai.textContent = ''; $('actHead').hidden = true; $('btnActPic').hidden = true; $('btnActPdf').hidden = true; $('btnActSave').hidden = true; return null; }
+      return makePicDoc(land, Math.max(1, kpx * 1.4), true).then(function (d2) { if (my !== PREV_N) return; $('actHead').hidden = false; $('btnActPic').hidden = false; $('btnActPdf').hidden = false; $('btnActSave').hidden = false; show(d2, ab, ai); });
     }
     if (!LAST) { box.replaceChildren(); info.textContent = ''; return Promise.resolve().then(actPart).catch(function () { /* preview only */ }); }   // V82: no route: only the walk; V111: the promise tells goAct when it is drawn
     return makePicDoc(land, Math.max(1, kpx * 1.4)).then(function (doc) {
@@ -4965,6 +4967,61 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }, function () { msg.textContent = act ? _t('實走分析圖做不出來。') : _t('圖片做不出來，請改用「複製全文」。'); });
   }
   function savePicture(act) { sharePicture(act, true); }
+  function jpgSize(u) {   // V129: width, height and colour channels from the JPEG frame header (SOFn)
+    if (u[0] !== 0xFF || u[1] !== 0xD8) return null;
+    for (var i = 2; i + 9 < u.length && u[i] === 0xFF; ) {
+      var m = u[i + 1];
+      if (m === 0xFF) { i++; continue; }   // fill byte
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return { h: u[i + 5] << 8 | u[i + 6], w: u[i + 7] << 8 | u[i + 8], c: u[i + 9] };
+      i += 2 + (u[i + 2] << 8 | u[i + 3]);
+    }
+    return null;
+  }
+  function pdfOfJpgs(pages, title, by) {   // V129: [{ u: JPEG bytes, pw, ph: page in pt }] → one PDF; each JPEG goes in byte for byte (DCTDecode), so no page is compressed again
+    var enc = new TextEncoder(), parts = [], at = 0, xref = [], n = 4 + pages.length * 3;
+    function put(x) { var b = typeof x === 'string' ? enc.encode(x) : x; parts.push(b); at += b.length; }
+    function obj(k, s) { xref[k] = at; put(k + ' 0 obj\n' + s + '\nendobj\n'); }
+    function utf16(s) { var h = '<FEFF'; for (var i = 0; i < s.length; i++) h += ('000' + s.charCodeAt(i).toString(16)).slice(-4); return h + '>'; }
+    function two(v) { return (v < 10 ? '0' : '') + v; }
+    var d = new Date(), z = -d.getTimezoneOffset(), az = Math.abs(z);
+    put(new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10]));   // %PDF-1.4, then a comment marking the file as binary
+    obj(1, '<< /Type /Catalog /Pages 2 0 R /ViewerPreferences << /DisplayDocTitle true >> >>');
+    obj(2, '<< /Type /Pages /Count ' + pages.length + ' /Kids [' + pages.map(function (p, i) { return (4 + i * 3) + ' 0 R'; }).join(' ') + '] >>');
+    obj(3, '<< /Title ' + utf16(title) + ' /Creator ' + utf16(by) + ' /CreationDate (D:' + d.getFullYear() + two(d.getMonth() + 1) + two(d.getDate()) + two(d.getHours()) + two(d.getMinutes()) + two(d.getSeconds()) + (z < 0 ? '-' : '+') + two(Math.floor(az / 60)) + "'" + two(az % 60) + "') >>");
+    pages.forEach(function (p, i) {
+      var k = 4 + i * 3, s = jpgSize(p.u), draw = 'q ' + p.pw + ' 0 0 ' + p.ph + ' 0 0 cm /Im0 Do Q';
+      if (!s || (s.c !== 1 && s.c !== 3)) throw new Error('jpeg');
+      obj(k, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + p.pw + ' ' + p.ph + '] /Resources << /XObject << /Im0 ' + (k + 1) + ' 0 R >> >> /Contents ' + (k + 2) + ' 0 R >>');
+      xref[k + 1] = at;
+      put((k + 1) + ' 0 obj\n<< /Type /XObject /Subtype /Image /Width ' + s.w + ' /Height ' + s.h + ' /ColorSpace /Device' + (s.c === 1 ? 'Gray' : 'RGB') + ' /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.u.length + ' >>\nstream\n');
+      put(p.u); put('\nendstream\nendobj\n');
+      obj(k + 2, '<< /Length ' + draw.length + ' >>\nstream\n' + draw + '\nendstream');
+    });
+    var x = at, t = 'xref\n0 ' + n + '\n0000000000 65535 f \n';
+    for (var j = 1; j < n; j++) t += ('000000000' + xref[j]).slice(-10) + ' 00000 n \n';
+    put(t + 'trailer\n<< /Size ' + n + ' /Root 1 0 R /Info 3 0 R >>\nstartxref\n' + x + '\n%%EOF\n');
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  function sharePdf(act) {   // V129: the A4 JPG pages of sharePicture() as one PDF file; messaging apps pass a file on as it is, while they often re-compress pictures
+    var land = S.picOri === 'l', msg = $(act ? 'actMsg' : 'copyMsg'), name = '', title = '';
+    if (act ? !ACT : !LAST) return;
+    msg.textContent = _t('製作 PDF 中…');
+    waitTerrain(3000, act).then(function () { if (act) renderAct(); return makePictures(land, act); }).then(function (list) {
+      name = picName(land, 0, 1, act).replace(/\.jpg$/, '.pdf');
+      title = _t('步程試算｜') + (act ? ((T.act && T.act.title) || actDefTitle()) : routeTitle());
+      return Promise.all(list.map(function (o) { return o.blob.arrayBuffer(); }));
+    }).then(function (bufs) {
+      var pt = A4P[land ? 'l' : 'p'], file = null;
+      var blob = pdfOfJpgs(bufs.map(function (b) { return { u: new Uint8Array(b), pw: pt[0], ph: pt[1] }; }), title, 'https://shainyhsu.github.io/class-hiking-calculator/');
+      try { file = new File([blob], name, { type: 'application/pdf' }); } catch (e) { file = null; }
+      if (file && canShareFiles([file])) {
+        navigator.share({ files: [file], title: title }).then(function () { msg.textContent = _t('已分享 PDF。'); },
+          function (err) { if (err && err.name === 'AbortError') msg.textContent = ''; else saveBlob(blob, name, msg); });   // cancelled: nothing; not allowed here: save
+        return;
+      }
+      saveBlob(blob, name, msg);
+    }).catch(function () { msg.textContent = _t('PDF 做不出來。'); });
+  }
   function canShareFiles(f) {   // V99: Web Share only on phones and tablets; desktop browsers (Windows, macOS) download instead, since their share sheet often makes nothing
     var ua = navigator.userAgent || '', mob = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' ? navigator.userAgentData.mobile : false;
     mob = mob || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -5109,6 +5166,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('btnActPicTxt').textContent = _t('下載圖片'); $('btnActSaveTxt').textContent = _t('儲存圖片');
     try { if (canShareFiles([new File(['x'], 'x.gpx', { type: 'application/gpx+xml' })])) $('btnGpxTxt').textContent = _t('分享 GPX'); } catch (err) { /* save only */ }
     var shareJpg = false; try { shareJpg = canShareFiles([new File(['x'], 'x.jpg', { type: 'image/jpeg' })]); if (shareJpg) { $('btnPicTxt').textContent = _t('分享圖片'); $('btnActPicTxt').textContent = _t('分享圖片'); } } catch (err) { /* save only */ }
+    var sharePdfOk = false; try { sharePdfOk = canShareFiles([new File(['x'], 'x.pdf', { type: 'application/pdf' })]); } catch (err) { /* save only */ }   // V129
+    $('btnPdfTxt').textContent = $('btnActPdfTxt').textContent = _t(sharePdfOk ? '分享 PDF' : '下載 PDF');
     document.body.classList.toggle('noshare', !shareJpg);   // V99: on a computer the walk picture has one download button
   }
   function swapName(s, c) {   // names the page itself gave (start, end, examples, hour and boundary points) follow the language; typed names stay
@@ -5882,6 +5941,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('btnAct').addEventListener('click', function () { sharePicture(true); });     // V77: the 實走分析圖
     $('btnActPic').addEventListener('click', function () { sharePicture(true); });  // V83: share/download the completed walk picture again
     $('btnActSave').addEventListener('click', function () { savePicture(true); });
+    $('btnPdf').addEventListener('click', function () { sharePdf(false); });       // V129: the same A4 pages as one PDF
+    $('btnActPdf').addEventListener('click', function () { sharePdf(true); });
     $('btnKindAct').addEventListener('click', goAct);   // V111
     (function () {   // V100 desktop (≥ 1200 px): inputs on the left (sections and timetable move there), results on the right; each column scrolls on its own
       var mq = window.matchMedia ? window.matchMedia('(min-width:1200px)') : null, zone = $('editZone'), colIn = document.querySelector('.col-in'), adv = $('advCard'), foot = document.querySelector('.wrap>.rights, .col-in>.rights');
