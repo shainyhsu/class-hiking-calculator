@@ -1,7 +1,7 @@
 # Hike Time Estimator: changelog
 
 Newest first. Each update of the page is one version. Times are Taiwan time (UTC+8).
-- V129 | 2026-12-04 22:41 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
+- V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.
 - V127 | 2026-11-30 18:44 | Share links open the route they carry: before, a page that already showed a route could save that route back over the one a link had just loaded, so a second link showed the first link's route.
 - V126 | 2026-11-30 11:25 | 3D labels now stand in two see-through side columns, one run of point numbers in each, showing arrival time and height, laid out so their lines cross as little as possible; the plan tab also shows a still 3D orbit thumbnail under the profile thumbnail, and a tap opens the Export tab and plays the orbit.
