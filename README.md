@@ -18,7 +18,7 @@ Estimate how long a hiking route will take from a GPX track. Accounts for grade,
 
 ## How to use
 
-1. Open the link above (fully client-side; nothing is uploaded to a server)
+1. Open the link above (fully client-side; your files are not uploaded to a server. Visits and a few button uses are counted with Umami, without cookies and without any file content, name or link)
 2. Load a route GPX, or try the sample. A GPX recorded by a phone or watch (a time at every point) gives both the trip plan and the walk analysis; a route planned in another app gives the plan only, and a recorded GPX can be loaded beside it for the walk analysis
 3. Adjust settings, terrain segments, and checkpoints as needed
 4. Optionally upload past GPX files of your group (3 or more for the Lorentz curve, fewer give team speed factors); they also give the group’s short breaks per hour
@@ -36,6 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V130 | 2026-12-06 06:18 | Visitor stats (Umami) also count a few key steps: a route file loaded, the exports (picture, PDF, GPX, text), save and 3D links made, and a walk record loaded. The stats no longer get the part of the address after ? or # (a save link carries its key there), skip copies of the page outside shainyhsu.github.io, and skip a browser switched off at shainyhsu.github.io/?notrack=1. No file content, name or route is sent.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.
 - V127 | 2026-11-30 18:44 | Share links open the route they carry: before, a page that already showed a route could save that route back over the one a link had just loaded, so a second link showed the first link's route.

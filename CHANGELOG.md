@@ -1,6 +1,7 @@
 # Hike Time Estimator: changelog
 
 Newest first. Each update of the page is one version. Times are Taiwan time (UTC+8).
+- V130 | 2026-12-06 06:18 | Visitor stats (Umami) also count a few key steps: a route file loaded, the exports (picture, PDF, GPX, text), save and 3D links made, and a walk record loaded. The stats no longer get the part of the address after ? or # (a save link carries its key there), skip copies of the page outside shainyhsu.github.io, and skip a browser switched off at shainyhsu.github.io/?notrack=1. No file content, name or route is sent.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.
 - V127 | 2026-11-30 18:44 | Share links open the route they carry: before, a page that already showed a route could save that route back over the one a link had just loaded, so a second link showed the first link's route.
