@@ -4385,7 +4385,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       T.act = { parsed: parsed, name: parsed.name || name.replace(/\.(gpx|kml|kmz|xml)$/i, ''), fileName: name };
       er.hidden = true;
       render();
-      if (window.umami) umami.track('hike-walk');   // V130: a walk record loaded
+      if (window.umami) umami.track('hike-walk');   // stats: a walk record loaded
     }).catch(function (err) { er.textContent = err && err.message ? err.message : _t('讀取失敗，請確認是 GPX 或 KML 檔。'); er.hidden = false; })
       .then(function () { $('actFile').value = ''; });
   }
@@ -5137,7 +5137,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       refreshSecs();
       var planned = !cal && parsed.plan ? applyPlan(parsed.plan) : 0;   // V56
       setRangeInputs(); hideError(); applyInputs(); render();
-      if (!cal && window.umami) umami.track('hike-file');   // V130: a route file loaded (a calibration record is not counted)
+      if (!cal && window.umami) umami.track('hike-file');   // stats: a route file loaded (a calibration record is not counted)
       $('file').value = ''; $('calFile').value = '';
       if (T.planNote) { say('profMsg', T.planNote); if (planned) T.planNote = _t('已恢復 GPX 存的路段與檢查點'); else T.planNote = ''; }
       if (cal) { $('calBox').open = true; $('advCard').open = true; say('secMsg', _t('校準用紀錄已載入：照那天的實況設定路段（地形、重裝、雨天、跑），倍數在「進階 → 勞侖茲函數最佳化（歷史 GPX）」。')); }
@@ -5890,6 +5890,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         if ($('lorentzTeamNote')) $('lorentzTeamNote').hidden = true;
         setTx('lorentzParamsView', function () { return _f('已套用隊伍速度：上坡與平路 ×{0}、下坡 ×{1}（由 {2} 筆歷史紀錄算出）。', f2(t1.u), f2(t1.d), m); });
         applyHistBrk(pendingLorentz.brk);   // V112
+        if (window.umami) umami.track('hike-fit', { as: 'team' });   // stats: team speeds from past GPX applied
         render();
         return;
       }
@@ -5902,6 +5903,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if ($('teamBox')) $('teamBox').hidden = true;
       if ($('lorentzTeamNote')) $('lorentzTeamNote').hidden = false;
       applyHistBrk(pendingLorentz.brk);   // V112
+      if (window.umami) umami.track('hike-fit', { as: 'lorentz' });   // stats: the Lorentz curve from past GPX applied
       render();
     });
     $('btnClearLorentz').addEventListener('click', function () {
@@ -6671,7 +6673,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       pend = a;
       link(mode).then(function (u) {
         pend = null;
-        if (window.umami) umami.track('hike-share', { as: 'link' });   // V130: a save link made, shared or copied
+        if (window.umami) umami.track('hike-share', { as: 'link' });   // stats: a save link made, shared or copied
         var c = getCase(), ver = c && /#k=/.test(u) ? T('（第 ' + c.v + ' 版）', ' (version ' + c.v + ')') : '';
         if (a === 'share' && navigator.share) navigator.share({ title: document.title, url: u }).then(function () { say(T('已分享', 'Shared') + ver + T('。打開這條連結就會載入這份資料。', '. Opening the link loads this data.') + longNote(u)); }, function (er) { say(er && er.name === 'NotAllowedError' ? T('短連結好了，請再按一次「分享連結」。', 'The short link is ready; tap Share link again.') : ''); });
         else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { say(T('已複製儲存連結', 'Save link copied') + ver + T('。', '.') + longNote(u)); }, function () { prompt(T('複製這條連結：', 'Copy this link:'), u); });
