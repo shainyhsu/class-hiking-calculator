@@ -10,7 +10,7 @@ Estimate how long a hiking route will take from a GPX track. Accounts for grade,
 - Upload 3 or more past GPX logs to fit a group-specific **Lorentz speed curve** (Gauss–Newton) that becomes the base speed, its level set from the logs’ moving time; with fewer logs, uphill and downhill team speeds are worked out instead. The same upload measures the group’s short breaks per hour, as the walk analysis reads them, and “Apply fit” puts them into the plan; without usable logs the 16/5 default stays
 - Per-segment tags: normal trail / roots & rock / muddy grass / forest road, heavy vs light pack, rain, running
 - Elevation profile, checkpoints, timetable, short stops, and an optional 10% buffer
-- Export image, GPX (with segment and timing settings), or plain-text summary
+- Export image, GPX (with segment and timing settings), plain-text summary, or segment times (JSON, every 20 m) for the load card of Multi-Route Profile Comparison
 - Walk analysis picture: load a timed record of the walk, with or without a plan (a recorded GPX loaded as the route gives the plan and the walk analysis together); times come from the record, places are matched to the planned route (with no plan, or a different route, the record’s own track and waypoints); every duration is taken from the printed times so each line adds up; stops of 10 min or more get a light green badge as in the plan picture, stops under 10 min within 300 m of each other are one line, and the header gives the short stops per hour uphill & flat and downhill beside the plan’s
 - Terrain sunrise/sunset and direct-sun shading on the profile
 - Traditional Chinese / English interface and a time-zone setting
@@ -36,6 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V130 | 2026-12-13 14:06 | New Download segment times button: the route every 20 m as a JSON file with its trail surface, terrain factor η (forest road 1.0, trail 1.1, roots & rocks 1.5, muddy grass path 1.6), and planned moving and stop minutes, plus the walked minutes when a timed record is loaded; Multi-Route Profile Comparison loads it to work out walking speed and energy on its load card.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.
 - V127 | 2026-11-30 18:44 | Share links open the route they carry: before, a page that already showed a route could save that route back over the one a link had just loaded, so a second link showed the first link's route.
