@@ -36,7 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V130 | 2026-12-13 13:30 | New Download segment times button: the route every 20 m as a JSON file with its trail surface, terrain factor η (forest road 1.0, trail 1.1, roots & rocks 1.5, muddy grass path 1.6), and planned moving and stop minutes, plus the walked minutes when a timed record is loaded; Multi-Route Profile Comparison loads it to work out walking speed and energy on its load card.
+- V130 | 2026-12-13 14:06 | New Download segment times button: the route every 20 m as a JSON file with its trail surface, terrain factor η (forest road 1.0, trail 1.1, roots & rocks 1.5, muddy grass path 1.6), and planned moving and stop minutes, plus the walked minutes when a timed record is loaded; Multi-Route Profile Comparison loads it to work out walking speed and energy on its load card.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.
 - V127 | 2026-11-30 18:44 | Share links open the route they carry: before, a page that already showed a route could save that route back over the one a link had just loaded, so a second link showed the first link's route.
