@@ -336,6 +336,7 @@ td .del{min-width:28px}
 .tpins .tplab{position:absolute;left:0;top:0;background:rgba(255,255,255,.6);color:#111;border-radius:6px;padding:1px 6px;font:600 11px/1.25 system-ui,sans-serif;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 2px rgba(0,0,0,.25);will-change:transform}
 .tpins .tplab small{display:block;font-weight:500;font-size:10px;opacity:.85}.tpins.one .tplab small{display:inline;margin-left:5px}
 .tpin svg{width:18px;height:24px;display:block}.tpins svg.tplines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.tpins svg.tprose{position:absolute;left:0;top:0;width:56px;height:56px;opacity:.82;overflow:visible;will-change:transform}.tprose text{font:700 10px/1 system-ui,sans-serif;fill:#1f2937;paint-order:stroke;stroke:#fff;stroke-width:2.6px;stroke-opacity:.85;text-anchor:middle;dominant-baseline:central}.tprose text.n{font-size:12px;fill:#000}
 #calOut{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
 .calmsg{margin:0;font-size:1.08rem;color:var(--ink);line-height:1.7;font-weight:500}
 .caltbl{font-size:.84rem}
@@ -6212,7 +6213,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var lay = TOPO.lay;
     if (!lay) {
       lay = TOPO.lay = document.createElement('div'); lay.className = 'tpins'; var cc = TOPO.map.getCanvasContainer(); cc.parentNode.insertBefore(lay, cc.nextSibling);
-      lay.innerHTML = '<svg class="tplines" aria-hidden="true"></svg>';
+      lay.innerHTML = '<svg class="tplines" aria-hidden="true"></svg><svg class="tprose" viewBox="-30 -30 60 60" aria-hidden="true">' +   // V132: the compass
+        '<circle r="29" fill="#fff" fill-opacity=".55" stroke="#000" stroke-opacity=".3"/><circle r="15" fill="none" stroke="#000" stroke-opacity=".3"/>' +
+        '<g class="tpneedle"><path d="M0-14 4.5 0H-4.5z" fill="#1f2937"/><path d="M0 14 4.5 0H-4.5z" fill="#fff" stroke="#1f2937" stroke-width=".9"/></g>' +
+        '<text class="n">N</text><text>E</text><text>S</text><text>W</text></svg>';
     }
     TOPO.d.pts.forEach(function (p) {
       var el = document.createElement('div'); el.className = 'tpin';
@@ -6279,6 +6283,79 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       });
     }
     lay.firstChild.innerHTML = '<g stroke="#000" stroke-opacity=".45" stroke-width="2.4">' + lines.join('') + '</g><g stroke="#fff" stroke-width="1.2">' + lines.join('') + '</g>';
+    topoRose(vis, best ? best.P : [], lh, W, H);
+  }
+  // V132 [Unverified]: the compass. Each letter stands where that way runs on screen at the map's centre, read from the
+  // map's own projection, so the tilt is counted. The rose takes a spot along the edges that touches no part of the track,
+  // no pin, label or tie line and not the credit; it keeps that spot while it stays free, and hides while no spot is.
+  function topoRose(vis, P, lh, W, H) {
+    var rose = TOPO.lay.querySelector('.tprose'), m = TOPO.map, c = TOPO.c, d = TOPO.d; if (!rose || !c || !d) return;
+    var ex = TOPO.ex || 1, z = TOPO.ce / ex, dl = 0.0015, cl = Math.cos(c[1] * Math.PI / 180), o = topoXY(c[0], c[1], z), ang = [];
+    [[0, dl], [dl / cl, 0], [0, -dl], [-dl / cl, 0]].forEach(function (v, k) {   // N, E, S, W, clockwise from straight up
+      var s = topoXY(c[0] + v[0], c[1] + v[1], z);
+      ang.push(s.ok && o.ok ? Math.atan2(s.x - o.x, o.y - s.y) : (k * 90 - TOPO.b) * Math.PI / 180);
+    });
+    var la = ang.slice();   // the letters keep at least 36° apart, so at 75° tilt they never touch (3.6° off at most); the needle stays exact
+    for (var it = 0; it < 4; it++) for (var k = 0; k < 4; k++) {
+      var gp = ((la[(k + 1) % 4] - la[k]) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      if (gp < 0.63) { la[k] -= (0.63 - gp) / 2; la[(k + 1) % 4] += (0.63 - gp) / 2; }
+    }
+    var rs = TOPO.rs, i;
+    if (!rs || rs.d !== d || rs.ex !== ex) {   // up to 1,500 track points; every 13th or so is an anchor whose ground height is read from the map
+      var a = d.line, n = Math.max(1, Math.ceil(a.length / 1500)), ix = [], an = [], st;
+      for (i = 0; i < a.length; i += n) ix.push(i);
+      if (ix[ix.length - 1] !== a.length - 1) ix.push(a.length - 1);
+      st = Math.max(1, Math.ceil(ix.length / 120));
+      for (i = 0; i < ix.length; i += st) an.push(i);
+      if (an[an.length - 1] !== ix.length - 1) an.push(ix.length - 1);
+      rs = TOPO.rs = { d: d, ex: ex, ix: ix, an: an, dz: an.map(function () { return null; }), k: 0 };
+    }
+    for (i = 0; i < 8 && m.queryTerrainElevation; i++) {   // 8 anchors a frame (reading all at once stalled a frame), round and round as finer tiles come in
+      var j = rs.k++ % rs.an.length, li = rs.ix[rs.an[j]], g = m.queryTerrainElevation(d.line[li]);
+      if (g) rs.dz[j] = g / ex - d.ze[li];   // the map drapes the track on its terrain; 0 = no tile there yet
+    }
+    var rects = [], segs = [], prev = null;   // boxes [x0, y0, x1, y1]; segments [x0, y0, x1, y1, half width]
+    vis.forEach(function (v) { rects.push([v.x - 9, v.y - 8, v.x + 9, v.y + 16]); });   // pins (v.y is 16 px above the tip)
+    P.forEach(function (q) { if (q.y < 0 || q.y + lh > H) return; rects.push([q.x, q.y, q.x + q.o.w, q.y + lh]); segs.push([q.ex, q.ey, q.o.x, q.o.y, 1.2]); });
+    var at = box3d().querySelector('.maplibregl-ctrl-attrib');
+    if (at) {   // the credit moves only when the box is resized or the credit opened
+      var ak = W + 'x' + H + at.className;
+      if (!TOPO.atr || TOPO.atr.k !== ak) { var br = box3d().getBoundingClientRect(), ar = at.getBoundingClientRect(); TOPO.atr = { k: ak, r: [ar.left - br.left, ar.top - br.top, ar.right - br.left, ar.bottom - br.top] }; }
+      rects.push(TOPO.atr.r);
+    }
+    var jA = 0;
+    rs.ix.forEach(function (li, q) {   // each point at its own height plus the terrain offset of the anchors around it
+      while (jA < rs.an.length - 2 && rs.an[jA + 1] <= q) jA++;
+      var A = rs.an[jA], B = rs.an[jA + 1], zA = rs.dz[jA], zB = rs.dz[jA + 1], t = B > A ? (q - A) / (B - A) : 0;
+      var dz = zA === null ? (zB === null ? 0 : zB) : zB === null ? zA : zA + (zB - zA) * t, p = d.line[li], s = topoXY(p[0], p[1], d.ze[li] + dz);
+      if (prev && s.ok && prev.ok) segs.push([prev.x, prev.y, s.x, s.y, 3.5]);   // 3.5 = half the white edge
+      prev = s;
+    });
+    function free(x, y, r) {
+      for (var j = 0; j < rects.length; j++) { var b = rects[j], dx = Math.max(b[0] - x, 0, x - b[2]), dy = Math.max(b[1] - y, 0, y - b[3]); if (dx * dx + dy * dy < r * r) return false; }
+      for (j = 0; j < segs.length; j++) {
+        var L = segs[j], R = r + L[4];
+        if (Math.min(L[0], L[2]) > x + R || Math.max(L[0], L[2]) < x - R || Math.min(L[1], L[3]) > y + R || Math.max(L[1], L[3]) < y - R) continue;
+        var ux = L[2] - L[0], uy = L[3] - L[1], uu = ux * ux + uy * uy, t = uu ? Math.max(0, Math.min(1, ((x - L[0]) * ux + (y - L[1]) * uy) / uu)) : 0;
+        var ex2 = L[0] + t * ux - x, ey2 = L[1] + t * uy - y; if (ex2 * ex2 + ey2 * ey2 < R * R) return false;
+      }
+      return true;
+    }
+    var S = W < 480 ? 44 : 56, gap = 6, pick = null, was = TOPO.rose;
+    [S, Math.round(S * 0.78)].some(function (s) {
+      var r = s / 2, R2 = W - gap - r, L2 = gap + r, T2 = gap + r, B2 = H - gap - r,   // top row first: the phone's tab bar and the credit sit at the bottom
+        xs = [R2, L2, W / 2, W * 3 / 4, W / 4, R2, L2, R2, L2, W / 2, W * 3 / 4, W / 4], ys = [T2, T2, T2, T2, T2, H / 2, H / 2, B2, B2, B2, B2, B2], order = [];
+      if (was && was.s === s && was.i >= 0) order.push(was.i);   // the spot it had, while that stays free
+      for (var k = 0; k < xs.length; k++) if (k !== order[0]) order.push(k);
+      return order.some(function (k) { if (!free(xs[k], ys[k], r + 4)) return false; pick = { i: k, s: s, x: xs[k], y: ys[k] }; return true; });
+    });
+    TOPO.rose = { i: pick ? pick.i : -1, s: pick ? pick.s : 0, a: ang, l: la };   // read by the tests
+    rose.style.display = pick ? '' : 'none';
+    if (!pick) return;
+    rose.style.width = rose.style.height = pick.s + 'px';
+    rose.style.transform = 'translate(' + (pick.x - pick.s / 2).toFixed(1) + 'px,' + (pick.y - pick.s / 2).toFixed(1) + 'px)';
+    rose.querySelector('.tpneedle').setAttribute('transform', 'rotate(' + (ang[0] * 180 / Math.PI).toFixed(1) + ')');
+    rose.querySelectorAll('text').forEach(function (t, k) { t.setAttribute('x', (22 * Math.sin(la[k])).toFixed(1)); t.setAttribute('y', (-22 * Math.cos(la[k])).toFixed(1)); });
   }
   TOPO.place = function () { topoSides(); };   // read by the tests
   function topoSample() {
