@@ -850,7 +850,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   </section>
   <section class="card actcard" id="actCard" aria-labelledby="hAct">
     <h2 id="hAct">實走紀錄分析<button type="button" class="hinfo" data-help="hpAct" aria-expanded="false" aria-controls="hpAct" aria-label="說明" title="說明">i</button></h2>
-    <div class="helppanel" id="hpAct" hidden><div class="hp-sec"><p class="hint">載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。<br>實走分析圖：<br>1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。<br>2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。<br>3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。<br>紀錄保存：實走紀錄不會儲存，重新整理頁面後必須重新載入。</p></div></div>
+    <div class="helppanel" id="hpAct" hidden><div class="hp-sec"><p class="hint">載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。<br>實走分析圖：<br>1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。<br>2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。<br>3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。<br>紀錄保存：實走紀錄和計畫一起存在這台瀏覽器，重新整理後仍在；「儲存」的短連結和檔案也會帶著它。做不出短連結時（例如沒有網路）改給完整連結；放進紀錄會超過 4,800 字時就不帶紀錄，儲存視窗會說明。</p></div></div>
     <div class="actrow">
       <label class="btn" for="actFile"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.75H4.5A1.75 1.75 0 0 0 2.75 3.5v9a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V6z"/><path d="M9 1.75V6h4.25"/><path d="M8 12V8.25M6.4 9.85 8 8.25l1.6 1.6"/></svg>載入實走紀錄</label>
       <input type="file" id="actFile" hidden>
@@ -922,8 +922,8 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     '分段時間（JSON）：路線每 20 m 一段，附路況、路況係數 η 與預計移動分鐘；載入實走紀錄時另附實際移動分鐘。給路線剖面比較的負荷卡算步速與熱量。': 'Segment times (JSON): the route in 20 m steps, each with its terrain, terrain factor η and planned moving minutes; with a walk record loaded, its own moving minutes too. For the load card of Multi-Route Profile Comparison, which works out pace and energy from them.'
   });
   Object.assign(EN, {"停 {0} 分，{1} 出發":"Stop {0} min, leave {1}","／全雨移動":" / Rain moving","輕裝 {0} kg／重裝路段":"Light pack {0} kg / Heavy-pack sections","重裝（全段）":"Heavy pack (entire route)","輕裝 {0} kg（全段）":"Light pack {0} kg (entire route)","勞侖茲函數：{0}":"Lorentz function: {0}","{0}｜終點：全晴 {1}／全雨 {2}":"{0} | finish: dry {1} / rain {2}","若全程都：輕裝＋晴天 {0}／重裝＋雨天 {1}／晴天＋跑 {2}（路跑 {3} km／小時計算）":"If the whole route is: light + dry {0} / heavy + rain {1} / dry + running {2} (running at {3} km/h)","最快與最慢情境僅供模型對照，非行程保證，請自行評估風險。":"The fastest and slowest scenarios are for model comparison only, not a guarantee of the itinerary; assess the risks yourself.","各點大休已計入，未計入10%的餘裕時間":"Long breaks at each point are included; the 10% time margin is not included","各點大休已計入，10%的餘裕時間亦已計入":"Long breaks at each point are included; the 10% time margin is also included","小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Short breaks: uphill & flat {0} min/hour, downhill {1} min/hour" ,"{0}（{1}）{2} 出發，{3} 抵達，{4}":"{0} ({1}) {2} start, {3} arrive, {4}","紀錄中斷：{0} 次共 {1}，不算移動或停下。":"Recording gaps: {0} totaling {1}; excluded from moving and stopping." ,"{0} km｜爬升 {1} m｜下降 {2} m｜移動 {3}":"{0} km | ascent {1} m | descent {2} m | moving {3}","有":"yes","無":"no","已套用":"applied","未套用":"not applied"});
-  Object.assign(EN, {"圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。":"Image (A4 JPG): export an A4 image, with a preview below. Portrait is suited to reading on a phone; landscape shows a wider route profile. After walk analysis is complete, use “Save image” to save it directly to this computer.","複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。":"Copy all text: copy the plain-text timetable for trip registration and sharing in messaging apps.","GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。":"GPX: the exported GPX contains the route track, planned hourly passage points, landmarks and their expected times. Import it into another hiking app to show the route and time points. Waypoints with the same name and icon within 30 m are merged. When the same place is passed more than once, its name includes the time, e.g. “Left 09:44” and “Right 13:14”.","載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。":"Load walk record: load a GPX recorded by a phone or watch; it must contain enough time information. Loading it does not change the current planned route. If the walk record matches the planned route, the analysis keeps the route’s edited timetable points and markers such as full-hour and kilometre points. If there is no planned route, or the record cannot be matched to it, the analysis uses the record’s own track and waypoints. When the route itself is a recorded track, there is no need to load it again; the walk analysis uses it directly.","紀錄保存：實走紀錄不會儲存，重新整理頁面後必須重新載入。":"Record storage: walk records are not saved; reload them after refreshing the page.","實走分析圖：":"Walk analysis:","1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。":"1. This chart compares the actual track with the planned route and breaks down how the time of the whole trip was spent. When the track matches the planned route, the chart automatically marks the checkpoints you set, the full hours and every kilometre.","2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。":"2. Any single stop, or the stops added up at a checkpoint, of 10 minutes or more has a light-green background, so the long breaks are easy to find.","3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。":"3. Stops under 10 minutes are worked out for “uphill & flat” and “downhill” apart, as the average short-break minutes in each hour, to compare with the short breaks in the plan. GPS signal gaps are still marked on the shared image, so a break in the record is not mistaken for normal walking or a stop."});
-  Object.assign(EN, {"上坡與平路移動 {0}、小休 {1}；下坡移動 {2}、小休 {3}":"Uphill & flat moving {0}, short breaks {1}; downhill moving {2}, short breaks {3}","小休 {0} 次共 {1}（{2}–{3} 之間，{4} km）":"{0} short breaks, {1} in all (within {2}–{3}, {4} km)","最初照到陽光是地形遮蔽日出，最後一道光結束則是地形遮蔽日落。出發前看起點位置有無日光，途中按照預計時間的位置，抵達後按照終點位置":"the first sunlight is the terrain sunrise, and the end of the last light is the terrain sunset. Before departure, check whether there is sunlight at the start; along the route, use the position at the expected time; after arrival, use the end position","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{6}；和目前的路線對不上（偏離中位數 {5} m），位置改用紀錄本身的軌跡和航點；要對到路線的檢查點，請確認是同一條路線，走的方向相反時先按「反轉方向」。只留在這個視窗，重新整理後要再載入。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {6}; it does not match the current route (median offset {5} m), so places come from the record’s own track and waypoints. To use the route’s checkpoints, check that it is the same route; if you walked it the other way, tap “Reverse direction” first. Kept in this window only; load it again after reloading the page.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{5}；目前沒有路線，位置用紀錄本身的軌跡和航點。只留在這個視窗，重新整理後要再載入。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {5}; there is no route, so places come from the record’s own track and waypoints. Kept in this window only; load it again after reloading the page.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{8}；對到路線 {5}–{6} km，偏離中位數 {7} m。只留在這個視窗，重新整理後要再載入。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {8}; matched to {5}–{6} km of the route, median offset {7} m. Kept in this window only; load it again after reloading the page.","目前的路線本身是有時間的紀錄，「實走分析圖」直接用它；{0}。":"The current route is itself a timed record; “Walk analysis” uses it directly; {0}.","計畫小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Planned short breaks: uphill & flat {0} min/hour, downhill {1} min/hour","／全雨移動 ":" / rain moving ","上坡與平路 {0} 分／小時":"uphill & flat {0} min/hour","下坡 {0} 分／小時":"downhill {0} min/hour","上坡與平路 {0} 分":"uphill & flat {0} min","下坡 {0} 分":"downhill {0} min","上坡與平路移動不到 15 分鐘":"uphill & flat under 15 min of moving","下坡移動不到 15 分鐘":"downhill under 15 min of moving","小休每小時{0}、{1}（計畫：上坡與平路 {2} 分、下坡 {3} 分）":"short breaks per hour {0}, {1} (plan: uphill & flat {2} min, downhill {3} min)","實走小休：{0}、{1}（不到 10 分鐘的 {2} 次共 {3}）":"Short breaks walked: {0}, {1} ({2} stops under 10 min, {3} in all)","＋小休 ":" + short breaks "});   // V94, V95
+  Object.assign(EN, {"圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。":"Image (A4 JPG): export an A4 image, with a preview below. Portrait is suited to reading on a phone; landscape shows a wider route profile. After walk analysis is complete, use “Save image” to save it directly to this computer.","複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。":"Copy all text: copy the plain-text timetable for trip registration and sharing in messaging apps.","GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。":"GPX: the exported GPX contains the route track, planned hourly passage points, landmarks and their expected times. Import it into another hiking app to show the route and time points. Waypoints with the same name and icon within 30 m are merged. When the same place is passed more than once, its name includes the time, e.g. “Left 09:44” and “Right 13:14”.","載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。":"Load walk record: load a GPX recorded by a phone or watch; it must contain enough time information. Loading it does not change the current planned route. If the walk record matches the planned route, the analysis keeps the route’s edited timetable points and markers such as full-hour and kilometre points. If there is no planned route, or the record cannot be matched to it, the analysis uses the record’s own track and waypoints. When the route itself is a recorded track, there is no need to load it again; the walk analysis uses it directly.","紀錄保存：實走紀錄和計畫一起存在這台瀏覽器，重新整理後仍在；「儲存」的短連結和檔案也會帶著它。做不出短連結時（例如沒有網路）改給完整連結；放進紀錄會超過 4,800 字時就不帶紀錄，儲存視窗會說明。":"Record storage: the walk record is kept with the plan in this browser and is still there after reloading; save short links and files carry it too. When a short link can’t be made (offline, for example), the full link leaves the record out if it would pass 4,800 characters, and the save panel says so.","實走分析圖：":"Walk analysis:","1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。":"1. This chart compares the actual track with the planned route and breaks down how the time of the whole trip was spent. When the track matches the planned route, the chart automatically marks the checkpoints you set, the full hours and every kilometre.","2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。":"2. Any single stop, or the stops added up at a checkpoint, of 10 minutes or more has a light-green background, so the long breaks are easy to find.","3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。":"3. Stops under 10 minutes are worked out for “uphill & flat” and “downhill” apart, as the average short-break minutes in each hour, to compare with the short breaks in the plan. GPS signal gaps are still marked on the shared image, so a break in the record is not mistaken for normal walking or a stop."});
+  Object.assign(EN, {"上坡與平路移動 {0}、小休 {1}；下坡移動 {2}、小休 {3}":"Uphill & flat moving {0}, short breaks {1}; downhill moving {2}, short breaks {3}","小休 {0} 次共 {1}（{2}–{3} 之間，{4} km）":"{0} short breaks, {1} in all (within {2}–{3}, {4} km)","最初照到陽光是地形遮蔽日出，最後一道光結束則是地形遮蔽日落。出發前看起點位置有無日光，途中按照預計時間的位置，抵達後按照終點位置":"the first sunlight is the terrain sunrise, and the end of the last light is the terrain sunset. Before departure, check whether there is sunlight at the start; along the route, use the position at the expected time; after arrival, use the end position","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{6}；和目前的路線對不上（偏離中位數 {5} m），位置改用紀錄本身的軌跡和航點；要對到路線的檢查點，請確認是同一條路線，走的方向相反時先按「反轉方向」。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {6}; it does not match the current route (median offset {5} m), so places come from the record’s own track and waypoints. To use the route’s checkpoints, check that it is the same route; if you walked it the other way, tap “Reverse direction” first.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{5}；目前沒有路線，位置用紀錄本身的軌跡和航點。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {5}; there is no route, so places come from the record’s own track and waypoints.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{8}；對到路線 {5}–{6} km，偏離中位數 {7} m。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {8}; matched to {5}–{6} km of the route, median offset {7} m.","目前的路線本身是有時間的紀錄，「實走分析圖」直接用它；{0}。":"The current route is itself a timed record; “Walk analysis” uses it directly; {0}.","計畫小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Planned short breaks: uphill & flat {0} min/hour, downhill {1} min/hour","／全雨移動 ":" / rain moving ","上坡與平路 {0} 分／小時":"uphill & flat {0} min/hour","下坡 {0} 分／小時":"downhill {0} min/hour","上坡與平路 {0} 分":"uphill & flat {0} min","下坡 {0} 分":"downhill {0} min","上坡與平路移動不到 15 分鐘":"uphill & flat under 15 min of moving","下坡移動不到 15 分鐘":"downhill under 15 min of moving","小休每小時{0}、{1}（計畫：上坡與平路 {2} 分、下坡 {3} 分）":"short breaks per hour {0}, {1} (plan: uphill & flat {2} min, downhill {3} min)","實走小休：{0}、{1}（不到 10 分鐘的 {2} 次共 {3}）":"Short breaks walked: {0}, {1} ({2} stops under 10 min, {3} in all)","＋小休 ":" + short breaks "});   // V94, V95
   Object.assign(EN, {"行程設定": "Trip settings", "跑步速度、勞侖茲最佳化、公式參數": "Running speed, Lorentz fitting, formula parameters", "匯出": "Export", "實走紀錄分析": "Walk record analysis", "文字預覽": "Text preview", "「複製全文」的內容": "what “Copy all” copies", "反轉方向、鏡像": "Reverse and mirror", "小休": "Short breaks", "隊伍速度": "Team speed", "勞侖茲函數最佳化": "Lorentz fitting", "行進＋小休多留 10%": "Add 10% to moving + short breaks"});   // V100 layout
   Object.assign(EN, {"計畫圖標題": "Plan picture title", "實走圖標題": "Walk picture title", "大休": "Long break", "大休（分）": "Long break (min)", "小休 {0} 分，{1} 出發": "Short break {0} min, leave {1}", "小休不到 1 分": "Short break under 1 min", "出發前休息 ": "Breaks before leaving ", "抵達後休息 ": "Breaks after arriving ", "含小休、大休共 ": "with short and long breaks ", "{0} km｜爬升 {1} m｜下降 {2} m｜移動 {3}｜休息 {4}（{5} 次）": "{0} km | ascent {1} m | descent {2} m | moving {3} | breaks {4} ({5})", "淺綠底標示的大休點": "Light-green long-break badge", "小休：": "Short breaks: ", "午餐、集合說明等 ≥ 10 分鐘的大休，另外填在時間表各點的「大休」。": "Long breaks of 10 minutes or more, such as lunch or group briefings, go into “Long break” at that timetable point.", " 點大休分鐘": " long break, minutes", "小休＝休息、整裝、等人等 10 分鐘以內停下的合計，算在同一小時之內。": "Short breaks = resting, adjusting gear, waiting for others and other stops under 10 minutes, counted within each hour.", "全晴移動": "Dry moving"});   // V99: 小休／大休 terms
   Object.assign(EN, {"<p class=\"calmsg\">小休：10 分鐘以內的停下 ": "<p class=\"calmsg\">Short breaks: ", "A4 預覽": "A4 preview", "小休已改成目前的預設：上坡與平路 16 分、下坡 5 分（這份計畫原本是舊預設 13／6 分）。": "Short breaks now use the current defaults: 16 min uphill & flat, 5 min downhill (this plan had the old 13/6 min defaults).", "小休已改成目前的預設：上坡與平路 16 分、下坡 5 分（這份計畫原本是舊預設 16／12 分）。": "Short breaks now use the current defaults: 16 min uphill & flat, 5 min downhill (this plan had the old 16/12 min defaults)."});   // V108
@@ -932,6 +932,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"實走小休量不出來（紀錄要能做出實走分析圖，各方向移動 15 分鐘以上），小休維持現值。": "Short breaks could not be measured (the records need a walk analysis and 15 min or more of moving each way); short breaks stay as they are.", "每小時 {0} 分": " {0} min per hour", "移動不到 15 分鐘，維持 {0} 分": " under 15 min of moving, keeps {0} min", "已套用小休：上坡與平路 {0} 分、下坡 {1} 分（{2} 筆紀錄的實走小休）。": "Short breaks applied: uphill & flat {0} min, downhill {1} min (short breaks walked in {2} records).", "實走小休（{0} 筆紀錄，10 分鐘以內的停留）：上坡與平路{1}、下坡{2}。按「最佳化」一起套用到「小休」。": "Short breaks walked ({0} records, stops under 10 min): uphill & flat{1}, downhill{2}. “Apply fit” applies them to “Short breaks” as well.", "由 {0} 筆歷史紀錄的實走小休算出（「清除參數」回到預設 16、5 分）。": " From the short breaks walked in {0} past records (“Clear parameters” returns to the defaults of 16 and 5 min).", "上傳歷史 GPX（「進階」的勞侖茲函數最佳化）時，也會照實走分析量出這隊每小時的小休，按「最佳化」一起套用到這裡；沒有可用的紀錄就用預設 16 分、5 分。": "When you upload past GPX records (Lorentz fit under “Advanced”), the team’s short breaks per hour are also measured as in the walk analysis and applied here with “Apply fit”; without usable records the defaults of 16 and 5 min stay.", "每筆紀錄也照實走分析量出小休（10 分鐘以內的停留，上坡與平路、下坡分開），合計後按「最佳化」一起套用到「小休」；「清除參數」會把小休改回預設 16 分、5 分（手動改過的不動）。": "Each record’s short breaks (stops under 10 min, uphill & flat and downhill apart) are also measured as in the walk analysis; their total goes into “Short breaks” with “Apply fit”. “Clear parameters” returns short breaks to the defaults of 16 and 5 min (unless you changed them by hand)."});   // V112
   Object.assign(EN, {"紀錄共 {0} 段（相隔 3 小時以上就分段），用和路線對得最好的一段：{1}–{2}。": " The record has {0} parts (split where 3 hours or more apart); using the part that fits the route best: {1}–{2}."});   // V119
   Object.assign(EN, {"下載 PDF": "Download PDF", "分享 PDF": "Share PDF", "製作 PDF 中…": "Making the PDF…", "已分享 PDF。": "PDF shared.", "PDF 做不出來。": "The PDF could not be made.", "PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。": "PDF: the same A4 pages in one PDF file, a single file even with several pages; each page’s JPG goes into the PDF as it is, with no further compression. Messaging apps often compress pictures; send the PDF file instead and the other side opens the original 300 dpi pages."});   // V129
+  Object.assign(EN, {"紀錄和這份計畫一起存在這台瀏覽器，儲存連結和檔案也會帶著它。": "The record is kept with this plan in this browser, and save links and files carry it too.", "這份紀錄太大，這台瀏覽器存不下，重新整理後要再載入；儲存連結和檔案仍會帶著它。": "This record is too big for this browser to keep: load it again after reloading the page. Save links and files still carry it.", "只留在這個視窗，重新整理後要再載入。": "Kept in this window only; load it again after reloading the page."});   // V131
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -2375,23 +2376,69 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // ---------- storage ----------
   function save() {
     if (SNAP || CLEARED) return;
-    try {
+    keepAct();   // V131: the walk record has its own key, written only when it changes
+    function writeMain() {
       localStorage.setItem(LS_KEY, JSON.stringify({
         empty: !T.parsed,   // V82: no route (清空資料): open without the example
         S: S, PP: PP, isSample: T.isSample, recorded: T.recorded, smooth: T.smooth || null, fileName: T.fileName, title: T.title || '', reversed: T.reversed, range: T.range, mirrored: T.mirrored,
         warn: T.warn, suggest: T.suggest, secsFull: T.secsFull, cps: T.cps, seq: T.seq, zStart: T.zStart,
         track: T.parsed ? packTrack(T.parsed) : null, stash: T.stash, sampleRev: T.isSample ? SAMPLE_REV : null, preSample: T.isSample ? T.preSample : null,
-        lorentz: C.getLorentzParams ? C.getLorentzParams() : null, lorPool: LOR_POOL
+        lorentz: C.getLorentzParams ? C.getLorentzParams() : null, lorPool: LOR_POOL, actRef: ACT_REF || undefined, actTitle: (T.act && T.act.title) || undefined   // V131: the record is in LS_ACT; its title is typed later, so it stays here
       }));
-    } catch (e) { /* storage unavailable: page still works */ }
+    }
+    try { writeMain(); } catch (e) {   // storage unavailable: page still works
+      if (!ACT_REF) return;   // V131: the plan comes first: a walk record kept here gives up its room, and the status line says so
+      try { localStorage.removeItem(LS_ACT); } catch (e2) { /* no storage */ }
+      ACT_REF = null; ACT_FAIL = true;
+      try { writeMain(); } catch (e3) { /* storage unavailable */ }
+      try { renderAct(); } catch (e4) { /* said at the next change */ }
+    }
+  }
+  // V131: the walk record (載入實走紀錄) is kept with the work: in its own key in this browser, in save links and in files
+  var LS_ACT = LS_KEY + '.act', ACT_KEPT = null, ACT_REF = null, ACT_FAIL = false, ACT_PK = null;
+  function packAct(a) {   // times in ms after the first point, nothing rounded; the track is packed once per record
+    if (!ACT_PK || ACT_PK.a !== a) {
+      var pr = a.parsed, t0 = null;
+      pr.pts.forEach(function (p) { if (isNum(p.t) && (t0 === null || +p.t < t0)) t0 = +p.t; });
+      ACT_PK = { a: a, track: { name: pr.name, t0: t0, tu: 'ms', wpts: pr.wpts || [],
+        pts: pr.pts.map(function (p) { return t0 !== null && isNum(p.t) ? [p.lat, p.lon, p.ele, +p.t - t0] : [p.lat, p.lon, p.ele]; }) } };
+    }
+    var v = { name: a.name || '', fileName: a.fileName || '', track: ACT_PK.track };
+    if (a.title) v.title = a.title;
+    return v;
+  }
+  function unpackAct(o) {   // a kept record -> T.act; null when there is none
+    var tk = o && o.track;
+    if (!tk || !Array.isArray(tk.pts) || tk.pts.length < 2) return null;
+    var t0 = isNum(tk.t0) ? +tk.t0 : null, u = tk.tu === 'ms' ? 1 : 1000;
+    var r = { parsed: { name: tk.name, wpts: tk.wpts || [], pts: tk.pts.map(function (a) { return { lat: a[0], lon: a[1], ele: a[2], t: t0 !== null && a.length > 3 && isNum(a[3]) ? t0 + a[3] * u : null }; }) },
+              name: o.name || '', fileName: o.fileName || '' };
+    if (o.title) r.title = o.title;
+    return r;
+  }
+  function keepAct() {   // a record too big for this browser still goes with save links and files
+    if (T.act === ACT_KEPT) return;
+    ACT_KEPT = T.act; ACT_REF = null; ACT_FAIL = false;
+    try {
+      localStorage.removeItem(LS_ACT);   // the record it replaces makes room first
+      if (!T.act) return;
+      var ref = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), v = packAct(T.act);
+      delete v.title;   // the title lives in the main state (actTitle)
+      localStorage.setItem(LS_ACT, JSON.stringify({ ref: ref, act: v }));
+      ACT_REF = ref;
+    } catch (e) { ACT_FAIL = !!T.act; try { localStorage.removeItem(LS_ACT); } catch (e2) { /* no storage */ } }
+  }
+  function actKeep() {   // the end of the record's status line: where it is kept (render() writes this line before it saves)
+    if (!SNAP && !CLEARED) keepAct();
+    return (I18N.lang === 'en' ? ' ' : '') + (SNAP ? _t('只留在這個視窗，重新整理後要再載入。') : ACT_FAIL ? _t('這份紀錄太大，這台瀏覽器存不下，重新整理後要再載入；儲存連結和檔案仍會帶著它。') : _t('紀錄和這份計畫一起存在這台瀏覽器，儲存連結和檔案也會帶著它。'));
   }
   window.SAVEKIT_HOOK = { app: 'ctp', key: LS_KEY,   // V64: save link and file (see the save kit at the end)
-    get: function () { if (SNAP) return exampleState(); if (!T.parsed) return null; save(); try { var o = JSON.parse(localStorage.getItem(LS_KEY)); if (o) delete o.preSample; return o; } catch (e) { return null; } },   // V109: the route behind the example stays on this device
+    get: function () { if (SNAP) return exampleState(); if (!T.parsed) return null; save(); try { var o = JSON.parse(localStorage.getItem(LS_KEY)); if (o) { delete o.preSample; delete o.actRef; delete o.actTitle; if (T.act) o.act = packAct(T.act); } return o; } catch (e) { return null; } },   // V109: the route behind the example stays on this device; V131: the walk record goes with links and files
     name: function () { return snapName().replace(/\.html$/, ''); },
-    hold: function (on) { CLEARED = on !== false; },   // V127: a link is being loaded: this page writes nothing more before it reloads
+    hold: function (on) { CLEARED = on !== false; ACT_KEPT = undefined; if (CLEARED) try { localStorage.removeItem(LS_ACT); } catch (e) { /* no storage */ } },   // V127: a link is being loaded: this page writes nothing more before it reloads; V131: the walk record kept here makes room (written again if loading fails)
     clear: function () {   // V82: 清空資料: no route, not even the example, default settings; old versions removed (language and theme are kept); the save kit then reloads
       CLEARED = true;
-      try { LS_OLD.forEach(function (k) { localStorage.removeItem(k); }); localStorage.setItem(LS_KEY, JSON.stringify({ empty: true })); } catch (e) { /* no storage */ }
+      try { LS_OLD.forEach(function (k) { localStorage.removeItem(k); }); localStorage.removeItem(LS_ACT); localStorage.setItem(LS_KEY, JSON.stringify({ empty: true })); } catch (e) { /* no storage */ }
     } };
   function packTrack(pr) {   // v27: keep the record times as seconds after the first point
     var t0 = null;
@@ -4369,16 +4416,17 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     else if (ACT && ACT.src.own) txt = _f('目前的路線本身是有時間的紀錄，「實走分析圖」直接用它；{0}。', shortTxt(actView(ACT.c), true));   // V94
     else if (ACT && ACT.alone) {   // V82
       var Va = actView(ACT.c), nm0 = enRecordName(ACT.src.name || _t('紀錄')), h0 = hm(Va.dep), h1 = hm(Va.arr);   // V94: as the picture prints
-      txt = ACT.miss ? _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{6}；和目前的路線對不上（偏離中位數 {5} m），位置改用紀錄本身的軌跡和航點；要對到路線的檢查點，請確認是同一條路線，走的方向相反時先按「反轉方向」。只留在這個視窗，重新整理後要再載入。',
+      txt = ACT.miss ? _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{6}；和目前的路線對不上（偏離中位數 {5} m），位置改用紀錄本身的軌跡和航點；要對到路線的檢查點，請確認是同一條路線，走的方向相反時先按「反轉方向」。',
           nm0, ACT.ds, h0, h1, Va.n, ACT.miss.offMed !== undefined && ACT.miss.offMed !== null ? nf(ACT.miss.offMed) : '—', shortTxt(Va, true))
-        : _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{5}；目前沒有路線，位置用紀錄本身的軌跡和航點。只留在這個視窗，重新整理後要再載入。', nm0, ACT.ds, h0, h1, Va.n, shortTxt(Va, true));
+        : _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{5}；目前沒有路線，位置用紀錄本身的軌跡和航點。', nm0, ACT.ds, h0, h1, Va.n, shortTxt(Va, true));
     }
     else if (ACT) {
       var Vm = actView(ACT.c);
-      txt = _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{8}；對到路線 {5}–{6} km，偏離中位數 {7} m。只留在這個視窗，重新整理後要再載入。', enRecordName(ACT.src.name || _t('紀錄')), ACT.ds,
+      txt = _f('實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{8}；對到路線 {5}–{6} km，偏離中位數 {7} m。', enRecordName(ACT.src.name || _t('紀錄')), ACT.ds,
         hm(Vm.dep), hm(Vm.arr), Vm.n, km(R(ACT.da)), km(R(ACT.db)), nf(ACT.mt.offMed), shortTxt(Vm, true));
       if (ACT.src.part) txt += _f('紀錄共 {0} 段（相隔 3 小時以上就分段），用和路線對得最好的一段：{1}–{2}。', ACT.src.part.n, actWhen(ACT.src.part.t0), actWhen(ACT.src.part.t1, ACT.src.part.t0));   // V119
     }
+    if (txt && ACT && T.act && !ACT.src.own) txt += actKeep();   // V131
     if (!txt && !T.act) txt = !T.track ? _t('錄下來的 GPX 也可以在「路線檔案」載入，同時做行程計畫和實走分析圖。') : (T.recorded ? '' : _t('載入手機或手錶錄下來的 GPX，和目前的路線對照，做實走分析圖。'));   // V111
     say('actStatus', txt);
     renderKind(ad);
@@ -6044,7 +6092,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var d = b.closest('details.fold'); if (show && d && !d.open) d.open = true;
     }, true);
     $('picTitle').addEventListener('input', function () { T.title = this.value.trim().slice(0, 80); save(); schedulePreview(); if (LAST) renderCopy(LAST); });   // V99
-    $('actTitle').addEventListener('input', function () { if (T.act) T.act.title = this.value.trim().slice(0, 80); schedulePreview(); });   // V99: the walk record is not saved, nor its title  // V91: always save the completed walk picture locally
+    $('actTitle').addEventListener('input', function () { if (T.act) T.act.title = this.value.trim().slice(0, 80); save(); schedulePreview(); });   // V131: the walk record and its title are saved with the work  // V91: always save the completed walk picture locally
     $('actFile').addEventListener('change', function (e) { handleActFile(e.target.files && e.target.files[0]); });
     $('actClear').addEventListener('click', function () { T.act = null; $('actError').hidden = true; render(); });
     $('btnGpx').addEventListener('click', shareGpx);        // v50: the track and its points as GPX
@@ -6432,6 +6480,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (stopMig && !SNAP && $('stopMig')) { if (stopMig === 16) setTx('stopMig', function () { return _t('小休已改成目前的預設：上坡與平路 16 分、下坡 5 分（這份計畫原本是舊預設 16／12 分）。'); }); $('stopMig').hidden = false; }   // V108: said once; the plan is saved with stopV, so it does not move again
     T.stash = saved && saved.stash && saved.stash.track && saved.stash.track.pts && saved.stash.track.pts.length > 1 ? saved.stash : null;   // v31
     T.preSample = T.isSample && T.track && saved && saved.isSample && preSampleOk(saved.preSample) ? saved.preSample : null;   // V109: also when the example itself was renewed
+    if (!SNAP) {   // V131: the walk record: from a link or a file, else from its own key when it belongs to this work
+      var ka = saved && saved.act ? saved.act : null;
+      if (!ka && saved && saved.actRef) { try { var kk = JSON.parse(localStorage.getItem(LS_ACT)); if (kk && kk.ref === saved.actRef) { ka = kk.act; ACT_REF = kk.ref; } } catch (e) { ka = null; } }
+      T.act = unpackAct(ka);
+      if (T.act && ka === saved.act) { try { var raw = JSON.parse(localStorage.getItem(LS_KEY)); if (raw && raw.act) { delete raw.act; localStorage.setItem(LS_KEY, JSON.stringify(raw)); } } catch (e) { /* no storage */ } }   // from a link or a file: one copy only, in LS_ACT
+      if (T.act && saved.actTitle) T.act.title = String(saved.actTitle).slice(0, 80);
+      if (T.act && ACT_REF) ACT_KEPT = T.act; else ACT_REF = null;   // already in its key
+      if (!T.act) { try { localStorage.removeItem(LS_ACT); } catch (e) { /* no storage */ } }
+    }
     if (T.full) setRangeInputs();
     bind(); topoBind();
     DEFER = true;   // V123: paint first
@@ -6549,9 +6606,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function newest(o) { return Object.keys(o).map(Number).sort(function (a, b) { return b - a; })[0]; }
   function fetchLatest(id) { return fetchVers(id).then(function (o) { var v = newest(o); return v ? { v: v, blob: o[v] } : null; }); }
   function fetchParts(id, v) { return fetchVers(id).then(function (o) { var w = v || newest(o); return w && o[w] !== undefined ? o[w] : null; }); }
-  function postPart(id, i, n, d, v) {
+  function postPart(id, i, n, d, v, k) {   // V131: a dropped connection is tried again (3 tries in all)
     var f = new URLSearchParams(); f.append(SK_ID, id + '.' + i + '.' + n + (v > 1 ? '.' + v : '')); f.append(SK_D, d);
-    return fetch(SK_FORM, { method: 'POST', mode: 'no-cors', body: f });
+    return fetch(SK_FORM, { method: 'POST', mode: 'no-cors', body: f }).catch(function (e) {
+      if ((k || 0) >= 2) throw e;
+      return new Promise(function (ok) { setTimeout(ok, 800 * ((k || 0) + 1)); }).then(function () { return postPart(id, i, n, d, v, (k || 0) + 1); });
+    });
   }
   function shortLink(code, cs) {   // code = packed save; cs = the case to update (else a new one); resolves to {url, id, key, v} once it can be read back
     return seal(code, cs && cs.key).then(function (s) {
@@ -6562,9 +6622,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       parts.forEach(function (d, i) { chain = chain.then(function () { return postPart(id, i, parts.length, d, v); }); });
       var tries = 0;
       function check() {
-        return new Promise(function (ok) { setTimeout(ok, tries ? 1500 : 700); }).then(function () { return fetchParts(id, v); }).then(function (got) {
+        return new Promise(function (ok) { setTimeout(ok, tries ? 1500 : 700); }).then(function () { return fetchParts(id, v).catch(function () { return null; }); }).then(function (got) {   // V131: a failed read is read again
           if (got === s.blob) return { url: home() + '#k=' + id + '.' + s.key, id: id, key: s.key, v: v };
-          if (++tries >= 10) throw new Error('verify');
+          if (++tries >= 10 + 3 * (parts.length - 1)) throw new Error('verify');   // V131: more parts, more time to show up
           return check();
         });
       }
@@ -6581,7 +6641,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function hash(t) { var h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(36) + '.' + t.length; }
   function getCase() { try { var c = JSON.parse(localStorage.getItem(CK)); return c && c.id && c.key ? c : null; } catch (e) { return null; } }
   function setCase(c) { try { if (c) localStorage.setItem(CK, JSON.stringify(c)); else localStorage.removeItem(CK); } catch (e) { /* no storage */ } try { window.dispatchEvent(new Event('savekitcase')); } catch (e) { /* old browser */ } }
-  function curHash() { var st = H.get(); return st ? hash(JSON.stringify(st)) : ''; }
+  var AH = null;   // V131: the walk record's own hash, kept while the record and its title stay the same
+  function stHash(st) {   // the case hash of a save; a walk record is hashed once, not again for every picture drawn
+    if (!st.act) return hash(JSON.stringify(st));
+    var a = st.act, n = [a.name, a.fileName, a.title || ''].join('\u0000'), o = {};
+    if (!AH || AH.t !== a.track || AH.n !== n) AH = { t: a.track, n: n, h: hash(JSON.stringify(a)) };
+    Object.keys(st).forEach(function (k) { if (k !== 'act') o[k] = st[k]; });
+    return hash(JSON.stringify(o) + '\u0000act:' + AH.h);
+  }
+  function curHash() { var st = H.get(); return st ? stHash(st) : ''; }
   function when(iso) { var d = new Date(iso); if (isNaN(d)) return ''; function p(n) { return (n < 10 ? '0' : '') + n; } return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()); }
   function caseCode(c) { return c.id.slice(0, 6); }
   function caseLabel(c, mod) {
@@ -6701,25 +6769,35 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   var cache = { j: null, u: null }, pend = null;
   function link(mode) {   // short link when possible; the long #s= link if the storage can't be used. mode: 'upd' = a new version of the case, 'new' = a new case, none = ask when the case changed
     var st = H.get(); if (!st) return Promise.reject(new Error('empty'));
-    var j = JSON.stringify(st), h = hash(j), cs = canShort() ? getCase() : null;
+    var j = JSON.stringify(st), h = stHash(st), cs = canShort() ? getCase() : null;
     if (cs && cs.h === 'p') { cs.h = h; setCase(cs); }   // just loaded and not changed yet
     if (cs && cs.h === h && !mode) return Promise.resolve(home() + '#k=' + cs.id + '.' + cs.key);   // unchanged since its last version: the same link
     if (!cs && cache.j === j) return Promise.resolve(cache.u);
     if (cs && !mode) return Promise.reject(new Error('ask'));
     return pack(wrap(shrink(st))).then(function (c) {
       var long = home() + '#s=' + c;
-      if (!canShort()) return long;
+      if (!canShort()) return longOf(st, long, '');
       say(T('正在產生短連結…', 'Making a short link…'));
       return shortLink(c, mode === 'upd' ? cs : null).then(function (r) {
         setCase({ id: r.id, key: r.key, v: r.v, t: new Date().toISOString(), h: h }); cache = { j: null, u: null }; showCase(); return r.url;
-      }, function () { cache = { j: j, u: long }; say(''); longOnly = true; return long; });
+      }, function (er) { say(''); longOnly = true; return longOf(st, long, er && er.message).then(function (u) { if (u === long) cache = { j: j, u: u }; return u; }); });   // V131: a link without the record is not kept, so the next tap tries the short link again
     });
   }
-  var longOnly = false;
+  var longOnly = false, LONG_MAX = 4800, walkOff = null;
+  function longOf(st, long, why) {   // V131: a full link (#s=) made long by the walk record goes without the record, and longNote says so
+    if (!st.act || long.length <= LONG_MAX) return Promise.resolve(long);
+    var o = {}; Object.keys(st).forEach(function (k) { if (k !== 'act') o[k] = st[k]; });
+    return pack(wrap(shrink(o))).then(function (c) { var u = home() + '#s=' + c; walkOff = { u: u, n: long.length, big: why === 'big' }; return u; });
+  }
   window.__savekit.link3d = function () {   // V124: the plan's link (a new version of its case when it changed) that plays the 3D orbit
     return link(null).catch(function (er) { if (er && er.message === 'ask') return link('upd'); throw er; }).then(function (u) { return u + '&3d'; });
   };
-  function longNote(u) { var f = longOnly && /#s=/.test(u) ? '\n' + T('暫時無法產生短連結，先給完整連結。', 'A short link could not be made right now, so this is the full link.') : ''; longOnly = false; return f + (u.length > 4800 ? '\n' + T('連結有 ' + u.length.toLocaleString() + ' 個字，訊息 App 可能會截斷；傳給自己請用 Email，或改用檔案。', 'The link is ' + u.length.toLocaleString() + ' characters long and messaging apps may cut it; send it by email, or use the file.') : ''); }
+  function longNote(u) { var w = walkOff && walkOff.u === u ? walkOff : null;   // V131: the walk record left out of this full link
+    var f = longOnly && /#s=/.test(u) && !(w && w.big) ? '\n' + T('暫時無法產生短連結，先給完整連結。', 'A short link could not be made right now, so this is the full link.') : ''; longOnly = false;
+    if (w) { walkOff = null; f += '\n' + (w.big ? T('實走紀錄太大，短連結也放不下；', 'The walk record is too big even for a short link. ') : '') +
+      T('這條完整連結沒有實走紀錄（放進去會有 ' + w.n.toLocaleString() + ' 個字，訊息 App 可能會截斷）。要連紀錄一起給：' + (w.big ? '' : '稍後再按一次，會再試短連結；或') + '用「下載檔案」。',
+        'This full link has no walk record (with it the link would be ' + w.n.toLocaleString() + ' characters long, and messaging apps may cut it). To include the record, ' + (w.big ? '' : 'tap again later to retry the short link, or ') + 'use Download file.'); }
+    return f + (u.length > LONG_MAX ? '\n' + T('連結有 ' + u.length.toLocaleString() + ' 個字，訊息 App 可能會截斷；傳給自己請用 Email，或改用檔案。', 'The link is ' + u.length.toLocaleString() + ' characters long and messaging apps may cut it; send it by email, or use the file.') : ''); }
   pop.addEventListener('click', function (e) {
     var b = e.target.closest('[data-sk]'); if (!b) return;
     var a = b.getAttribute('data-sk'), mode = null;
