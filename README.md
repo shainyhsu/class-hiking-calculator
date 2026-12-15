@@ -18,7 +18,7 @@ Estimate how long a hiking route will take from a GPX track. Accounts for grade,
 
 ## How to use
 
-1. Open the link above (fully client-side; nothing is uploaded to a server)
+1. Open the link above (fully client-side)
 2. Load a route GPX, or try the sample. A GPX recorded by a phone or watch (a time at every point) gives both the trip plan and the walk analysis; a route planned in another app gives the plan only, and a recorded GPX can be loaded beside it for the walk analysis
 3. Adjust settings, terrain segments, and checkpoints as needed
 4. Optionally upload past GPX files of your group (3 or more for the Lorentz curve, fewer give team speed factors); they also give the group’s short breaks per hour
@@ -36,7 +36,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V131 | 2026-12-15 22:15 | A loaded walk record is now kept with the work: it stays after reloading the page, and save links and downloaded files carry it with its picture title, so reopening a saved file brings back the walk analysis picture. A short link stays about 70 characters with the record inside; a dropped post is tried again, and bigger saves get more time to check. When a short link can’t be made (offline, for example), a full link that the record would push past 4,800 characters leaves the record out and says so, pointing to trying again or Download file. A record too big for this browser is said so in its status line, and the plan’s own save always comes first.
+- V131 | 2026-12-15 22:15 | A loaded walk record is now kept with the work: it stays after reloading the page, and save links and downloaded files carry it with its picture title, so reopening a saved file brings back the walk analysis picture. A short link stays about 70 characters with the record inside; a dropped post is tried again, and bigger saves get more time to check. When a short link can’t be made (offline, for example), a full link that the record would push past 4,800 characters leaves the record out and says so, pointing to trying again or Download file. Save links now keep positions to 0.0000001° and heights to 0.01 m (before: 0.000001° and 0.1 m); the added digit is stored apart, so links made before open as they did, and a page opened before this version still reads new links at the old precision. A record too big for this browser is said so in its status line, and the plan’s own save always comes first.
 - V130 | 2026-12-13 14:06 | New Download segment times button: the route every 20 m as a JSON file with its trail surface, terrain factor η (forest road 1.0, trail 1.1, roots & rocks 1.5, muddy grass path 1.6), and planned moving and stop minutes, plus the walked minutes when a timed record is loaded; Multi-Route Profile Comparison loads it to work out walking speed and energy on its load card.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
 - V128 | 2026-12-01 21:46 | 3D pins stay on the ground after switching routes or when terrain tiles arrive late.

@@ -6518,28 +6518,30 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function b64u(bytes) { var s = ''; for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
   function unb64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
   var SC = [1e6, 1e6, 10, 1];   // lat, lon, elevation (0.1 m), seconds
+  // V131: one more digit (0.0000001°, 0.01 m) rides in _pf; pages from before V131 read _pk alone and get what they always got
   function packPts(a) {   // [[lat,lon,ele,(t)],...] -> column deltas of integers (much shorter in a link)
-    var cols = [], prev = [0, 0, 0, 0];
+    var cols = [], fine = [[], [], []], prev = [0, 0, 0, 0];
     for (var c = 0; c < 4; c++) cols.push([]);
     a.forEach(function (p) {
       for (var c = 0; c < 4; c++) {
         var v = p[c];
-        if (v === undefined) { cols[c].push(null); continue; }
-        if (v === null) { cols[c].push('n'); continue; }
+        if (v === undefined) { cols[c].push(null); if (c < 3) fine[c].push(0); continue; }
+        if (v === null) { cols[c].push('n'); if (c < 3) fine[c].push(0); continue; }
         var q = Math.round(v * SC[c]); cols[c].push(q - prev[c]); prev[c] = q;
+        if (c < 3) fine[c].push(Math.round(v * SC[c] * 10) - q * 10);   // -5…5
       }
     });
-    return { _pk: cols };
+    return { _pk: cols, _pf: fine };
   }
-  function unpackPts(o) {
-    var cols = o._pk, n = cols[0].length, out = [], prev = [0, 0, 0, 0];
+  function unpackPts(o) {   // links before V131 have no _pf
+    var cols = o._pk, fine = o._pf, n = cols[0].length, out = [], prev = [0, 0, 0, 0];
     for (var i = 0; i < n; i++) {
       var p = [];
       for (var c = 0; c < 4; c++) {
         var d = cols[c][i];
         if (d === null || d === undefined) continue;
         if (d === 'n') { p[c] = null; continue; }
-        prev[c] += d; p[c] = prev[c] / SC[c];
+        prev[c] += d; p[c] = fine && c < 3 ? (prev[c] * 10 + fine[c][i]) / (SC[c] * 10) : prev[c] / SC[c];
       }
       out.push(p);
     }
