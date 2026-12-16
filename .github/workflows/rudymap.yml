@@ -62,7 +62,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add rudymap
-          if git diff --cached --quiet; then echo 'nothing changed'; exit 0; fi
+          if git diff --cached --quiet -- . ':(exclude)rudymap/manifest.json'; then echo 'tiles and style unchanged'; exit 0; fi
           v=$(python3 -c "import json; print(json.load(open('rudymap/manifest.json'))['source']['version'])")
           git commit -m "rudymap: Rudy Map $v regions and 3D style (workflow)"
           git push origin "HEAD:${GITHUB_REF_NAME}"

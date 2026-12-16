@@ -13,6 +13,7 @@ Estimate how long a hiking route will take from a GPX track. Accounts for grade,
 - Export image, GPX (with segment and timing settings), plain-text summary, or segment times (JSON, every 20 m) for the load card of Multi-Route Profile Comparison
 - Walk analysis picture: load a timed record of the walk, with or without a plan (a recorded GPX loaded as the route gives the plan and the walk analysis together); times come from the record, places are matched to the planned route (with no plan, or a different route, the record’s own track and waypoints); every duration is taken from the printed times so each line adds up; stops of 10 min or more get a light green badge as in the plan picture, stops under 10 min within 300 m of each other are one line, and the header gives the short stops per hour uphill & flat and downhill beside the plan’s
 - Terrain sunrise/sunset and direct-sun shading on the profile
+- 3D terrain orbit with a compass, over the official Rudy Map (魯地圖) when the whole track lies in one of its regions (rudymap/), and over OpenTopoMap elsewhere; terrain from the MOI 20 m DEM
 - Traditional Chinese / English interface and a time-zone setting
 - Light/dark switch (dark by default); two-column layout on laptops and desktops
 
@@ -26,17 +27,17 @@ Estimate how long a hiking route will take from a GPX track. Accounts for grade,
 
 ## Tech
 
-Single HTML page on GitHub Pages. No backend, no install. The model is outlined under Features; in the app, the ⓘ beside each card title explains its settings, and the footer notes the method and its limits.
+Single HTML page on GitHub Pages, plus the Rudy Map regions in rudymap/, which a GitHub Actions workflow cuts from the official Rudy Map files (see rudymap/README.md). No backend, no install. The model is outlined under Features; in the app, the ⓘ beside each card title explains its settings, and the footer notes the method and its limits.
 
 ## License
 
-Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE).
+Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE). The map files in rudymap/ are not covered by this: they are Rudy Map's, from OpenStreetMap data, and keep their own terms (see rudymap/README.md).
 
 ## Version history
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V132 | 2026-12-16 08:59 | The 3D orbit now has a see-through compass at the top centre: its red needle and N point where north runs on screen as the map turns, tilt included; the map and the labels leave that spot clear.
+- V132 | 2026-12-16 11:33 | The 3D orbit now has a see-through compass at the top centre: its red needle and N point where north runs on screen as the map turns, tilt included; the map and the labels leave that spot clear. When the whole track lies in a Rudy Map region (嘉明湖, 加羅湖), the orbit draws the official Rudy Map (魯地圖) instead of OpenTopoMap.
 - V131 | 2026-12-15 22:55 | A loaded walk record is now kept with the work: it stays after reloading the page, and save links and downloaded files carry it with its picture title, so reopening a saved file brings back the walk analysis picture. A short link stays about 70 characters with the record inside; a dropped post is tried again, and bigger saves get more time to check. When a short link can’t be made (offline, for example), a full link that the record would push past 4,800 characters leaves the record out and says so, pointing to trying again or Download file. Save links now keep positions to 0.0000001° and heights to 0.01 m (before: 0.000001° and 0.1 m); the added digit is stored apart, so links made before open as they did, and a page opened before this version still reads new links at the old precision. A record too big for this browser is said so in its status line, and the plan’s own save always comes first.
 - V130 | 2026-12-13 14:06 | New Download segment times button: the route every 20 m as a JSON file with its trail surface, terrain factor η (forest road 1.0, trail 1.1, roots & rocks 1.5, muddy grass path 1.6), and planned moving and stop minutes, plus the walked minutes when a timed record is loaded; Multi-Route Profile Comparison loads it to work out walking speed and energy on its load card.
 - V129 | 2026-12-04 23:12 | New Share PDF button next to Share image, for the plan picture and the walk analysis (Download PDF on a computer): the same A4 pages in one PDF file, each page's JPG put in unchanged, so a messaging app that compresses pictures passes the full 300 dpi pages on. The image buttons are unchanged.
