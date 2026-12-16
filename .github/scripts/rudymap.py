@@ -106,6 +106,28 @@ def extract(src, regions_path, out):
     print('source version', man['source']['version'], 'attribution', man['source']['attribution'])
 
 
+def tile_zoom(l):
+    """Move a layer's zoom band into its filter, where ["zoom"] is the tile's zoom.
+
+    The official style draws each zoom from its own band of layers (minzoom/maxzoom). MapLibre builds a tile's
+    features with the tile's zoom but hides a layer by the map's zoom, which is the same on a flat map. In a tilted
+    view the tiles near the camera are finer and the far ones coarser than the map's zoom, so their bands were
+    built but hidden, and the ground near the camera lost its land cover and contours. With the band in the
+    filter, every tile draws the band of its own zoom, as on the flat map.
+    """
+    if l['type'] in ('background', 'hillshade', 'raster'):
+        return
+    a, b = l.pop('minzoom', None), l.pop('maxzoom', None)
+    cond = []
+    if a:
+        cond.append(['>=', ['zoom'], math.floor(a)])
+    if b is not None and b < 24:
+        cond.append(['<', ['zoom'], b])
+    if cond:
+        f = l.get('filter')
+        l['filter'] = ['all'] + ([f] if f is not None else []) + cond
+
+
 def style(zip_path, out):
     zf = zipfile.ZipFile(zip_path)
     names = zf.namelist()
@@ -120,6 +142,7 @@ def style(zip_path, out):
             continue
         l = dict(l)
         l.pop('metadata', None)
+        tile_zoom(l)
         if l.get('source') == 'topo':
             l['source'] = 'rudy'
         elif l.get('source') == 'dem':
