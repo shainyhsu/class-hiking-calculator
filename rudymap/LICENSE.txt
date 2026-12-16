@@ -1,0 +1,132 @@
+Licences of the files in rudymap/
+==================================
+
+The files in this folder are not covered by the page's licence (../LICENSE).
+
+1. Map data: <id>.pmtiles
+-------------------------
+Cut from MOI_OSM_Taiwan_TOPO_Rudy.pmtiles, downloaded from https://rudymap.tw.
+The page shows this map under its own name, "步程試算 3D 底圖" (Hike Time Estimator 3D base map),
+adapted from Rudy Map; Rudy Chung does not endorse it.
+
+Copyright (c) 2016-2026 Rudy Chung
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+    * Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+
+    * Redistributions in binary form must reproduce this copyright notice
+    (or the HTTP link to this notice), this list of conditions and the
+    following disclaimer in the documentation and/or other materials provided
+    with the distribution.
+
+    * Redistributions with modification must use a different map name which
+    could be easily and clearly to be distinguished with this map.
+
+    * Neither the name of Rudy Chung nor the names of its contributors may be
+    used to endorse or promote products derived from this software without
+    specific prior written permission.
+
+THIS MAP IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL RUDY BE LIABLE FOR ANY
+DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+MAP, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+Sources the Rudy Map credits for this data (from its licence page):
+
+* OpenStreetMap
+  © OpenStreetMap contributors
+  This work contains information from “OpenStreetMap” https://wiki.openstreetmap.org/wiki/Downloading_data, made available under the Open Database License (ODbL).
+  License: http://www.openstreetmap.org/copyright
+
+* MOI National Police Agency Air-Raid Shelter Map
+  This work contains information from the "MOI National Police Agency Air-Raid Shelter Zone" https://www.npa.gov.tw/
+  License: Copyright reserved by the MOI National Police Agency Civil Defense Command and Control Center
+
+* Taiwan Forestry Research Institute (TFRI) Giant Trees Map
+  This work contains Taiwan giant tree location data from the Taiwan Forestry Research Institute (TFRI), Ministry of Agriculture.
+  Link: https://www.tfri.gov.tw/
+
+* MOI Department of Land Administration 20-Meter Grid DTM Data
+  This work's contour line and elevation information is derived from the MOI Department of Land Administration Taiwan-wide 20-meter grid digital terrain model (DTM) data (earlier versions built upon Rex's OSM PBF conversion and Chengtao Lin's refinements).
+  MOI Link: https://tgos.nat.gov.tw
+  Government Open Data License: https://data.gov.tw/license
+  Rex's OSM PBF Link: http://blog.nutsfactory.net/2016/09/14/taiwan-moi-20m-dtm
+  Chengtao Lin Refined Link: http://nbviewer.jupyter.org/gist/mutolisp/71cd2e39bdb5b0952dbf464d5b92d884
+  Coverage includes: Taiwan main island, Lanyu, Ludao, Liuqiu, Guishan, Penghu, Kinmen
+
+* JAXA ALOS World 3D - 30m (AW3D30) Version 4.1
+  Contour lines and HGT DEM for part of this coverage area are derived from JAXA AW3D30 v4.1.
+  Files used: N20E116, N24E118, N24E119, N25E119, N25E122, N26E119, N26E120.
+  Coverage includes: Matsu, Wuqiu, and the Beifang Sanhsing (Three Northern Islands)
+  Link: http://www.eorc.jaxa.jp/ALOS/en/aw3d30/index.htm
+
+Rudy Map terms for apps: https://github.com/alpha-rudy/taiwan-topo#readme
+
+2. Style and sprite: style-3d.json, sprite/
+------------------------------------------
+style-3d.json is the ground layers of the official Rudy Map PMTiles style (rudymap_pmtiles_style.zip),
+changed here: labels and icons left out, zoom bands moved into the layer filters. sprite/ is the
+official sprite unchanged. The official style ships with the licence below, so these files and the
+changes made here are under the same licence: Creative Commons Attribution-NonCommercial-ShareAlike 3.0
+(http://creativecommons.org/licenses/by-nc-sa/3.0/). Licence file as shipped:
+
+-------------------------------------------------------------------------
+LICENSES
+-------------------------------------------------------------------------
+
+MOI.OSM Taiwan TOPO Mapsforge Style
+***********************************
+Symbols/patterns/code is derived and based on OpenAndroMaps Elevate theme by Tobias Kühn.
+Link: http://www.openandromaps.org/en/legend/elevate-mountain-hike-theme
+Detail Link: http://www.openandromaps.org/wp-content/users/tobias/licenses.txt
+Theme style is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike License 3.0 Unported License.
+Link: http://creativecommons.org/licenses/by-nc-sa/3.0/
+
+
+OpenAndroMap Elevate theme family
+********************
+including Elevate & Elements
+
+by Tobias Kuehn
+Contact: http://www.eartrumpet.net/contact/
+
+Mapsforge theme for OpenAndroMaps
+formerly based on OpenAndroMaps HC
+
+
+License:
+********
+
+This theme is licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported License: http://creativecommons.org/licenses/by-nc-sa/3.0/
+
+This means you can feel free to reuse everything I made if you stick to those conditions:
+- attribute the origin (for example: "symbols/patterns/code based on Elevate theme by Tobias Kühn, http://www.openandromaps.org/en/legend/elevate-mountain-hike-theme")
+- don't use it for commercial purposes, that means for example you are not allowed to include (also parts) or directly download with a commercial app; if in doubt contact me
+- if you use some of my work it has to be under the same license
+- have a look at the licenses of the resources I used below, those can differ - please also stick to those
+
+I'm always happy to hear someone can use my work, so it would be nice if you contact me to let me know 
+
+
+Symbols and patterns licenses:
+******************************
+
+- all patterns, symbols for cliff, geyser, ladder, oneways, peaks, railway_crossings, ridge, rungs, safety_rope, via ferrata, volcano, waterfall, wilderness hut, goods_lift, drag_lift, bridge_movable, turnstile, hot spring, public transport, cities, apartment and modifications/adaptions of other symbols by Tobias Kuehn - CC BY NC SA 3.0 license
+- most symbols: http://www.sjjb.co.uk/mapicons - CC-0 license
+- waymark symbols based on: Locus internal theme, Apache License
+- rapids and chemist symbols are adaptions of original symbols from: http://mapicons.nicolasmollet.com - CC BY SA 3.0 license
+- sport shop contains a modification of an original symbol from: http://openclipart.org/detail/173952/shoe-by-spacefem-173952 - Public Domain
+- cable_car, chair_lift, gondola, rail_funicular are modifications of original symbols from: http://wiki.openstreetmap.org/wiki/Template:Aerialway/doc - CC BY SA 2.0 license
+- bench is a modification of an original symbol from: http://wiki.openstreetmap.org/wiki/File:Amenity_Bench-br.svg - Public Domain
+- farmyard, emergency_access_point: http://osm-icons.org - CC-0 by Markus59
+- defibrillator, water_well: http://osm-icons.org - CC BY SA 2.0 license by Msemm
