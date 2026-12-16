@@ -5,10 +5,12 @@
   python3 rudymap.py style rudymap_pmtiles_style.zip rudymap
 
 The official files come from https://rudymap.tw (the workflow .github/workflows/rudymap.yml downloads them).
-Tiles are copied byte for byte; nothing is redrawn. A region keeps the zooms below "split" over its "wide"
-box and the zooms from "split" up over its "core" box, so the far ground of a tilted view still has a map
-while the archive stays small. The style keeps the official layers that drape onto the terrain and drops
-the labels and icons (symbol layers), which would need the fonts and would sit under the page's own labels.
+Tiles are copied byte for byte; nothing is redrawn. A tilted camera asks for coarser tiles the farther the
+ground lies, and because the 3D orbit fits each track to the screen, how far each zoom reaches hardly depends
+on the track. So each zoom z covers the region's "fit" box (the tracks it serves) widened by reach_km[z], and
+the zooms above the highest one listed reuse its reach. The style keeps the official layers that drape onto
+the terrain and drops the labels and icons (symbol layers), which would need the fonts and would sit under
+the page's own labels.
 Needs the pmtiles package (pip install pmtiles==3.8.2).
 """
 import datetime, hashlib, json, math, os, sys, zipfile
@@ -43,17 +45,26 @@ def e7(v):
     return int(round(v * 1e7))
 
 
+def widen(box, km):
+    """box [west, south, east, north] widened by km on every side (degrees at the box's middle latitude)."""
+    lat = math.radians((box[1] + box[3]) / 2)
+    dx, dy = km / (111.32 * math.cos(lat)), km / 110.57
+    return [round(box[0] - dx, 4), round(box[1] - dy, 4), round(box[2] + dx, 4), round(box[3] + dy, 4)]
+
+
 def extract(src, regions_path, out):
     cfg = json.load(open(regions_path, encoding='utf-8'))
+    reach = {int(k): v for k, v in cfg['reach_km'].items()}
     os.makedirs(out, exist_ok=True)
     with open(src, 'rb') as f:
         rd = Reader(MmapSource(f))
         head, meta = rd.header(), rd.metadata()
         done = []
         for g in cfg['regions']:
-            tiles, per = [], {}
+            tiles, per, boxes = [], {}, {}
             for z in range(g['minzoom'], g['maxzoom'] + 1):
-                x0, x1, y0, y1 = tile_range(z, g['wide'] if z < g['split'] else g['core'])
+                box = boxes[z] = widen(g['fit'], reach[z] if z in reach else reach[max(reach)])
+                x0, x1, y0, y1 = tile_range(z, box)
                 for x in range(x0, x1 + 1):
                     for y in range(y0, y1 + 1):
                         d = rd.get(z, x, y)
@@ -66,19 +77,21 @@ def extract(src, regions_path, out):
                 sys.exit('no tiles for region ' + g['id'])
             tiles.sort(key=lambda t: t[0])
             path = os.path.join(out, g['id'] + '.pmtiles')
-            w, c, b = g['wide'], g['core'], {}
+            w, c = boxes[g['minzoom']], g['fit']
             h = dict(head)
             h.update(min_lon_e7=e7(w[0]), min_lat_e7=e7(w[1]), max_lon_e7=e7(w[2]), max_lat_e7=e7(w[3]),
-                     center_zoom=g['split'], center_lon_e7=e7((c[0] + c[2]) / 2), center_lat_e7=e7((c[1] + c[3]) / 2))
+                     center_zoom=g['maxzoom'], center_lon_e7=e7((c[0] + c[2]) / 2), center_lat_e7=e7((c[1] + c[3]) / 2))
+            info = {k: g[k] for k in ('id', 'name', 'fit', 'minzoom', 'maxzoom')}
+            info['boxes'] = {str(z): b for z, b in boxes.items()}
             m = dict(meta)
-            m['x-region'] = {k: g[k] for k in ('id', 'name', 'core', 'wide', 'split', 'minzoom', 'maxzoom')}
+            m['x-region'] = info
             with open(path, 'wb') as o:
                 wr = Writer(o)
                 for tid, d in tiles:
                     wr.write_tile(tid, d)
                 wr.finalize(h, m)
             size = os.path.getsize(path)
-            done.append(dict(m['x-region'], file=g['id'] + '.pmtiles', bytes=size, sha256=sha256(path),
+            done.append(dict(info, file=g['id'] + '.pmtiles', bytes=size, sha256=sha256(path),
                              tiles=len(tiles), perzoom={str(z): v for z, v in sorted(per.items())}))
             print(g['id'], len(tiles), 'tiles', size, 'bytes |', ' '.join('z%d:%d/%dKB' % (z, v[0], v[1] // 1024) for z, v in sorted(per.items())))
     man = {
@@ -86,6 +99,7 @@ def extract(src, regions_path, out):
                    'attribution': meta.get('attribution'), 'schema': meta.get('taiwan-topo:schema'),
                    'min_zoom': head['min_zoom'], 'max_zoom': head['max_zoom']},
         'built': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+        'reach_km': cfg['reach_km'],
         'regions': done,
     }
     json.dump(man, open(os.path.join(out, 'manifest.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)

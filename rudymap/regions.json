@@ -1,7 +1,8 @@
 {
- "about": "Rudy Map regions for the 3D orbit. Boxes are [west, south, east, north]. Zooms below split come from the wide box, the rest from the core box. Core = the route's walking extent plus 0.06°, wide = plus 0.35°. Editing this file reruns .github/workflows/rudymap.yml.",
+ "about": "Rudy Map regions for the 3D orbit. A track uses a region when every point lies inside its fit box ([west, south, east, north]: the trip's walking extent plus 0.02°). Zoom z covers the fit box widened by reach_km[z], measured from the 3D orbit's own tile requests at tilts 0–75° on phone and desktop boxes; zooms below minzoom are left out (the far horizon at 75° then shows the shaded terrain only) and the map overzooms above maxzoom. Editing this file reruns .github/workflows/rudymap.yml.",
+ "reach_km": {"10": 70, "11": 36, "12": 24, "13": 12},
  "regions": [
-  {"id": "jiaming", "name": "嘉明湖（戒茂斯、向陽）", "core": [120.9163, 23.1622, 121.0981, 23.3622], "wide": [120.6263, 22.8722, 121.3881, 23.6522], "split": 12, "minzoom": 6, "maxzoom": 14},
-  {"id": "jialuo", "name": "加羅湖（四季林道，含範例路線）", "core": [121.3648, 24.4088, 121.5453, 24.5542], "wide": [121.0748, 24.1188, 121.8353, 24.8442], "split": 12, "minzoom": 6, "maxzoom": 14}
+  {"id": "jiaming", "name": "嘉明湖（戒茂斯、向陽）", "fit": [120.9563, 23.2022, 121.0581, 23.3222], "minzoom": 10, "maxzoom": 13},
+  {"id": "jialuo", "name": "加羅湖（四季林道，含範例路線）", "fit": [121.4048, 24.4488, 121.5053, 24.5142], "minzoom": 10, "maxzoom": 13}
  ]
 }
