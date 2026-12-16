@@ -348,6 +348,7 @@ td .del{min-width:28px}
 .navbot{flex:none;display:grid;gap:6px;padding:6px 10px 8px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}
 .navkey{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:.85rem;color:var(--ink2)}
 .navkey>span{display:inline-flex;align-items:center;gap:5px}.navkey svg{width:24px;height:8px;flex:none}
+.topokey{margin:8px 0 0}
 .navbtns{display:flex;flex-wrap:wrap;gap:6px}.navbtns .btn{flex:1 1 auto;min-height:44px}
 .navbtns .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .navoff summary{cursor:pointer;font-size:.9rem;color:var(--ink2);padding:2px 0}.navoff .actrow{margin-top:6px;padding-top:8px}
@@ -868,6 +869,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <span><span class="tlab">地形倍率</span><span class="seg" role="radiogroup" aria-label="地形倍率"><input type="radio" name="tpEx" id="tpE10" value="1" checked><label for="tpE10">1.0×</label><input type="radio" name="tpEx" id="tpE13" value="1.3"><label for="tpE13">1.3×</label><input type="radio" name="tpEx" id="tpE15" value="1.5"><label for="tpE15">1.5×</label><input type="radio" name="tpEx" id="tpE20" value="2"><label for="tpE20">2.0×</label></span></span>
         <button class="btn sm" id="topoPause" type="button" hidden>暫停</button>
       </div>
+      <p class="navkey topokey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#facc15" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 2.25h22" stroke="#facc15" stroke-width="3.5"/><path d="M1 5.75h22" stroke="#111827" stroke-width="3.5"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#fff" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#94a3b8" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>地形遮蔽無日照</span></p>
       <p class="hint" id="topoMsg" aria-live="polite"></p>
     </div>
   </section>
@@ -911,7 +913,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     <div class="navtop" id="navTop"><p id="navL1">定位中…</p><p id="navL2" hidden></p><p id="navL3" hidden></p><p id="navL4" hidden></p></div>
     <div class="navmap" id="navMap"></div>
     <div class="navbot" id="navBot">
-      <p class="navkey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#fff" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#fff" stroke-width="7"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#fff" stroke-width="7"/><path d="M1 4h22" stroke="#3b2a73" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span id="navSun"></span></p>
+      <p class="navkey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#facc15" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 2.25h22" stroke="#facc15" stroke-width="3.5"/><path d="M1 5.75h22" stroke="#111827" stroke-width="3.5"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#fff" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#94a3b8" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>地形遮蔽無日照</span><span id="navSun"></span></p>
       <div class="navbtns">
         <button class="btn sm" id="navNorth" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 11.25 9h-6.5z"/><path d="M4.75 9 8 14.25 11.25 9"/></svg>北方朝上</button>
         <button class="btn sm" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg>回到我的位置</button>
@@ -979,7 +981,8 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"紀錄共 {0} 段（相隔 3 小時以上就分段），用和路線對得最好的一段：{1}–{2}。": " The record has {0} parts (split where 3 hours or more apart); using the part that fits the route best: {1}–{2}."});   // V119
   Object.assign(EN, {"下載 PDF": "Download PDF", "分享 PDF": "Share PDF", "製作 PDF 中…": "Making the PDF…", "已分享 PDF。": "PDF shared.", "PDF 做不出來。": "The PDF could not be made.", "PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。": "PDF: the same A4 pages in one PDF file, a single file even with several pages; each page’s JPG goes into the PDF as it is, with no further compression. Messaging apps often compress pictures; send the PDF file instead and the other side opens the original 300 dpi pages."});   // V129
   Object.assign(EN, {"紀錄和這份計畫一起存在這台瀏覽器，儲存連結和檔案也會帶著它。": "The record is kept with this plan in this browser, and save links and files carry it too.", "這份紀錄太大，這台瀏覽器存不下，重新整理後要再載入；儲存連結和檔案仍會帶著它。": "This record is too big for this browser to keep: load it again after reloading the page. Save links and files still carry it.", "只留在這個視窗，重新整理後要再載入。": "Kept in this window only; load it again after reloading the page."});   // V131
-  Object.assign(EN, {"導航": "Navigate", "導航地圖": "Navigation map", "北方朝上": "North up", "跟著朝向轉": "Turn with me", "回到我的位置": "Back to me", "全覽": "Whole route", "關閉": "Close", "離線地圖": "Offline map", "天亮": "Daylight", "曙光／暮光": "Twilight", "天黑": "Dark", "（下載中…）": " (downloading…)", "（已存在這台裝置）": " (on this device)", "（還沒下載）": " (not downloaded)", "定位中…": "Finding your position…", "正在載入地圖…": "Loading the map…", "目前沒有可以導航的路線。": "There is no route to navigate.", "沒有定位權限：請在瀏覽器的網站設定允許這個網站使用位置，再打開導航。": "No location permission: allow this site to use your location in the browser's site settings, then open the navigation map again.", "這個瀏覽器不能定位。": "This browser cannot find your position.", "目前抓不到位置，請到開闊處再試。": "No position yet. Try again where the sky is open.", "定位精度 ±{0} m，太粗，等更準的位置再比對路線。": "Position good to only ±{0} m; waiting for a better fix before matching the route.", "偏離路線 {0}，往{1}（{2}°）走回": "{0} off the route: head {1} ({2}°) to get back", "偏離路線時不比對計畫、不重算。": "Off the route there is no comparison with the plan and no new times.", "和計畫同步": "On schedule", "比計畫晚 {0}": "{0} behind the plan", "比計畫早 {0}": "{0} ahead of the plan", "已到終點": "At the end", "下一點 {0}：還有 {1} km，預計 {2}（計畫 {3}）": "Next, {0}: {1} km to go, about {2} (plan {3})", "終點{0}：還有 {1} km，預計 {2}（計畫 {3}）": "End{0}: {1} km to go, about {2} (plan {3})", "；天黑 {0}，天黑前 {1}到": "; dark at {0}, {1} before dark", "；天黑 {0}，天黑後 {1}才到": "; dark at {0}, {1} after dark", "{0} 小時 {1} 分": "{0} h {1} min", "{0} 小時": "{0} h", "{0} 分": "{0} min", "北": "north", "東北": "northeast", "東": "east", "東南": "southeast", "南": "south", "西南": "southwest", "西": "west", "西北": "northwest", "已走 {0} km／共 {1} km": "{0} of {1} km walked", "精度 ±{0} m": "accuracy ±{0} m", "位置是 {0}前的": "position {0} old", "沒有方位：北方朝上": "no compass: north up", "計畫日期 {0}，只比時刻": "plan dated {0}: time of day only", "日出 {0}｜日落 {1}｜天黑 {2}": "Sunrise {0}｜sunset {1}｜dark {2}", "目前無法載入地圖：沒有網路時，要先在這裡下載離線地圖。": "The map could not load. Without a network, download the offline map here first."});   // V133: the navigation map
+  Object.assign(EN, {"離計畫航跡 {0}": "{0} off the planned track", "，判斷變遠或變近中…": ", checking whether it grows or shrinks…", "，距離沒有明顯變化": ", no clear change", "，越離越遠（每分 +{0} m）": ", getting farther (+{0} m a minute)", "，越來越近（每分 −{0} m）": ", getting closer (−{0} m a minute)", "最近一點：航跡 {0} km 處": "Nearest spot: {0} km along the track", "最近一點：{0}（航跡 {1} km 處）": "Nearest spot: {0} ({1} km along the track)", "最近一點：{0} 前 {1}（航跡 {2} km 處）": "Nearest spot: {1} before {0} ({2} km along the track)", "最近一點：{0} 後 {1}（航跡 {2} km 處）": "Nearest spot: {1} past {0} ({2} km along the track)", "距離是到航跡上最近一點（地圖上的白圈）的直線距離；偏離時不比對計畫、不重算。": "The distance is a straight line to the nearest spot of the track (the white ring on the map); off the track there is no comparison with the plan and no new times."});   // V133 fix
+  Object.assign(EN, {"導航": "Navigate", "導航地圖": "Navigation map", "北方朝上": "North up", "跟著朝向轉": "Turn with me", "回到我的位置": "Back to me", "全覽": "Whole route", "關閉": "Close", "離線地圖": "Offline map", "天亮": "Daylight", "曙光／暮光": "Twilight", "天黑": "Dark", "（下載中…）": " (downloading…)", "（已存在這台裝置）": " (on this device)", "（還沒下載）": " (not downloaded)", "定位中…": "Finding your position…", "正在載入地圖…": "Loading the map…", "目前沒有可以導航的路線。": "There is no route to navigate.", "沒有定位權限：請在瀏覽器的網站設定允許這個網站使用位置，再打開導航。": "No location permission: allow this site to use your location in the browser's site settings, then open the navigation map again.", "這個瀏覽器不能定位。": "This browser cannot find your position.", "目前抓不到位置，請到開闊處再試。": "No position yet. Try again where the sky is open.", "定位精度 ±{0} m，太粗，等更準的位置再比對路線。": "Position good to only ±{0} m; waiting for a better fix before matching the route.", "和計畫同步": "On schedule", "比計畫晚 {0}": "{0} behind the plan", "比計畫早 {0}": "{0} ahead of the plan", "已到終點": "At the end", "下一點 {0}：還有 {1} km，預計 {2}（計畫 {3}）": "Next, {0}: {1} km to go, about {2} (plan {3})", "終點{0}：還有 {1} km，預計 {2}（計畫 {3}）": "End{0}: {1} km to go, about {2} (plan {3})", "；天黑 {0}，天黑前 {1}到": "; dark at {0}, {1} before dark", "；天黑 {0}，天黑後 {1}才到": "; dark at {0}, {1} after dark", "{0} 小時 {1} 分": "{0} h {1} min", "{0} 小時": "{0} h", "{0} 分": "{0} min", "已走 {0} km／共 {1} km": "{0} of {1} km walked", "精度 ±{0} m": "accuracy ±{0} m", "位置是 {0}前的": "position {0} old", "沒有方位：北方朝上": "no compass: north up", "計畫日期 {0}，只比時刻": "plan dated {0}: time of day only", "日出 {0}｜日落 {1}｜天黑 {2}": "Sunrise {0}｜sunset {1}｜dark {2}", "目前無法載入地圖：沒有網路時，要先在這裡下載離線地圖。": "The map could not load. Without a network, download the offline map here first."});   // V133: the navigation map
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -6372,6 +6375,32 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       RM.mem = null; if (RM.pp) RM.pp.tiles.delete(new URL('rudymap/' + r.file, location.href).href);   // V133 fix: back to the network copy
     });
   }
+  // V133 fix (Shainy 2026-12-17): the route by the sky at each 20 m step's planned clock, the same in the orbit and the navigation map.
+  // 天亮 a yellow frame; 天黑 the old night line the other way round (a black frame, white dashes); 曙光／暮光 yellow on one side and black
+  // on the other; daylight with the sun behind the terrain (地形遮蔽無日照, as the timetable's chip) a grey frame.
+  var SKY_CORE = ['#9b1c1c', '#d97706', '#ffffff', '#9b1c1c'], SKY_EDGE = ['#facc15', '#facc15', '#111827', '#94a3b8'], SKY_DARK = '#111827';
+  function skyFC(c, tr) {   // ls: 0 day, 1 曙光／暮光, 2 dark, 3 day in the terrain's shade
+    var x = tr.x, fs = [], a = 0, i;
+    function sky(j) { var s = lightState(c.sun, c.clocks[j]); return s === 2 ? 2 : s ? 1 : c.lit && c.lit[j] === 0 ? 3 : 0; }
+    for (i = 1; i <= x.length; i++) {
+      if (i < x.length && sky(i) === sky(a)) continue;
+      var b = Math.min(i, x.length - 1);
+      if (x[b] > x[a]) fs.push({ type: 'Feature', properties: { ls: sky(a), a: x[a], b: x[b] }, geometry: { type: 'LineString', coordinates: navCut(tr, x[a], x[b]) } });
+      a = i;
+    }
+    return { type: 'FeatureCollection', features: fs };
+  }
+  function skyLayers(src, w) {   // the frame under the core; 曙光／暮光 a frame in two halves (line-offset)
+    var ln = { 'line-join': 'round', 'line-cap': 'round' }, e = w + 3.5;
+    function is(v) { return ['==', ['get', 'ls'], v]; }
+    return [
+      { id: 'trkE', type: 'line', source: src, filter: ['!=', ['get', 'ls'], 1], layout: ln, paint: { 'line-color': ['match', ['get', 'ls'], 0, SKY_EDGE[0], 2, SKY_EDGE[2], SKY_EDGE[3]], 'line-width': e } },
+      { id: 'trkTa', type: 'line', source: src, filter: is(1), layout: ln, paint: { 'line-color': SKY_EDGE[1], 'line-width': e / 2, 'line-offset': -e / 4 } },
+      { id: 'trkTb', type: 'line', source: src, filter: is(1), layout: ln, paint: { 'line-color': SKY_DARK, 'line-width': e / 2, 'line-offset': e / 4 } },
+      { id: 'trk', type: 'line', source: src, filter: ['!=', ['get', 'ls'], 2], layout: ln, paint: { 'line-color': ['match', ['get', 'ls'], 1, SKY_CORE[1], SKY_CORE[0]], 'line-width': w } },
+      { id: 'trkN', type: 'line', source: src, filter: is(2), layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': SKY_CORE[2], 'line-width': w, 'line-dasharray': [2, 1.2] } }
+    ];
+  }
   function topoData() {   // the track and the points as the timetable shows them
     var tr = T.track; if (!tr || !tr.raw || tr.raw.length < 2) return null;
     var line = tr.raw.map(function (p) { return [p.lon, p.lat]; }), ze = tr.raw.map(function (p) { return isFinite(p.ele) ? +p.ele : 0; });
@@ -6383,15 +6412,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }).filter(function (q, i) { var k = cps[i].kind; return k !== 'hour' && k !== 'km'; });   // V125: no every-hour or every-km points in 3D, whatever the A4 shows
     var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
     line.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
-    return { line: line, ze: ze, pts: pts, c: [(x0 + x1) / 2, (y0 + y1) / 2] };
+    var fc = LAST && LAST.tr === tr && LAST.clocks ? skyFC(LAST, tr) : { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { ls: 0 }, geometry: { type: 'LineString', coordinates: line } }] };
+    return { line: line, ze: ze, pts: pts, fc: fc, c: [(x0 + x1) / 2, (y0 + y1) / 2] };
   }
   function topoStyle(d, rm) {
     var dem = { type: 'raster-dem', tiles: ['https://osmhacktw.github.io/terrain-rgb/tiles/{z}/{x}/{y}.png'], tileSize: 256, minzoom: 7, maxzoom: 12, encoding: 'mapbox', attribution: _t('地形：內政部 20 m DEM（OsmHackTW terrain-rgb，政府資料開放授權）') };
-    var trk = { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d.line } } };
-    var lines = [
-      { id: 'trk0', type: 'line', source: 'trk', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 7, 'line-opacity': 0.75 } },
-      { id: 'trk', type: 'line', source: 'trk', layout: { 'line-join': 'round', 'line-cap': 'round' }, paint: { 'line-color': '#9b1c1c', 'line-width': 4 } }
-    ];
+    var trk = { type: 'geojson', data: d.fc || { type: 'Feature', properties: { ls: 0 }, geometry: { type: 'LineString', coordinates: d.line } } };
+    var lines = skyLayers('trk', 4);   // V133 fix: the route by the sky, as the navigation map
     if (rm) {   // V132: the official Rudy Map ground layers; their hillshade reads its own copy of the DEM source (V133: navigation map only)
       var hs = {}; Object.keys(dem).forEach(function (k) { if (k !== 'attribution') hs[k] = dem[k]; });
       return { version: 8, sprite: new URL('rudymap/sprite/sprite', location.href).href,
@@ -6610,7 +6637,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('topoPause').hidden = !TOPO.map; $('topoPause').textContent = on ? _t('暫停') : _t('繼續');
   }
   function box3d() { return $('topoMap'); }
-  function topoKey(d) { return d.line.length + '|' + d.line[0] + '|' + d.line[d.line.length - 1] + '|' + JSON.stringify(d.pts); }
+  function topoKey(d) { return d.line.length + '|' + d.line[0] + '|' + d.line[d.line.length - 1] + '|' + JSON.stringify(d.pts) + '|' + d.fc.features.map(function (f) { return f.properties.ls + ':' + f.geometry.coordinates.length; }).join(','); }
   function topoPlay() {
     var d = topoData(), msg = $('topoMsg'); if (!d) return;
     if (TOPO.map) { topoGo(true); return; }
@@ -6653,7 +6680,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var k = topoKey(d); if (k === TOPO.key) return;
     var same = TOPO.d && d.line.length === TOPO.d.line.length && String(d.line[0]) === String(TOPO.d.line[0]) && String(d.line[d.line.length - 1]) === String(TOPO.d.line[TOPO.d.line.length - 1]);
     TOPO.d = d; TOPO.key = k; TOPO.c = d.c;
-    if (!same) TOPO.map.getSource('trk').setData({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: d.line } });
+    TOPO.map.getSource('trk').setData(d.fc);   // V133 fix: the sky follows a new start time or the terrain's shade coming in
     topoPins();
     if (!same) { topoFit(); [1500, 5000].forEach(function (ms) { setTimeout(function () { if (TOPO.map) topoFit(); }, ms); }); }   // V128: refit as the new route's tiles come in
   }
@@ -6703,7 +6730,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // planned arrival. Where you are and which way you face; within 80 m of the route how far ahead of or behind the plan you are,
   // and the plan's remaining times moved by that much (the same model and settings, D3); farther off only the way back.
   // [Unverified] the matching and timing rules below have not been walked on a mountain.
-  var NAV_OFF = 80, NAV_WIN = 30, NAV_ACC = 100, NAV_COL = ['#9b1c1c', '#d97706', '#3b2a73'], NAV_ME = '#1565c0';   // m off the route (as matchRoute); m from a point with a stop that count as being at it; worst accuracy matched; day, twilight, dark; you
+  var NAV_OFF = 80, NAV_WIN = 30, NAV_ACC = 100, NAV_ME = '#1565c0';   // m off the route (as matchRoute); m from a point with a stop that count as being at it; worst accuracy matched; you
   var NAV = { map: null, ready: false, key: '', d: null, rm: '', fix: null, at: null, prev: null, me: null, head: null, hv: null, ht: -1e9, follow: true, north: false, zoom: 15.5, pitch: 60, watch: null, err: 0, merr: '', other: false, mk: [], lay: null, cam: 0, camT: 0, user: -1e9, tick: 0, raf: 0, zq: 0, tgt: null, fly: 0, flyT: -1e9 };
   window.__nav = NAV;   // read by the tests
   function navCut(tr, a, b) {   // the route from distance a to b as [lon, lat] pairs
@@ -6714,21 +6741,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navData() {   // the route cut by the sky at each 20 m step's planned clock, the points as the timetable shows them
     var c = LAST, tr = T.track; if (!c || !tr || c.tr !== tr || !tr.raw || tr.raw.length < 2 || !c.clocks) return null;
-    var x = tr.x, fs = [], a = 0, i;
-    function sky(j) { var s = lightState(c.sun, c.clocks[j]); return s === 2 ? 2 : s ? 1 : 0; }   // 0 day, 1 曙光／暮光, 2 dark
-    for (i = 1; i <= x.length; i++) {
-      if (i < x.length && sky(i) === sky(a)) continue;
-      var b = Math.min(i, x.length - 1);
-      if (x[b] > x[a]) fs.push({ type: 'Feature', properties: { ls: sky(a) }, geometry: { type: 'LineString', coordinates: navCut(tr, x[a], x[b]) } });
-      a = i;
-    }
     var pts = [];
     c.rows.forEach(function (r, j) {
       var k = r.cp.kind; if (k === 'hour' || k === 'km') return;   // as the 3D orbit (V125)
       var p = ptAt(tr, r.cp.d), zz = C.zAt(tr, r.cp.d);
       pts.push({ i: j, name: r.cp.name || '', d: r.cp.d, arr: r.arr, lon: p.lon, lat: p.lat, zz: isFinite(zz) ? +zz : 0, t: hm(r.arr), z: nf(zz) });
     });
-    return { tr: tr, line: tr.raw.map(function (p) { return [p.lon, p.lat]; }), fc: { type: 'FeatureCollection', features: fs }, pts: pts, rows: c.rows, m: c.m, buf: c.buf, sun: c.sun };
+    return { tr: tr, line: tr.raw.map(function (p) { return [p.lon, p.lat]; }), fc: skyFC(c, tr), pts: pts, rows: c.rows, m: c.m, buf: c.buf, sun: c.sun };
   }
   function navKey(d) { return d.line.length + '|' + d.line[0] + '|' + d.line[d.line.length - 1] + '|' + d.pts.map(function (p) { return p.i + p.name + p.t; }).join(',') + '|' + d.fc.features.map(function (f) { return f.properties.ls + ':' + f.geometry.coordinates.length; }).join(','); }
   function navBox(d) {
@@ -6736,18 +6755,16 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     d.line.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
     return [[x0, y0], [x1, y1]];
   }
-  function navStyle(d, rm) {   // the orbit's ground (V132 Rudy Map branch or OpenTopoMap) with the route in three skies, you and the way back
-    var st = topoStyle({ line: d.line }, rm), ln = { 'line-join': 'round', 'line-cap': 'round' };
+  function navStyle(d, rm) {   // the orbit's ground (V132 Rudy Map branch or OpenTopoMap) with the route by the sky and you
+    var st = topoStyle({ line: d.line, fc: d.fc }, rm);
     st.sources.trk = { type: 'geojson', data: d.fc };
     st.sources.me = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     st.terrain = { source: 'dem', exaggeration: 1 };
-    st.layers = st.layers.filter(function (l) { return l.id !== 'trk' && l.id !== 'trk0'; }).concat([
+    st.layers = st.layers.filter(function (l) { return !/^trk/.test(l.id); }).concat([
       { id: 'acc', type: 'fill', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'fill-color': NAV_ME, 'fill-opacity': 0.14 } },
-      { id: 'accl', type: 'line', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'line-color': NAV_ME, 'line-opacity': 0.55, 'line-width': 1.5 } },
-      { id: 'trk0', type: 'line', source: 'trk', layout: ln, paint: { 'line-color': '#ffffff', 'line-width': 8, 'line-opacity': 0.8 } },
-      { id: 'trk', type: 'line', source: 'trk', filter: ['!=', ['get', 'ls'], 2], layout: ln, paint: { 'line-color': ['match', ['get', 'ls'], 1, NAV_COL[1], NAV_COL[0]], 'line-width': 4.5 } },
-      { id: 'trkN', type: 'line', source: 'trk', filter: ['==', ['get', 'ls'], 2], layout: { 'line-join': 'round', 'line-cap': 'butt' }, paint: { 'line-color': NAV_COL[2], 'line-width': 4.5, 'line-dasharray': [2, 1.2] } },   // dark: dashed as well, for eyes that mix the colours
-      { id: 'back', type: 'line', source: 'me', filter: ['==', ['get', 'k'], 'back'], paint: { 'line-color': NAV_ME, 'line-width': 3, 'line-dasharray': [1.5, 1.5] } }
+      { id: 'accl', type: 'line', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'line-color': NAV_ME, 'line-opacity': 0.55, 'line-width': 1.5 } }
+    ], skyLayers('trk', 4.5), [   // off the route: a ring on the nearest spot of the track (V133 fix: no line or bearing back, Shainy 2026-12-17)
+      { id: 'near', type: 'circle', source: 'me', filter: ['==', ['get', 'k'], 'near'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': NAV_ME, 'circle-stroke-width': 3 } }
     ]);
     return st;
   }
@@ -6779,13 +6796,31 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!pick || cost < pick.cost) pick = { q: q, cost: cost };
     });
     var g = pick ? pick.q : best;
-    NAV.at = { s: g.s, dist: g.dist, on: !!pick, brg: (Math.atan2(g.x, g.y) * 180 / Math.PI + 360) % 360, near: [f.lon + g.x / kx, f.lat + g.y / ky], lag: pick ? navLag(g.s, now) : null };
+    NAV.at = { s: g.s, dist: g.dist, on: !!pick, near: [f.lon + g.x / kx, f.lat + g.y / ky], lag: pick ? navLag(g.s, now) : null };
     if (pick && f.acc <= NAV_ACC) NAV.prev = { s: g.s, t: f.t };
+    var h = NAV.oh || (NAV.oh = []);   // V133 fix: off the route, the distance at each fix (5 min), to tell whether it grows or shrinks
+    if (pick) h.length = 0;
+    else if (f.acc <= NAV_ACC && (!h.length || f.t > h[h.length - 1].t)) { h.push({ t: f.t, d: g.dist }); while (f.t - h[0].t > 300000) h.shift(); }
   }
   function navNext(s) { var p = NAV.d.pts; for (var i = 0; i < p.length; i++) if (p[i].d > s + 10) return p[i]; return null; }
   function navMin(v) { v = Math.round(Math.abs(v)); var h = Math.floor(v / 60), m = v % 60; return h ? (m ? _f('{0} 小時 {1} 分', h, m) : _f('{0} 小時', h)) : _f('{0} 分', m); }
   function navDist(m) { return m < 1000 ? nf(Math.round(m / 10) * 10) + ' m' : km(m) + ' km'; }
-  function navDir(b) { return _t(['北', '東北', '東', '東南', '南', '西南', '西', '西北'][Math.round(b / 45) % 8]); }
+  // V133 fix (Shainy 2026-12-17: 「用“走回”不恰當……要知道偏移的平行距離變化是變多還是變少才對」): no way back or bearing; the
+  // distance to the nearest spot of the track, how it changed over the last minute or more, and where that spot is.
+  function navTrend() {   // [Unverified] 30 s at least, a minute when there is one; under 10 m is no clear change (GPS noise)
+    var h = NAV.oh || [], e = h[h.length - 1], o = null, i;
+    for (i = h.length - 2; i >= 0; i--) { var age = e.t - h[i].t; if (age >= 30000) { o = h[i]; if (age >= 60000) break; } }
+    if (!o) return _t('，判斷變遠或變近中…');
+    var dd = e.d - o.d; if (Math.abs(dd) < 10) return _t('，距離沒有明顯變化');
+    return _f(dd > 0 ? '，越離越遠（每分 +{0} m）' : '，越來越近（每分 −{0} m）', nf(Math.round(Math.abs(dd) / ((e.t - o.t) / 60000))));
+  }
+  function navNear(s) {   // the nearest spot named by the planned point nearest to it along the route
+    var p = NAV.d.pts, b = null, i, at = km(R(s));
+    for (i = 0; i < p.length; i++) if (!b || Math.abs(p[i].d - s) < Math.abs(b.d - s)) b = p[i];
+    if (!b) return _f('最近一點：航跡 {0} km 處', at);
+    var g = Math.abs(b.d - s), nm = b.i + ' ' + b.name;
+    return g < 50 ? _f('最近一點：{0}（航跡 {1} km 處）', nm, at) : _f(b.d > s ? '最近一點：{0} 前 {1}（航跡 {2} km 處）' : '最近一點：{0} 後 {1}（航跡 {2} km 處）', nm, navDist(g), at);
+  }
   function navDark(eta) {   // the end against dark (end of civil dusk, as the timetable's sky)
     var s = NAV.d.sun; if (!s || s.dusk === null || s.dusk === undefined) return '';
     var dk = s.dusk * 60, v = dk - eta;
@@ -6798,7 +6833,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     else if (NAV.err === 9) { l[0] = _t('這個瀏覽器不能定位。'); cls = 'warn'; }
     else if (!f) l[0] = _t(NAV.err === 2 ? '目前抓不到位置，請到開闊處再試。' : '定位中…');
     else if (f.acc > NAV_ACC) l[0] = _f('定位精度 ±{0} m，太粗，等更準的位置再比對路線。', nf(f.acc));
-    else if (!a.on) { cls = 'off'; l[0] = _f('偏離路線 {0}，往{1}（{2}°）走回', navDist(a.dist), navDir(a.brg), Math.round(a.brg) % 360); l[1] = _t('偏離路線時不比對計畫、不重算。'); }
+    else if (!a.on) { cls = 'off'; l[0] = _f('離計畫航跡 {0}', navDist(a.dist)) + navTrend(); l[1] = navNear(a.s); l[2] = _t('距離是到航跡上最近一點（地圖上的白圈）的直線距離；偏離時不比對計畫、不重算。'); }
     else {
       var lag = a.lag, nx = navNext(a.s), e = d.pts[d.pts.length - 1];
       l[0] = Math.abs(lag) < 1 ? _t('和計畫同步') : _f(lag > 0 ? '比計畫晚 {0}' : '比計畫早 {0}', navMin(lag));
@@ -6830,13 +6865,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navMe').hidden = NAV.follow || !NAV.fix;
     var r = NAV.lay && NAV.lay.querySelector('.navrose'); if (r) r.setAttribute('aria-label', _t(NAV.north ? '跟著朝向轉' : '北方朝上'));
   }
-  function navMeData() {   // the accuracy circle; off the route, a dashed line to its nearest spot
+  function navMeData() {   // the accuracy circle; off the route, a ring on its nearest spot
     var f = NAV.fix, a = NAV.at, fs = [], i;
     if (f) {
       var kx = Math.cos(f.lat * Math.PI / 180) * 111320, ky = 110574, r = Math.max(3, f.acc || 0), ring = [];
       for (i = 0; i <= 48; i++) { var t = i / 48 * 2 * Math.PI; ring.push([f.lon + r * Math.sin(t) / kx, f.lat + r * Math.cos(t) / ky]); }
       fs.push({ type: 'Feature', properties: { k: 'acc' }, geometry: { type: 'Polygon', coordinates: [ring] } });
-      if (a && !a.on && f.acc <= NAV_ACC) fs.push({ type: 'Feature', properties: { k: 'back' }, geometry: { type: 'LineString', coordinates: [[f.lon, f.lat], a.near] } });
+      if (a && !a.on && f.acc <= NAV_ACC) fs.push({ type: 'Feature', properties: { k: 'near' }, geometry: { type: 'Point', coordinates: a.near } });
     }
     return { type: 'FeatureCollection', features: fs };
   }
@@ -6934,6 +6969,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navCam() {   // follow you: heading up (or north up), you at about 70 % of the height, the way ahead above
     NAV.cam = 0; NAV.camT = performance.now();
     var m = NAV.map, f = NAV.fix; if (!m || !NAV.ready || !NAV.follow || !f) return;
+    m.setCenterClampedToGround(false);   // following: the camera is aimed at the ground under you frame by frame (navFly)
     NAV.tgt = { lon: f.lon, lat: f.lat, e: NAV.me ? NAV.me.z : 0, b: NAV.north || NAV.head === null ? 0 : NAV.head, z: NAV.zoom, p: NAV.pitch };
     if (!NAV.fly) { NAV.flyT = performance.now() - 16; NAV.fly = requestAnimationFrame(navFly); }
   }
@@ -6943,7 +6979,6 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navFly() {
     NAV.fly = 0;
     var m = NAV.map, T = NAV.tgt; if (!m || !T || !NAV.follow || !NAV.ready) return;
-    if (performance.now() - NAV.user < 1500) { NAV.fly = requestAnimationFrame(navFly); return; }   // a pinch or a twist under way
     var c = m.getCenter(), b0 = m.getBearing(), z0 = m.getZoom(), p0 = m.getPitch(), db = navAng(T.b - b0), now = performance.now(), dt = Math.min(600, now - NAV.flyT);
     var done = Math.abs(T.lon - c.lng) < 1e-7 && Math.abs(T.lat - c.lat) < 1e-7 && Math.abs(db) < 0.1 && Math.abs(T.z - z0) < 0.005 && Math.abs(T.p - p0) < 0.1, q = done ? 1 : 1 - Math.exp(-dt / 180);   // about 0.5 s to get there at any frame rate (a slow frame takes a bigger step)
     NAV.flyT = now;
@@ -6994,9 +7029,18 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     NAV.north = !NAV.north; navBtns(); navInfo();
     if (NAV.follow && NAV.fix) navCam(); else if (NAV.map && NAV.north) NAV.map.easeTo({ bearing: 0, duration: 400 });
   }
+  // V133 fix (Shainy 2026-12-17: 「手指放開，畫面又會跑掉，不是停在手指放掉想停的位置」): a drag, pinch, twist or tilt ends following
+  // at once (it used to come back 1.5 s after a pinch or a twist), MapLibre keeps the centre on the ground itself (at the end of a
+  // gesture it moves the centre, not the camera; the jump to the ground's height after a drag is gone), and there is no glide.
+  function navFree() {
+    var m = NAV.map; if (!m) return;
+    if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; }
+    m.setCenterClampedToGround(true);
+    if (NAV.follow) { NAV.follow = false; navBtns(); }
+  }
   function navAll() {   // the whole route from above, north up; you stop being followed
     var m = NAV.map; if (!m || !NAV.d) return;
-    NAV.follow = false; navBtns();
+    navFree();
     m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     m.fitBounds(navBox(NAV.d), { padding: { top: 20 + roseSize(m.getContainer().clientWidth), bottom: 28, left: 28, right: 28 }, bearing: 0, pitch: 0, duration: 500 });
   }
@@ -7004,7 +7048,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var d = navData(); NAV.merr = ''; if (!d) { NAV.d = null; navInfo(); return; }
     var k = navKey(d), P = NAV.d, same = NAV.map && P && d.line.length === P.line.length && String(d.line[0]) === String(P.line[0]) && String(d.line[d.line.length - 1]) === String(P.line[P.line.length - 1]);
     if (NAV.map && k === NAV.key) { NAV.map.resize(); navMatch(); navInfo(); navPlace(); return; }
-    NAV.d = d; NAV.key = k; NAV.prev = null; navMatch(); navInfo();
+    NAV.d = d; NAV.key = k; NAV.prev = null; NAV.oh = []; navMatch(); navInfo();
     if (same && NAV.ready) { NAV.map.resize(); NAV.map.getSource('trk').setData(d.fc); navPins(); navMe(); navPlace(); return; }
     if (NAV.map) { NAV.map.remove(); NAV.map = null; NAV.ready = false; }
     if (NAV.lay) { NAV.lay.remove(); NAV.lay = null; NAV.mk = []; }
@@ -7028,14 +7072,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }, poll = setInterval(go, 300);
       map.once('load', go);
       map.on('render', navPlace);
-      map.on('dragstart', function () { NAV.follow = false; navBtns(); });
-      map.on('moveend', function () {   // not following (dragged, 全覽): the centre's height is set to the ground there once the move ends
-        if (NAV.follow || NAV.fly) return;
-        var g = map.queryTerrainElevation(map.getCenter()); if (g && Math.abs(g - map.getCenterElevation()) > 5) map.jumpTo({ elevation: g });
+      ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
+      ['dragend', 'zoomend', 'rotateend', 'pitchend'].forEach(function (ev) {   // the glide MapLibre starts right after these is stopped at once
+        map.on(ev, function (e) { if (e.originalEvent) Promise.resolve().then(function () { if (NAV.map === map && !NAV.follow) map.stop(true); }); });
       });
-      ['zoomstart', 'rotatestart', 'pitchstart'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) NAV.user = performance.now(); }); });
-      map.on('zoomend', function (e) { if (e.originalEvent) { NAV.zoom = map.getZoom(); NAV.user = performance.now(); } });
-      map.on('pitchend', function (e) { if (e.originalEvent) { NAV.pitch = map.getPitch(); NAV.user = performance.now(); } });
     }).catch(function (e) {
       NAV.merr = e && e.message === 'webgl' ? _t('這個瀏覽器無法顯示 3D 地圖。') : _t('目前無法載入地圖：沒有網路時，要先在這裡下載離線地圖。');
       navInfo();
