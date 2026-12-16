@@ -6296,6 +6296,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       return OFF.r && offMeta(OFF.r.id).then(function (m) { if (OFF.key === k) OFF.saved = m; });
     }).then(offShow, offShow);
   }
+  function offDay(iso) { var t = new Date(iso || ''); return isNaN(t) ? '' : t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()); }   // V133: the device's own date (the stored time is UTC: before 08:00 in Taiwan it showed the day before)
   function offShow() {
     var row = $('topoSave'), r = OFF.r, s = OFF.saved, man = OFF.man, msg = $('topoDlMsg'); if (!row) return;
     row.hidden = !man;   // no list of regions (no network, nothing stored): nothing to offer
@@ -6308,7 +6309,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (OFF.msg) { msg.textContent = OFF.msg; return; }
     if (!r) { msg.textContent = _f('這條路線不在離線地圖範圍內。目前有：{0}。', man.regions.map(function (q) { return q.name; }).join('、')); return; }
     if (!s) { msg.textContent = _f('{0}一帶：地圖 {1} MB 與地形圖塊 {2} 張。下載後，沒有網路也能開這頁、開導航地圖。', r.name, (r.bytes / 1048576).toFixed(1), demList(r.fit).length); return; }
-    msg.textContent = _f('已存在這台裝置：{0}一帶，{1} MB（魯地圖 {2} 版，{3} 下載）。沒有網路也能開這頁、開導航地圖。', r.name, (s.bytes / 1048576).toFixed(1), s.version || '', String(s.at || '').slice(0, 10))
+    msg.textContent = _f('已存在這台裝置：{0}一帶，{1} MB（魯地圖 {2} 版，{3} 下載）。沒有網路也能開這頁、開導航地圖。', r.name, (s.bytes / 1048576).toFixed(1), s.version || '', offDay(s.at))
       + (man.built && s.built && man.built !== s.built ? _f('地圖有新版（{0}），按「重新下載」更新。', man.source && man.source.version || man.built.slice(0, 10)) : '');
   }
   function offSave() {
