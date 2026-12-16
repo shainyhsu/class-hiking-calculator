@@ -6239,15 +6239,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (!lay) return;   // the pins are not made yet
     vis.sort(function (a, b) { return a.k.p.i - b.k.p.i; });
     lay.classList.remove('one');
-    var n = vis.length, lh = n ? vis[0].k.lb.offsetHeight : 30, RS = roseSize(W), RB = 14 + RS;   // V132: labels start below the compass band
-    if (n && Math.ceil(n / 2) * (lh + G) > H - 2 - RB) { lay.classList.add('one'); lh = vis[0].k.lb.offsetHeight; }   // too many for two lines each
-    var cap = Math.max(1, Math.floor((H - 2 - RB + G) / (lh + G)));
+    var n = vis.length, lh = n ? vis[0].k.lb.offsetHeight : 30, RS = roseSize(W), RB = 14 + RS;   // V132: RB = the compass band at the top centre
+    if (n && Math.ceil(n / 2) * (lh + G) > H - 4) { lay.classList.add('one'); lh = vis[0].k.lb.offsetHeight; }   // too many for two lines each
+    var cap = Math.max(1, Math.floor((H - 4 + G) / (lh + G))), capB = Math.max(1, Math.floor((H - 2 - RB + G) / (lh + G)));
     vis.forEach(function (o) { o.w = o.k.lb.offsetWidth; });
-    function stack(c, side) {   // labels in reading order, each near its pin, none overlapping
+    function stack(c, side, top) {   // labels in reading order, each near its pin, none overlapping
       var y = [], N = c.length, j;
-      for (j = 0; j < N; j++) y[j] = Math.max(c[j].y - lh / 2, j ? y[j - 1] + lh + G : RB);
+      for (j = 0; j < N; j++) y[j] = Math.max(c[j].y - lh / 2, j ? y[j - 1] + lh + G : top);
       for (j = N - 1; j >= 0; j--) y[j] = Math.min(y[j], (j < N - 1 ? y[j + 1] - G : H - 2) - lh);
-      for (j = 0; j < N; j++) y[j] = Math.max(y[j], j ? y[j - 1] + lh + G : RB);
+      for (j = 0; j < N; j++) y[j] = Math.max(y[j], j ? y[j - 1] + lh + G : top);
       return c.map(function (o, j) { var x = side ? W - 4 - o.w : 4; return { o: o, x: x, y: y[j], ex: side ? x : x + o.w, ey: y[j] + lh / 2 }; });
     }
     function cross(a, b) {
@@ -6259,21 +6259,27 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var ux = q.o.x - q.ex, uy = q.o.y - q.ey, uu = ux * ux + uy * uy, t = uu ? Math.max(0, Math.min(1, ((W / 2 - q.ex) * ux + (8 + RS / 2 - q.ey) * uy) / uu)) : 0;
       return Math.hypot(q.ex + t * ux - W / 2, q.ey + t * uy - 8 - RS / 2) < RS / 2 + 3;
     }
+    function wide(c, side) { return c.some(function (o) { return side ? W - 4 - o.w < W / 2 + RS / 2 + 4 : 4 + o.w > W / 2 - RS / 2 - 4; }); }   // a label reaching under the compass
     var best = null, prev = TOPO.lay3 || '';
-    for (var k = 0; k <= n; k++) {
-      if (k > cap || n - k > cap) continue;
-      var A = vis.slice(0, k), B = vis.slice(k);
-      [0, 1].forEach(function (lowRight) {
-        [0, 1].forEach(function (rl) { [0, 1].forEach(function (rr) {
-          var L = (lowRight ? B : A).slice(), R = (lowRight ? A : B).slice();
-          if (rl) L.reverse(); if (rr) R.reverse();
-          var P = stack(L, 0).concat(stack(R, 1)), c = 0, len = 0, key = k + ',' + lowRight + rl + rr;
-          for (var i = 0; i < P.length; i++) { len += Math.hypot(P[i].ex - P[i].o.x, P[i].ey - P[i].o.y); if (rose(P[i])) c++; for (var j = i + 1; j < P.length; j++) if (cross(P[i], P[j])) c++; }
-          var sc = c * 1e6 + len - (key === prev ? 40 : 0);   // a small pull toward last frame's choice, so it does not flicker
-          if (!best || sc < best.sc) best = { sc: sc, P: P, key: key, c: c };
-        }); });
-      });
+    function search(band) {   // V132: a column with a label that reaches under the compass starts below its band, when the column still fits
+      for (var k = 0; k <= n; k++) {
+        if (k > cap || n - k > cap) continue;
+        var A = vis.slice(0, k), B = vis.slice(k);
+        [0, 1].forEach(function (lowRight) {
+          [0, 1].forEach(function (rl) { [0, 1].forEach(function (rr) {
+            var L = (lowRight ? B : A).slice(), R = (lowRight ? A : B).slice(), tL = band && wide(L, 0) ? RB : 2, tR = band && wide(R, 1) ? RB : 2;
+            if (L.length > (tL > 2 ? capB : cap) || R.length > (tR > 2 ? capB : cap)) return;
+            if (rl) L.reverse(); if (rr) R.reverse();
+            var P = stack(L, 0, tL).concat(stack(R, 1, tR)), c = 0, len = 0, key = k + ',' + lowRight + rl + rr;
+            for (var i = 0; i < P.length; i++) { len += Math.hypot(P[i].ex - P[i].o.x, P[i].ey - P[i].o.y); if (rose(P[i])) c++; for (var j = i + 1; j < P.length; j++) if (cross(P[i], P[j])) c++; }
+            var sc = c * 1e6 + len - (key === prev ? 40 : 0);   // a small pull toward last frame's choice, so it does not flicker
+            if (!best || sc < best.sc) best = { sc: sc, P: P, key: key, c: c };
+          }); });
+        });
+      }
     }
+    search(true);
+    if (!best) search(false);   // no split fits below the band: lay out as before (the compass fades if a label reaches it)
     var lines = [];
     if (best) {
       TOPO.lay3 = best.key; TOPO.cross = best.c;
