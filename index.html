@@ -6222,12 +6222,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   // V132: Rudy Map regions (rudymap/, cut from the official PMTiles by .github/workflows/rudymap.yml). The reader
   // fetches only the bytes of the tiles in view; anything that fails to load leaves the 3D map on OpenTopoMap.
-  var PM_URL = 'https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js', pmP = null, RM = { man: null, st: null };
+  var PM_URL = 'https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js', pmP = null, RM = { man: null, st: null, pp: null, mem: null };
   function loadPM(ml) {
     if (!pmP) pmP = new Promise(function (ok, no) {
       var s = document.createElement('script'); s.src = PM_URL;
       s.integrity = 'sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn'; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
-      s.onload = function () { if (!window.pmtiles) { pmP = null; no(new Error('pm')); return; } ml.addProtocol('pmtiles', new window.pmtiles.Protocol().tile); ok(); };
+      s.onload = function () { if (!window.pmtiles) { pmP = null; no(new Error('pm')); return; } RM.pp = new window.pmtiles.Protocol(); ml.addProtocol('pmtiles', RM.pp.tile); ok(); };
       s.onerror = function () { pmP = null; no(new Error('pm')); };
       document.head.appendChild(s);
     });
@@ -6247,8 +6247,24 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     return RM.man.then(function (man) {
       var r = rmFind(man, d); if (!r) return null;
       if (!RM.st) RM.st = rmJSON('rudymap/style-3d.json');
-      return Promise.all([RM.st, loadPM(ml)]).then(function (a) { return { r: r, st: a[0] }; });
+      return Promise.all([RM.st, loadPM(ml)]).then(function (a) { return rmMem(r).then(function () { return { r: r, st: a[0] }; }); });
     }).catch(function () { RM.st = null; return null; });
+  }
+  // V133 fix: a region stored by 下載離線地圖 is read once into memory and its tiles are cut here. Through sw.js each tile was a
+  // byte range that looked the stored copy (13.6 MB) up again; Shainy's iPad took 1–2 minutes to show the offline map
+  // (that this was the cause is [Unverified] until it is tried on the iPad).
+  function rmMem(r) {   // resolves when the stored copy is in (or there is none); the reader then never asks the network or sw.js
+    var u = new URL('rudymap/' + r.file, location.href).href;
+    if (!RM.pp || !window.caches) return Promise.resolve();
+    if (RM.mem && RM.mem.u === u) return RM.mem.p;
+    var p = caches.match(u, { ignoreVary: true }).then(function (hit) {
+      if (!hit) { RM.mem = null; return; }   // not stored: read over the network as before
+      return hit.arrayBuffer().then(function (buf) {
+        RM.pp.add(new window.pmtiles.PMTiles({ getKey: function () { return u; }, getBytes: function (o, n) { return Promise.resolve({ data: buf.slice(o, o + n) }); } }));
+      });
+    }).catch(function () { RM.mem = null; });
+    RM.mem = { u: u, p: p };
+    return p;
   }
   // V132: offline 3D map (V133: the row is in the navigation map). "下載離線地圖" stores this page, the route's map region, the 3D style and sprite, MapLibre,
   // pmtiles, JSZip and the terrain tiles around the region in a cache of their own (rm-<region>-<time>); sw.js
@@ -6341,6 +6357,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         return offCaches(r.id).then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== name; }).map(function (k) { return caches.delete(k); })); }).then(function () { return meta; });
       }).then(function (meta) {
         OFF.busy = false; OFF.saved = meta; OFF.msg = ''; offShow();
+        RM.mem = null; rmMem(r);   // V133 fix: the open map reads the new copy from memory
       }, function () {
         caches.delete(name);
         OFF.busy = false; OFF.msg = _f('下載沒有完成（{0}／{1} 檔），這次下載的部分已清掉。請在網路穩定時再按一次。', done, n); offShow();
@@ -6352,6 +6369,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     clearTimeout(OFF.del); OFF.del = 0;
     offCaches(r.id).then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }).then(function () {
       OFF.saved = null; OFF.msg = _t('離線地圖已刪除。'); offShow();
+      RM.mem = null; if (RM.pp) RM.pp.tiles.delete(new URL('rudymap/' + r.file, location.href).href);   // V133 fix: back to the network copy
     });
   }
   function topoData() {   // the track and the points as the timetable shows them
