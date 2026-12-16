@@ -1,8 +1,8 @@
 {
- "about": "Rudy Map regions for the 3D orbit. A track uses a region when every point lies inside its fit box ([west, south, east, north]: the trip's walking extent plus 0.02°). Zoom z covers the fit box widened by reach_km[z], measured from the 3D orbit's own tile requests at tilts 0–75° on phone and desktop boxes; zooms below minzoom are left out (the far horizon at 75° then shows the shaded terrain only) and the map overzooms above maxzoom. Editing this file reruns .github/workflows/rudymap.yml.",
- "reach_km": {"10": 70, "11": 36, "12": 24, "13": 12},
+ "about": "Rudy Map regions for the 3D orbit. A track uses a region when every point lies inside its fit box ([west, south, east, north]: the trip's walking extent plus 0.02°). Zoom z covers the fit box widened by reach_km[z], measured from the 3D orbit's own tile requests at tilts 0–75° on phone and desktop boxes; zooms below minzoom are left out (the far horizon at 75° then shows the shaded terrain only). Zoom 14 is the official maximum and must be there near the camera: the style draws zoom 15 and up from zoom 14 data, and drawing them from zoom 13 tiles loses the land cover and contours. Editing this file reruns .github/workflows/rudymap.yml.",
+ "reach_km": {"10": 70, "11": 36, "12": 24, "13": 12, "14": 8},
  "regions": [
-  {"id": "jiaming", "name": "嘉明湖（戒茂斯、向陽）", "fit": [120.9563, 23.2022, 121.0581, 23.3222], "minzoom": 10, "maxzoom": 13},
-  {"id": "jialuo", "name": "加羅湖（四季林道，含範例路線）", "fit": [121.4048, 24.4488, 121.5053, 24.5142], "minzoom": 10, "maxzoom": 13}
+  {"id": "jiaming", "name": "嘉明湖（戒茂斯、向陽）", "fit": [120.9563, 23.2022, 121.0581, 23.3222], "minzoom": 10, "maxzoom": 14},
+  {"id": "jialuo", "name": "加羅湖（四季林道，含範例路線）", "fit": [121.4048, 24.4488, 121.5053, 24.5142], "minzoom": 10, "maxzoom": 14}
  ]
 }
