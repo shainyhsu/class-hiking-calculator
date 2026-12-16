@@ -1,11 +1,14 @@
-# Rudy Map (魯地圖) regions for the 3D orbit, cut from the official files at https://rudymap.tw.
-# Runs when the region list, this file or the script changes (or by hand) and commits the results to rudymap/.
+# Rudy Map (魯地圖) regions for the navigation map (the 3D orbit until V132), cut from the official files at https://rudymap.tw.
+# Runs on a branch when the region list, this file or the script changes (or by hand) and commits the results to that branch;
+# never on a push to main, so merging a pull request does not download again (Shainy 2026-12-16, Q17).
 # Follows the Rudy Map terms for apps: downloads only through https://rudymap.tw, names this tool in the
 # User-Agent, checks with HEAD and fetches each file once per run. See rudymap/README.md.
 name: Rudy Map regions
 
 on:
   push:
+    branches-ignore:
+      - main
     paths:
       - rudymap/regions.json
       - .github/workflows/rudymap.yml
