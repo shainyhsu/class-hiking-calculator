@@ -1,6 +1,6 @@
 # 3D base map regions, adapted from Rudy Map
 
-When the whole track lies inside one of these regions, the 3D orbit draws its own base map, "步程試算 3D 底圖" (Hike Time Estimator 3D base map), adapted from Rudy Map (魯地圖, https://rudymap.tw, by Rudy Chung); elsewhere it draws OpenTopoMap. It is not the Rudy Map itself (labels and icons are left out, zoom bands are changed), so it carries its own name, as the Rudy Map licence asks of modified copies. Rudy Chung does not endorse this tool.
+When the whole track lies inside one of these regions, the navigation map (導航) draws its own base map, "步程試算 3D 底圖" (Hike Time Estimator 3D base map), adapted from Rudy Map (魯地圖, https://rudymap.tw, by Rudy Chung); elsewhere it draws OpenTopoMap. (Until V132 the 3D orbit drew it too; since V133 the orbit is on OpenTopoMap only.) It is not the Rudy Map itself (labels and icons are left out, zoom bands are changed), so it carries its own name, as the Rudy Map licence asks of modified copies. Rudy Chung does not endorse this tool.
 
 - `<id>.pmtiles`: the region's vector tiles from `MOI_OSM_Taiwan_TOPO_Rudy.pmtiles`, copied byte for byte. For each zoom the region's box is widened by `reach_km` in `regions.json`, so the far ground of a tilted view still has a map.
 - `style-3d.json`: the layers of the official PMTiles style that lie on the ground (fills, lines, hillshade). Labels and icons are left out: they would need the font files and would sit under the page's own labels. Each layer's zoom band is moved into its filter, so in the tilted view every tile draws the layers of its own zoom, as on a flat map.
@@ -10,7 +10,7 @@ When the whole track lies inside one of these regions, the 3D orbit draws its ow
 
 ## Offline use
 
-"下載離線地圖" (Download offline map) in the 3D box stores this page, one region, the 3D style and sprite, the map code and the terrain tiles around the region on the device; `../sw.js` serves them when there is no network. The Rudy Map terms for apps do not allow charging for downloading the map, so this download stays free.
+"下載離線地圖" (Download offline map), under "離線地圖" at the bottom of the navigation map, stores this page, one region, the 3D style and sprite, the map code and the terrain tiles around the region on the device; `../sw.js` serves them when there is no network. The Rudy Map terms for apps do not allow charging for downloading the map, so this download stays free.
 
 ## Licences
 
