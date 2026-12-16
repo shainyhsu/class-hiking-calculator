@@ -1,0 +1,7 @@
+{
+ "about": "Rudy Map regions for the 3D orbit. Boxes are [west, south, east, north]. Zooms below split come from the wide box, the rest from the core box. Core = the route's walking extent plus 0.06°, wide = plus 0.35°. Editing this file reruns .github/workflows/rudymap.yml.",
+ "regions": [
+  {"id": "jiaming", "name": "嘉明湖（戒茂斯、向陽）", "core": [120.9163, 23.1622, 121.0981, 23.3622], "wide": [120.6263, 22.8722, 121.3881, 23.6522], "split": 12, "minzoom": 6, "maxzoom": 14},
+  {"id": "jialuo", "name": "加羅湖（四季林道，含範例路線）", "core": [121.3648, 24.4088, 121.5453, 24.5542], "wide": [121.0748, 24.1188, 121.8353, 24.8442], "split": 12, "minzoom": 6, "maxzoom": 14}
+ ]
+}

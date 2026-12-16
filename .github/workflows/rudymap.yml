@@ -1,0 +1,68 @@
+# Rudy Map (魯地圖) regions for the 3D orbit, cut from the official files at https://rudymap.tw.
+# Runs when the region list, this file or the script changes (or by hand) and commits the results to rudymap/.
+# Follows the Rudy Map terms for apps: downloads only through https://rudymap.tw, names this tool in the
+# User-Agent, checks with HEAD and fetches each file once per run. See rudymap/README.md.
+name: Rudy Map regions
+
+on:
+  push:
+    paths:
+      - rudymap/regions.json
+      - .github/workflows/rudymap.yml
+      - .github/scripts/rudymap.py
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rudymap-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  regions:
+    name: Cut regions and the 3D style
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      UA: class-hiking-calculator/1.0 (+https://github.com/shainyhsu/class-hiking-calculator)
+      BASE: https://rudymap.tw/v1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the official archive and style (HEAD, then one GET each)
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/rm"
+          for f in MOI_OSM_Taiwan_TOPO_Rudy.pmtiles rudymap_pmtiles_style.zip; do
+            echo "== HEAD $f"
+            curl -sSIL --max-time 60 -A "$UA" "$BASE/$f" | tr -d '\r' | grep -i -E '^(HTTP/|location:|content-length:|last-modified:|etag:)' || true
+            echo "== GET $f"
+            curl -fSL --retry 2 --max-time 2400 -A "$UA" -o "$RUNNER_TEMP/rm/$f" "$BASE/$f"
+            ls -l "$RUNNER_TEMP/rm/$f"
+          done
+
+      - name: Cut the regions and write the 3D style
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/venv"
+          printf 'pmtiles==3.8.2 --hash=sha256:32248f65ac1bb19f1e03ed196b82aec3c296f29af04824a9158ab2479ebb59d7\n' > "$RUNNER_TEMP/req.txt"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes --no-deps -r "$RUNNER_TEMP/req.txt"
+          "$RUNNER_TEMP/venv/bin/python" .github/scripts/rudymap.py extract "$RUNNER_TEMP/rm/MOI_OSM_Taiwan_TOPO_Rudy.pmtiles" rudymap/regions.json rudymap
+          "$RUNNER_TEMP/venv/bin/python" .github/scripts/rudymap.py style "$RUNNER_TEMP/rm/rudymap_pmtiles_style.zip" rudymap
+          ls -l rudymap rudymap/sprite
+
+      - name: Commit the results to this branch
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add rudymap
+          if git diff --cached --quiet; then echo 'nothing changed'; exit 0; fi
+          v=$(python3 -c "import json; print(json.load(open('rudymap/manifest.json'))['source']['version'])")
+          git commit -m "rudymap: Rudy Map $v regions and 3D style (workflow)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
