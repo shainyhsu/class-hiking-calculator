@@ -370,6 +370,8 @@ td .del{min-width:28px}
 .navptrow{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}.navptrow label{display:grid;gap:2px;font-size:.85rem;color:var(--ink2);min-width:0}.navptrow label[hidden],.navpt .btn[hidden]{display:none}
 .navptrow input{min-height:44px;padding:.4rem .6rem}.navpt .hint{font-size:.85rem;line-height:1.45;color:var(--ink2)}
 .navlay .navsay{position:absolute;left:10px;right:10px;bottom:30px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(17,24,39,.86);color:#fff;font-size:.88rem;line-height:1.45;text-align:center;pointer-events:none}.navlay .navsay[hidden]{display:none}
+/* V136: route planning on the navigation map (規劃新航線, 修改現存航線, 復原): its panel takes the place of the buttons, as a point's editor does */
+.navbot .navpt:not([hidden])~.navrt{display:none}.navrt .navbtns .btn{flex:1 1 30%}
 .tabbar .tabset{display:flex;flex:3 1 0;min-width:0}.tabbar .navgo{color:var(--accent);font-weight:700}
 .tabs #navFile{display:none}
 #calOut{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
@@ -930,6 +932,8 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <button class="btn sm" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg>回到我的位置</button>
         <button class="btn sm" id="navAll" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 5.5V2.25H5.5M10.5 2.25h3.25V5.5M13.75 10.5v3.25H10.5M5.5 13.75H2.25V10.5"/></svg>全覽</button>
         <button class="btn sm" id="navAdd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新增點</button>
+        <button class="btn sm" id="navRtBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="12.5" r="1.75"/><circle cx="12.5" cy="3.5" r="1.75"/><path d="M5 11.5c3-1 1-5 4-6.5l2-.75"/></svg>規劃路線</button>
+        <button class="btn sm" id="navUndo" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.75 6.5h6.5a4 4 0 0 1 0 8H7"/></svg>復原</button>
         <button class="btn sm primary" id="navClose" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/></svg>關閉</button>
       </div>
       <form class="navpt" id="navPt" hidden>
@@ -938,6 +942,12 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <div class="navbtns"><button class="btn sm" id="navPtDel" type="button">刪除</button><button class="btn sm" id="navPtNo" type="button">取消</button><button class="btn sm primary" id="navPtOk" type="submit">完成</button></div>
         <p class="hint" id="navPtHint">改好按「完成」，規劃分頁的時間表會一起改。按住地圖上的點位可以沿路線拖動。</p>
       </form>
+      <div class="navpt navrt" id="navRt" hidden>
+        <p class="navpth" id="navRtH">規劃路線</p>
+        <div class="navbtns" id="navRtPick"><button class="btn sm" id="navRtNew" type="button">規劃新航線</button><button class="btn sm" id="navRtEdit" type="button">修改現存航線</button><button class="btn sm" id="navRtBack" type="button">取消</button></div>
+        <div class="navbtns" id="navRtGo" hidden><button class="btn sm" id="navRtAdd" type="button">加航點</button><button class="btn sm" id="navRtUndo" type="button">復原</button><button class="btn sm" id="navRtNo" type="button">放棄</button><button class="btn sm primary" id="navRtOk" type="button">完成</button></div>
+        <p class="hint" id="navRtHint" aria-live="polite"></p>
+      </div>
       <details class="navoff" id="topoSave" hidden><summary>離線地圖<span id="topoDlSum"></span></summary>
         <div class="actrow">
           <button class="btn" id="topoDl" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.25v8"/><path d="M4.75 7.25 8 10.5l3.25-3.25"/><path d="M2.75 13.25h10.5"/></svg><span id="topoDlTxt">下載離線地圖</span></button>
@@ -1003,6 +1013,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"導航": "Navigate", "導航地圖": "Navigation map", "北方朝上": "North up", "跟著朝向轉": "Turn with me", "回到我的位置": "Back to me", "全覽": "Whole route", "關閉": "Close", "離線地圖": "Offline map", "天亮": "Daylight", "曙光／暮光": "Twilight", "天黑": "Dark", "（下載中…）": " (downloading…)", "（已存在這台裝置）": " (on this device)", "（還沒下載）": " (not downloaded)", "定位中…": "Finding your position…", "正在載入地圖…": "Loading the map…", "目前沒有可以導航的路線。": "There is no route to navigate.", "沒有定位權限：請在瀏覽器的網站設定允許這個網站使用位置，再打開導航。": "No location permission: allow this site to use your location in the browser's site settings, then open the navigation map again.", "這個瀏覽器不能定位。": "This browser cannot find your position.", "目前抓不到位置，請到開闊處再試。": "No position yet. Try again where the sky is open.", "定位精度 ±{0} m，太粗，等更準的位置再比對路線。": "Position good to only ±{0} m; waiting for a better fix before matching the route.", "和計畫同步": "On schedule", "比計畫晚 {0}": "{0} behind the plan", "比計畫早 {0}": "{0} ahead of the plan", "已到終點": "At the end", "下一點 {0}：還有 {1} km，預計 {2}（計畫 {3}）": "Next, {0}: {1} km to go, about {2} (plan {3})", "終點{0}：還有 {1} km，預計 {2}（計畫 {3}）": "End{0}: {1} km to go, about {2} (plan {3})", "；天黑 {0}，天黑前 {1}到": "; dark at {0}, {1} before dark", "；天黑 {0}，天黑後 {1}才到": "; dark at {0}, {1} after dark", "{0} 小時 {1} 分": "{0} h {1} min", "{0} 小時": "{0} h", "{0} 分": "{0} min", "已走 {0} km／共 {1} km": "{0} of {1} km walked", "精度 ±{0} m": "accuracy ±{0} m", "位置是 {0}前的": "position {0} old", "沒有方位：北方朝上": "no compass: north up", "計畫日期 {0}，只比時刻": "plan dated {0}: time of day only", "日出 {0}｜日落 {1}｜天黑 {2}": "Sunrise {0}｜sunset {1}｜dark {2}", "目前無法載入地圖：沒有網路時，要先在這裡下載離線地圖。": "The map could not load. Without a network, download the offline map here first."});   // V133: the navigation map
   Object.assign(EN, {"這條路線": "this route", "{0}一帶：正在算要下載的地圖大小…": "Around {0}: working out the size of the map to download…", "現在連不到魯地圖檔，請在網路穩定時再試一次。": "The Rudy Map file cannot be reached now. Try again on a steady connection."});   // V133 fix 5: any route in Taiwan
   Object.assign(EN, {"新增點": "Add point", "名稱": "Name", "取消": "Cancel", "完成": "Done", "第 {0} 點": "Point {0}", "｜計畫 {0}": " | plan {0}", "改好按「完成」，規劃分頁的時間表會一起改。按住地圖上的點位可以沿路線拖動。": "Press Done when finished; the timetable on the planning tab changes with it. Hold a point on the map to drag it along the route.", "十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。": "The crosshair is not on the route: drag the map until the route is under the crosshair, then press Add point.", "40 m 內已經有「{0}」，改這一點。": "There is already “{0}” within 40 m; edit that point.", "沿路線拖動，放開就定位。": "Drag it along the route; let go to put it there.", "已改「{0}」，規劃分頁的時間表一起改了。": "“{0}” changed; the timetable on the planning tab changed with it.", "已刪除「{0}」，規劃分頁的時間表一起改了。": "“{0}” deleted; the timetable on the planning tab changed with it.", "「{0}」移到 {1} km，規劃分頁的時間表一起改了。": "“{0}” moved to {1} km; the timetable on the planning tab changed with it."});   // V135: points on the navigation map
+  Object.assign(EN, {"規劃路線": "Plan route", "復原": "Undo", "規劃新航線": "Plan a new route", "修改現存航線": "Edit this route", "加航點": "Add waypoint", "放棄": "Discard", "這裡沒有魯地圖的步道資料，用直線連接。": "There is no Rudy Map trail data here; joined with a straight line.", "兩點太遠，用直線連接；中間多加幾個航點，線就會沿步道走。": "The two points are too far apart, so they are joined with a straight line; add waypoints in between and the line follows the trails.", "60 m 內沒有步道或道路，用直線連接。": "No trail or road within 60 m; joined with a straight line.", "兩點之間沿步道接不起來，用直線連接。": "No way along the trails joins the two points; joined with a straight line.", "已復原上一個航點。": "Last waypoint undone.", "沒有可以復原的步驟。": "There is nothing to undo.", "已復原：{0}。規劃分頁的時間表一起改回來了。": "Undone: {0}. The timetable on the Plan tab is back as it was.", "規劃新航線：從十字游標一點一點加航點，線沿步道走。修改現存航線：按住路線拖到別的岔路。改錯了按「復原」。": "Plan a new route: add waypoints one by one at the crosshair, and the line follows the trails. Edit this route: hold the route and drag it onto another fork. Press Undo to take back a change.", "這張地圖沒有魯地圖的步道資料，航點之間會用直線連接。": "This map has no Rudy Map trail data, so waypoints are joined with straight lines.", "按住路線 0.5 秒，拖到要走的岔路再放開：前後的點位之間會沿步道重新接上，時間表跟著改。按住點位仍是沿路線拖動點位。": "Hold the route for half a second, drag it onto the fork you want and let go: the stretch between the points on either side is joined again along the trails, and the timetable follows. Holding a point still drags the point along the route.", "拖動地圖讓十字游標對準起點，按「加航點」；再對準下一處按「加航點」，線會沿步道與道路走。按住十字游標 0.5 秒再拖，畫一段直線。": "Move the map until the crosshair is on the start and press Add waypoint; put it on the next spot and press Add waypoint again, and the line follows the trails and roads. Hold the crosshair for half a second and drag to draw a straight leg.", "{0} 個航點，{1} km（沿步道 {2} km、直線 {3} km）。": "{0} waypoints, {1} km ({2} km along trails, {3} km straight). ", "再加一個航點。": "Add one more waypoint.", "畫好按「完成」，這條路線就成為計畫。": "Press Done when it is drawn, and this route becomes the plan.", "這裡已經是航點：拖動地圖到下一處再按「加航點」。": "There is a waypoint here already: move the map to the next spot, then press Add waypoint.", "正在找路…": "Finding the way…", "找路沒有成功，請再按一次。": "The way could not be found. Press it again.", "再按一次「放棄」，丟掉這條還沒完成的路線。": "Press Discard again to throw away this unfinished route.", "已放棄新航線，計畫沒有改。": "New route discarded; the plan is unchanged.", "航點太少：至少要兩個航點才能完成。": "Too few waypoints: a route needs at least two.", "路線太短：至少要 50 m。": "The route is too short: it needs at least 50 m.", "正在讀地形高度…": "Reading the ground heights…", "讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not made. Connect to a network, or download the offline map first.", "新路線 {0}": "New route {0}", "新路線已成為計畫：{0} km，規劃分頁的時間表已重算。": "The new route is now the plan: {0} km; the timetable on the Plan tab is worked out again.", "路線已改：{0} km 到 {1} km 這段重新接上，規劃分頁的時間表一起改了。": "Route changed: km {0} to {1} joined again; the timetable on the Plan tab changed with it.", "讀不到這一帶的地形高度，路線沒有改。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not changed. Connect to a network, or download the offline map first.", "找路沒有成功，路線沒有改。": "The way could not be found; the route was not changed.", "修改路線": "route edit", "修改點位": "point edit", "刪除點位": "point deleted", "移動點位": "point moved", "畫直線：拖到要去的地方，放開就定位。": "Straight line: drag to where it should go and let go.", "拖到要走的岔路，放開就重新接上。": "Drag onto the fork you want; let go to join it up."});   // V136
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -2513,12 +2524,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function packTrack(pr) {   // v27: keep the record times as seconds after the first point
     var t0 = null;
     pr.pts.forEach(function (p) { if (p.t !== null && p.t !== undefined && isFinite(p.t) && (t0 === null || p.t < t0)) t0 = p.t; });
-    return { name: pr.name, t0: t0, wpts: pr.wpts || [],
+    return { name: pr.name, t0: t0, wpts: pr.wpts || [], via: pr.via || undefined,   // V136: the waypoints of a route planned on the navigation map
              pts: pr.pts.map(function (p) { return t0 !== null && p.t !== null && p.t !== undefined && isFinite(p.t) ? [p.lat, p.lon, p.ele, Math.round((p.t - t0) / 1000)] : [p.lat, p.lon, p.ele]; }) };
   }
   function unpackTrack(tk) {
     var st0 = isNum(tk.t0) ? +tk.t0 : null;
-    return { name: tk.name, pts: tk.pts.map(function (a) { return { lat: a[0], lon: a[1], ele: a[2], t: st0 !== null && a.length > 3 && isNum(a[3]) ? st0 + a[3] * 1000 : null }; }), wpts: tk.wpts || [] };
+    return { name: tk.name, pts: tk.pts.map(function (a) { return { lat: a[0], lon: a[1], ele: a[2], t: st0 !== null && a.length > 3 && isNum(a[3]) ? st0 + a[3] * 1000 : null }; }), wpts: tk.wpts || [], via: tk.via || null };
   }
   // v31: the planned route is put aside while an own record is loaded for calibration
   function snapRoute() {
@@ -6970,12 +6981,17 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var st = topoStyle({ line: d.line, fc: d.fc }, rm);
     st.sources.trk = { type: 'geojson', data: d.fc };
     st.sources.me = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+    st.sources.plan = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };   // V136: a route being drawn
     st.terrain = { source: 'dem', exaggeration: 1 };
     st.layers = st.layers.filter(function (l) { return !/^trk/.test(l.id); }).concat([
       { id: 'acc', type: 'fill', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'fill-color': NAV_ME, 'fill-opacity': 0.14 } },
       { id: 'accl', type: 'line', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'line-color': NAV_ME, 'line-opacity': 0.55, 'line-width': 1.5 } }
     ], skyLayers('trk', 4.5), [   // off the route: a ring on the nearest spot of the track (V133 fix: no line or bearing back, Shainy 2026-12-17)
-      { id: 'near', type: 'circle', source: 'me', filter: ['==', ['get', 'k'], 'near'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': NAV_ME, 'circle-stroke-width': 3 } }
+      { id: 'near', type: 'circle', source: 'me', filter: ['==', ['get', 'k'], 'near'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': NAV_ME, 'circle-stroke-width': 3 } },
+      { id: 'planl', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'leg'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7c3aed', 'line-width': 5 } },   // V136: legs along the trails solid,
+      { id: 'plans', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'str'], paint: { 'line-color': '#7c3aed', 'line-width': 4, 'line-dasharray': [1.6, 1] } },   // straight legs dashed,
+      { id: 'planx', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'x'], paint: { 'line-color': NAV_ME, 'line-width': 3, 'line-dasharray': [1, 1] } },   // under a dragging finger,
+      { id: 'planp', type: 'circle', source: 'plan', filter: ['==', ['get', 'k'], 'wp'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#7c3aed', 'circle-stroke-width': 3 } }   // the waypoints
     ]);
     return st;
   }
@@ -7074,6 +7090,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navBtns() {
     $('navNorth').setAttribute('aria-pressed', NAV.north ? 'true' : 'false');
     $('navMe').hidden = NAV.follow || !NAV.fix;
+    if ($('navUndo')) $('navUndo').hidden = !(NAV.undo && NAV.undo.length);   // V136
     var r = NAV.lay && NAV.lay.querySelector('.navrose'); if (r) r.setAttribute('aria-label', _t(NAV.north ? '跟著朝向轉' : '北方朝上'));
   }
   function navMeData() {   // the accuracy circle; off the route, a ring on its nearest spot
@@ -7215,8 +7232,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var m = NAV.map; if (!m || !NAV.ready || !T.track) return;
     var box = m.getContainer(), s = navSnap(box.clientWidth / 2, box.clientHeight / 2, navZs());
     if (!s || s.px > NAV_CROSS) { navSay(_t('十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。')); return; }
-    var p = { d: s.d, name: km(R(s.d)) + ' km', kind: 'user', stop: 0, trans: false }, cp = addCp(p);
-    render(); navBuild();
+    var u = navPush(_t('新增點')), p = { d: s.d, name: km(R(s.d)) + ' km', kind: 'user', stop: 0, trans: false }, cp = addCp(p);
+    render(); navBuild(); navKept(u);
     navPtOpen(cp.id, cp !== p ? _f('40 m 內已經有「{0}」，改這一點。', cp.name) : '');
     if (cp === p) { var f = $('navPtName'); try { f.focus(); f.select(); } catch (e) { /* no focus */ } }
   }
@@ -7235,7 +7252,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navPtClose() {
     NAV.pt = null; if (!$('navPt')) return;
-    $('navPt').hidden = true; $('navBot').classList.remove('edit');
+    $('navPt').hidden = true; $('navBot').classList.toggle('edit', !!($('navRt') && !$('navRt').hidden));   // V136: the route panel keeps the buttons hidden
     if (NAV.map) NAV.map.resize();
   }
   function navPtSave(e) {   // 完成: as the timetable's change handler (an edited hour or boundary point becomes the user's own)
@@ -7245,11 +7262,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (!cp) return;
     var end = cp.kind === 'end', ch = (!!nm && nm !== cp.name) || (!end && st !== (cp.stop || 0));
     if (!ch) return;
+    var u = navPush(_t('修改點位'));   // V136
     if (cp.kind === 'hour') { S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]); cp.kind = 'user'; }
     if (cp.kind === 'cut') cp.kind = 'user';
     if (nm) cp.name = nm;
     if (!end) cp.stop = st;
-    render(); navBuild();
+    render(); navBuild(); navKept(u);
     navSay(_f('已改「{0}」，規劃分頁的時間表一起改了。', cp.name));
   }
   function navPtDel() {   // pressed twice within 4 s; as the timetable's delete
@@ -7259,20 +7277,21 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       clearTimeout(NAV.ptDelT); NAV.ptDelT = setTimeout(function () { NAV.ptDel = 0; $('navPtDel').textContent = _t('刪除'); }, 4000);
       return;
     }
+    var u = navPush(_t('刪除點位'));   // V136
     if (cp.kind === 'hour') S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]);
     if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + (T.range ? T.range[0] : 0))]);
     T.cps = T.cps.filter(function (c) { return c.id !== cp.id; });
-    navPtClose(); render(); navBuild();
+    navPtClose(); render(); navBuild(); navKept(u);
     navSay(_f('已刪除「{0}」，規劃分頁的時間表一起改了。', cp.name));
   }
   function navMove(cp, d) {   // as the profile's movePoint (V54): an hour, km or boundary point becomes the user's own where it is put
-    var r0 = T.range ? T.range[0] : 0, auto = cp.kind === 'km' || cp.kind === 'hour' || cp.kind === 'cut';
+    var u = navPush(_t('移動點位')), r0 = T.range ? T.range[0] : 0, auto = cp.kind === 'km' || cp.kind === 'hour' || cp.kind === 'cut';   // V136: u for 復原
     if (cp.kind === 'hour') S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]);
     if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + r0)]);
     if (auto || (cp.kind === 'user' && /^\d+(\.\d+)? km$/.test(cp.name))) cp.name = km(R(d)) + ' km';   // a name that only said where it was
     if (auto) cp.kind = 'user';
     cp.d = d; T.cps.sort(function (a, b) { return a.d - b.d; });
-    render(); navBuild();
+    render(); navBuild(); navKept(u);
     navSay(_f('「{0}」移到 {1} km，規劃分頁的時間表一起改了。', cp.name, km(R(d))));
   }
   function navPinDown(e, k) {   // a tap opens the point's editor; held 0.45 s, the point follows the finger along the route (the start and the end stay)
@@ -7308,6 +7327,430 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!g.held && !g.gone) navPtOpen(k.p.id);
     }
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  // V136 (Shainy 2026-12-17 18:13): 規劃新航線 and 修改現存航線 on the navigation map, and 復原. 加航點 puts a waypoint under the
+  // crosshair; between waypoints the line follows the Rudy Map trails and roads the map draws (its vector tiles: transportation
+  // and hiking_route at zoom 14), the shortest way by length; with no trail near or no way through, a straight line. Holding the
+  // crosshair 0.45 s and dragging draws a straight leg. In 修改, holding the route 0.45 s and dragging re-routes the stretch between
+  // the anchors on either side (a timetable point, a waypoint, or 1 km away) through the spot where the finger lifts. Heights come
+  // from the 20 m DEM, not the GPS. The map stays where it is; 復原 takes back the last change, the V135 point edits too.
+  var NAV_SNAP = 60, NAV_SPAN = 1000, NAV_GRAB = 24, NAV_RZ = 14, NAV_TMAX = 48;   // [Unverified] m from a trail a waypoint snaps to it; m either side of a held spot that may change; screen px from the route a hold takes it; the trails' zoom; most tiles one leg reads
+  var NAV_NOWAY = { railway: 1, rail: 1, transit: 1, ferry: 1, aerialway: 1, motorway: 1, motorway_link: 1, raceway: 1, construction: 1, services: 1 };   // transportation classes not walked
+  var NR = { on: '', wp: [], legs: [], busy: false, g: null, no: 0, tl: {}, pm: null };   // on: '' | 'new' | 'edit'; wp: [lon, lat]; legs[i] joins wp[i] and wp[i + 1]: { pts, auto }
+  window.__nr = NR;   // read by the tests
+  function mvtSegs(buf, tx, ty) {   // [Unverified] a small Mapbox Vector Tile reader: the segments of the walkable lines, cut at the tile's edge, in world units (4096 a tile)
+    var b = new Uint8Array(buf), p = 0, out = [], td = new TextDecoder();
+    function vi() { var v = 0, s = 1, c; do { c = b[p++]; v += (c & 127) * s; s *= 128; } while (c & 128 && p < b.length); return v; }
+    function skip(w) { if (w === 0) vi(); else if (w === 1) p += 8; else if (w === 2) { var n = vi(); p += n; } else if (w === 5) p += 4; else p = b.length; }
+    function str() { var n = vi(), s = td.decode(b.subarray(p, p + n)); p += n; return s; }
+    function packed() { var e = vi(); e += p; var a = []; while (p < e) a.push(vi()); return a; }
+    function clip(x0, y0, x1, y1, E) {   // Liang–Barsky to the tile square
+      var t0 = 0, t1 = 1, dx = x1 - x0, dy = y1 - y0, P = [-dx, dx, -dy, dy], Q = [x0, E - x0, y0, E - y0];
+      for (var k = 0; k < 4; k++) {
+        if (P[k] === 0) { if (Q[k] < 0) return null; continue; }
+        var r = Q[k] / P[k];
+        if (P[k] < 0) { if (r > t1) return null; if (r > t0) t0 = r; } else { if (r < t0) return null; if (r < t1) t1 = r; }
+      }
+      return t1 > t0 ? [x0 + t0 * dx, y0 + t0 * dy, x0 + t1 * dx, y0 + t1 * dy] : null;
+    }
+    while (p < b.length) {
+      var t = vi();
+      if (t !== 26) { skip(t & 7); continue; }   // field 3, bytes: a layer
+      var le = vi(); le += p;
+      var name = '', ext = 4096, keys = [], vals = [], fs = [];
+      while (p < le) {
+        var lt = vi(), f = lt >>> 3, w = lt & 7;
+        if (f === 1 && w === 2) name = str();
+        else if (f === 3 && w === 2) keys.push(str());
+        else if (f === 4 && w === 2) { var ve = vi(), sv = null; ve += p; while (p < ve) { var vt = vi(); if (vt === 10) sv = str(); else skip(vt & 7); } vals.push(sv); }
+        else if (f === 5 && w === 0) ext = vi();
+        else if (f === 2 && w === 2) {
+          var fe = vi(), ft = { tags: [], type: 0, g: [] }; fe += p;
+          while (p < fe) { var a = vi(), af = a >>> 3; if (af === 2 && (a & 7) === 2) ft.tags = packed(); else if (af === 3 && (a & 7) === 0) ft.type = vi(); else if (af === 4 && (a & 7) === 2) ft.g = packed(); else skip(a & 7); }
+          fs.push(ft);
+        } else skip(w);
+      }
+      p = le;
+      if (name !== 'transportation' && name !== 'hiking_route') continue;
+      var ck = keys.indexOf('class'), sc = 4096 / ext;
+      fs.forEach(function (ft) {
+        if (ft.type !== 2) return;
+        for (var i = 0; ck >= 0 && i + 1 < ft.tags.length; i += 2) if (ft.tags[i] === ck && NAV_NOWAY[vals[ft.tags[i + 1]]]) return;
+        var g = ft.g, x = 0, y = 0, j = 0;
+        while (j < g.length) {
+          var cmd = g[j] & 7, cnt = g[j] >>> 3; j++;
+          for (var c = 0; c < cnt && j + 1 < g.length; c++) {
+            if (cmd === 7) break;
+            var nx = x + ((g[j] >>> 1) ^ -(g[j] & 1)), ny = y + ((g[j + 1] >>> 1) ^ -(g[j + 1] & 1)); j += 2;
+            if (cmd === 2) { var q = clip(x, y, nx, ny, ext); if (q && (q[0] !== q[2] || q[1] !== q[3])) out.push([tx * 4096 + q[0] * sc, ty * 4096 + q[1] * sc, tx * 4096 + q[2] * sc, ty * 4096 + q[3] * sc]); }
+            x = nx; y = ny;
+          }
+        }
+      });
+    }
+    return out;
+  }
+  function navW(lon, lat) { var t = tileXY(lat, lon, NAV_RZ); return [t[0] * 4096, t[1] * 4096]; }   // world units at the trails' zoom
+  function navLL(x, y) { var n = 4096 * Math.pow(2, NAV_RZ); return [x / n * 360 - 180, Math.atan(Math.sinh(Math.PI * (1 - 2 * y / n))) * 180 / Math.PI]; }
+  function navPmt() {   // the map's own Rudy Map reader (a stored copy is read from memory), or null when the map has none here
+    var r = NAV.rmr; if (!r || !window.pmtiles) return null;
+    var u = rmURL(r), pm = RM.pp && RM.pp.tiles.get(u);
+    if (pm) return pm;
+    if (!NR.pm || NR.pm.u !== u) NR.pm = { u: u, p: new window.pmtiles.PMTiles(u) };
+    return NR.pm.p;
+  }
+  function navTiles(w, s, e, n) {   // the segments of the trail tiles over a box: null with no Rudy Map here, 'far' over NAV_TMAX tiles
+    var pm = navPmt(); if (!pm) return Promise.resolve(null);
+    var a = tileXY(n, w, NAV_RZ), b = tileXY(s, e, NAV_RZ), x0 = Math.floor(a[0]), x1 = Math.floor(b[0]), y0 = Math.floor(a[1]), y1 = Math.floor(b[1]);
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > NAV_TMAX) return Promise.resolve('far');
+    var jobs = [], key = rmURL(NAV.rmr) + '|';
+    for (var x = x0; x <= x1; x++) for (var y = y0; y <= y1; y++) (function (x, y) {
+      var k = key + x + '/' + y;
+      if (!NR.tl[k]) NR.tl[k] = pm.getZxy(NAV_RZ, x, y).then(function (r) {
+        if (!r || !r.data) return [];
+        var u8 = new Uint8Array(r.data);
+        if (u8[0] === 31 && u8[1] === 139 && window.DecompressionStream) return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (d) { return mvtSegs(d, x, y); });   // a reader that left it zipped
+        return mvtSegs(r.data, x, y);
+      }).catch(function () { delete NR.tl[k]; return null; });   // offline outside the stored tiles: a later try may work
+      jobs.push(NR.tl[k]);
+    })(x, y);
+    return Promise.all(jobs).then(function (l) { return l.every(function (v) { return v === null; }) ? null : [].concat.apply([], l.filter(Boolean)); });   // none read: as no Rudy Map here
+  }
+  function navGraph(segs) {   // [Unverified] nodes where segment ends meet within 1.5 units (about 0.8 m); a loose end within 4 m of another line joins it
+    var X = [], Y = [], A = [], cell = {};
+    function node(x, y) {
+      var cx = Math.floor(x / 2), cy = Math.floor(y / 2);
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) { var L = cell[(cx + i) + ',' + (cy + j)]; if (L) for (var k = 0; k < L.length; k++) { var q = L[k]; if (Math.abs(X[q] - x) <= 1.5 && Math.abs(Y[q] - y) <= 1.5) return q; } }
+      var id = X.length; X.push(x); Y.push(y); A.push([]); (cell[cx + ',' + cy] = cell[cx + ',' + cy] || []).push(id); return id;
+    }
+    function link(a, b) { if (a !== b && A[a].indexOf(b) < 0) { A[a].push(b); A[b].push(a); } }
+    function cut(a, b) { A[a] = A[a].filter(function (v) { return v !== b; }); A[b] = A[b].filter(function (v) { return v !== a; }); }
+    segs.forEach(function (s) { link(node(s[0], s[1]), node(s[2], s[3])); });
+    var g = { X: X, Y: Y, A: A, k: 1 }, n0 = X.length, eh = {}, CS = 16;
+    if (!n0) return g;
+    g.k = 40075016.686 * Math.cos(navLL(0, Y[0])[1] * Math.PI / 180) / (4096 * Math.pow(2, NAV_RZ));   // metres a unit
+    var tol = 4 / g.k;
+    for (var a = 0; a < n0; a++) A[a].forEach(function (b) {
+      if (b < a) return;
+      for (var cx = Math.floor(Math.min(X[a], X[b]) / CS); cx <= Math.floor(Math.max(X[a], X[b]) / CS); cx++) for (var cy = Math.floor(Math.min(Y[a], Y[b]) / CS); cy <= Math.floor(Math.max(Y[a], Y[b]) / CS); cy++) (eh[cx + ',' + cy] = eh[cx + ',' + cy] || []).push([a, b]);
+    });
+    for (var d = 0; d < n0; d++) {
+      if (A[d].length !== 1) continue;
+      var best = null, x = X[d], y = Y[d];
+      for (var i = -1; i <= 1; i++) for (var j = -1; j <= 1; j++) (eh[(Math.floor(x / CS) + i) + ',' + (Math.floor(y / CS) + j)] || []).forEach(function (e) {
+        var p = e[0], q = e[1]; if (p === d || q === d || A[d][0] === p || A[d][0] === q || A[p].indexOf(q) < 0) return;
+        var vx = X[q] - X[p], vy = Y[q] - Y[p], L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - X[p]) * vx + (y - Y[p]) * vy) / L)) : 0;
+        var ex = X[p] + t * vx - x, ey = Y[p] + t * vy - y, dd = Math.sqrt(ex * ex + ey * ey);
+        if (dd <= tol && (!best || dd < best.d)) best = { d: dd, p: p, q: q, t: t };
+      });
+      if (!best) continue;
+      var L2 = Math.sqrt(Math.pow(X[best.q] - X[best.p], 2) + Math.pow(Y[best.q] - Y[best.p], 2));
+      if (best.t * L2 < 0.5) link(d, best.p); else if ((1 - best.t) * L2 < 0.5) link(d, best.q);
+      else { var m = X.length; X.push(X[best.p] + best.t * (X[best.q] - X[best.p])); Y.push(Y[best.p] + best.t * (Y[best.q] - Y[best.p])); A.push([]); cut(best.p, best.q); link(best.p, m); link(m, best.q); link(d, m); }
+    }
+    return g;
+  }
+  function navOnG(g, x, y) {   // the nearest spot on the graph's lines: { p, q, t, x, y, m: metres away }
+    var X = g.X, Y = g.Y, A = g.A, best = null;
+    for (var p = 0; p < A.length; p++) for (var i = 0; i < A[p].length; i++) {
+      var q = A[p][i]; if (q < p) continue;
+      var vx = X[q] - X[p], vy = Y[q] - Y[p], L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - X[p]) * vx + (y - Y[p]) * vy) / L)) : 0;
+      var ex = X[p] + t * vx - x, ey = Y[p] + t * vy - y, e = ex * ex + ey * ey;
+      if (!best || e < best.e) best = { e: e, p: p, q: q, t: t, x: X[p] + t * vx, y: Y[p] + t * vy };
+    }
+    if (best) best.m = Math.sqrt(best.e) * g.k;
+    return best;
+  }
+  function navDij(g, s, e) {   // [Unverified] Dijkstra by length from spot s to spot e (each on a line); the world points between, or null
+    var X = g.X, Y = g.Y, A = g.A, n = X.length, D = new Float64Array(n).fill(Infinity), P = new Int32Array(n).fill(-1), H = [];
+    function len(a, b) { return Math.sqrt(Math.pow(X[b] - X[a], 2) + Math.pow(Y[b] - Y[a], 2)); }
+    function push(v, c) { H.push([c, v]); var i = H.length - 1; while (i > 0) { var j = (i - 1) >> 1; if (H[j][0] <= H[i][0]) break; var t = H[i]; H[i] = H[j]; H[j] = t; i = j; } }
+    function pop() { var top = H[0], last = H.pop(); if (H.length) { H[0] = last; var i = 0; for (;;) { var l = 2 * i + 1, r = l + 1, m = i; if (l < H.length && H[l][0] < H[m][0]) m = l; if (r < H.length && H[r][0] < H[m][0]) m = r; if (m === i) break; var t = H[i]; H[i] = H[m]; H[m] = t; i = m; } } return top; }
+    function seed(v, c) { if (c < D[v]) { D[v] = c; P[v] = -1; push(v, c); } }
+    var ls = len(s.p, s.q), le = len(e.p, e.q), best = Infinity, end = -1, same = (s.p === e.p && s.q === e.q) || (s.p === e.q && s.q === e.p);
+    if (same) { var te = s.p === e.p ? e.t : 1 - e.t; best = Math.abs(te - s.t) * ls; }
+    seed(s.p, s.t * ls); seed(s.q, (1 - s.t) * ls);
+    while (H.length) {
+      var h = pop(), c = h[0], v = h[1]; if (c > D[v]) continue; if (c >= best) break;
+      if (v === e.p && c + e.t * le < best) { best = c + e.t * le; end = v; }
+      if (v === e.q && c + (1 - e.t) * le < best) { best = c + (1 - e.t) * le; end = v; }
+      for (var i = 0; i < A[v].length; i++) { var u = A[v][i], cu = c + len(v, u); if (cu < D[u]) { D[u] = cu; P[u] = v; push(u, cu); } }
+    }
+    if (best === Infinity) return null;
+    var out = [[e.x, e.y]];
+    if (end >= 0) { for (var w = end; w >= 0; w = P[w]) out.push([X[w], Y[w]]); }
+    out.push([s.x, s.y]);
+    return { pts: out.reverse(), m: best * g.k };
+  }
+  function navM(a, b) { var kx = Math.cos(a[1] * Math.PI / 180) * 111320; return Math.sqrt(Math.pow((b[0] - a[0]) * kx, 2) + Math.pow((b[1] - a[1]) * 110574, 2)); }
+  function navLen(pts) { var s = 0; for (var i = 1; i < pts.length; i++) s += navM(pts[i - 1], pts[i]); return s; }
+  function navLeg(a, b, keepB) {   // the way from a to b along the trails: { pts: [lon, lat] from a exactly, to b's spot on a trail (b itself with keepB), auto, why }
+    var dm = navM(a, b), pad = Math.max(300, dm * 0.3), kx = Math.cos(a[1] * Math.PI / 180) * 111320;
+    var w = Math.min(a[0], b[0]) - pad / kx, e = Math.max(a[0], b[0]) + pad / kx, s = Math.min(a[1], b[1]) - pad / 110574, n = Math.max(a[1], b[1]) + pad / 110574;
+    function line(why) { return { pts: [a, b], auto: false, why: why }; }
+    return navTiles(w, s, e, n).then(function (segs) {
+      if (!segs) return line('map');
+      if (segs === 'far') return line('far');
+      var g = navGraph(segs); if (!g.X.length) return line('off');
+      var wa = navW(a[0], a[1]), wb = navW(b[0], b[1]), sa = navOnG(g, wa[0], wa[1]), sb = navOnG(g, wb[0], wb[1]);
+      if (!sa || !sb || sa.m > NAV_SNAP || sb.m > NAV_SNAP) return line('off');
+      var r = navDij(g, sa, sb); if (!r) return line('nopath');
+      var pts = r.pts.map(function (q) { return navLL(q[0], q[1]); }).filter(function (q, i, l) { return !i || q[0] !== l[i - 1][0] || q[1] !== l[i - 1][1]; });
+      if (navM(a, pts[0]) > 0.5) pts.unshift(a); else pts[0] = a;
+      if (keepB && navM(b, pts[pts.length - 1]) > 0.5) pts.push(b);
+      return { pts: pts, auto: true, why: '' };
+    });
+  }
+  function navSnapWp(a) {   // a new route's first waypoint: onto the nearest trail within NAV_SNAP m
+    var kx = Math.cos(a[1] * Math.PI / 180) * 111320, r = NAV_SNAP * 2;
+    return navTiles(a[0] - r / kx, a[1] - r / 110574, a[0] + r / kx, a[1] + r / 110574).then(function (segs) {
+      if (!segs || segs === 'far' || !segs.length) return a;
+      var g = navGraph(segs), w = navW(a[0], a[1]), s = navOnG(g, w[0], w[1]);
+      return s && s.m <= NAV_SNAP ? navLL(s.x, s.y) : a;
+    });
+  }
+  function navDense(pts) {   // a point at least every 20 m, so the heights follow the ground
+    var out = [pts[0]];
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], k = Math.ceil(navM(a, b) / C.STEP);
+      for (var j = 1; j < k; j++) out.push([a[0] + (b[0] - a[0]) * j / k, a[1] + (b[1] - a[1]) * j / k]);
+      out.push(b);
+    }
+    return out;
+  }
+  function navEle(pts) {   // [lon, lat] → heights from the 20 m DEM (zoom 13, else 12), else the map's terrain; null where there is none
+    function read(z) { var need = {}; pts.forEach(function (p) { addTile(need, p[1], p[0], z); }); return loadTiles(need).catch(function () { return 0; }); }
+    return read(13).then(function () {
+      var zs = pts.map(function (p) { return demAt(p[1], p[0], 13); });
+      return zs.indexOf(null) < 0 ? zs : read(12).then(function () { return zs.map(function (z, i) { return z !== null ? z : demAt(pts[i][1], pts[i][0], 12); }); });
+    }).then(function (zs) {
+      var m = NAV.map;
+      return zs.map(function (z, i) { if (z === null && m && m.queryTerrainElevation) { var q = m.queryTerrainElevation(pts[i]); if (isFinite(q) && q !== null) z = q; } return z === null ? null : Math.round(z * 10) / 10; });
+    });
+  }
+  function navWhy(why) {
+    return why === 'map' ? _t('這裡沒有魯地圖的步道資料，用直線連接。') : why === 'far' ? _t('兩點太遠，用直線連接；中間多加幾個航點，線就會沿步道走。')
+      : why === 'off' ? _t('60 m 內沒有步道或道路，用直線連接。') : why === 'nopath' ? _t('兩點之間沿步道接不起來，用直線連接。') : '';
+  }
+  // 復原: each change on this map first keeps the whole plan as it was (the same record as a calibration record's stash)
+  function navPush(label) { var o = { r: snapRoute(), pm: T.preMirror || null, label: label }; NAV.undo = (NAV.undo || []).concat([o]).slice(-30); return o; }
+  function navKept(o) {   // after a change: an entry that changed nothing is dropped
+    var u = NAV.undo || [];
+    if (u[u.length - 1] === o && JSON.stringify(o.r) === JSON.stringify(snapRoute())) u.pop();
+    NAV.uKey = JSON.stringify(snapRoute()); navBtns();
+  }
+  function navRedraw(keep) { setRangeInputs(); hideError(); render(); NAV.keep = keep !== false; try { navBuild(); } finally { NAV.keep = false; } }
+  function navUndo() {
+    if (NR.busy) return;
+    if (NR.on === 'new' && NR.wp.length) { NR.wp.pop(); NR.legs.pop(); NR.no = 0; navRtDraw(); navRtSay(); navSay(_t('已復原上一個航點。')); return; }
+    var o = (NAV.undo || []).pop(); if (!o) { navSay(_t('沒有可以復原的步驟。')); navBtns(); return; }
+    if (o.kase !== undefined) { try { if (o.kase) localStorage.setItem(LS_KEY + '.case', o.kase); else localStorage.removeItem(LS_KEY + '.case'); window.dispatchEvent(new Event('savekitcase')); } catch (e) { /* no storage */ } }
+    if (o.date !== undefined) { S.date = o.date; S.start = o.start; }
+    restoreRoute(o.r); T.preMirror = o.pm; T.planNote = '';
+    navPtClose(); applyInputs(); navRedraw(); NAV.uKey = JSON.stringify(snapRoute()); navBtns();
+    navSay(_f('已復原：{0}。規劃分頁的時間表一起改回來了。', o.label));
+  }
+  // the route panel: 規劃新航線 / 修改現存航線, then 加航點, 復原, 放棄, 完成
+  function navRtOpen() {
+    if (!NAV.map || !NAV.ready) return;
+    navPtClose(); NR.on = ''; NR.wp = []; NR.legs = []; NR.no = 0;
+    $('navRtPick').hidden = false; $('navRtGo').hidden = true; $('navRtH').textContent = _t('規劃路線');
+    $('navRtHint').textContent = _t('規劃新航線：從十字游標一點一點加航點，線沿步道走。修改現存航線：按住路線拖到別的岔路。改錯了按「復原」。');
+    $('navRt').hidden = false; $('navBot').classList.add('edit'); navRtDraw(); NAV.map.resize();
+  }
+  function navRtClose() {
+    NR.on = ''; NR.wp = []; NR.legs = []; NR.no = 0; navRtCancel();
+    if ($('navRt')) { $('navRt').hidden = true; $('navBot').classList.toggle('edit', !!NAV.pt); }
+    navRtDraw(); if (NAV.map) NAV.map.resize();
+  }
+  function navRtMode(k) {
+    NR.on = k; NR.wp = []; NR.legs = []; NR.no = 0;
+    $('navRtPick').hidden = true; $('navRtGo').hidden = false;
+    $('navRtAdd').hidden = $('navRtNo').hidden = k !== 'new';
+    $('navRtH').textContent = _t(k === 'new' ? '規劃新航線' : '修改現存航線');
+    if (k === 'new' && !NAV.rmr) navSay(_t('這張地圖沒有魯地圖的步道資料，航點之間會用直線連接。'));
+    navRtSay();
+  }
+  function navRtSay() {   // the panel's line: what to do, and the route so far
+    var h = $('navRtHint'); if (!h) return;
+    if (NR.on === 'edit') { h.textContent = _t('按住路線 0.5 秒，拖到要走的岔路再放開：前後的點位之間會沿步道重新接上，時間表跟著改。按住點位仍是沿路線拖動點位。'); return; }
+    if (!NR.wp.length) { h.textContent = _t('拖動地圖讓十字游標對準起點，按「加航點」；再對準下一處按「加航點」，線會沿步道與道路走。按住十字游標 0.5 秒再拖，畫一段直線。'); return; }
+    var a = 0, l = 0; NR.legs.forEach(function (g) { var m = navLen(g.pts); if (g.auto) a += m; else l += m; });
+    h.textContent = _f('{0} 個航點，{1} km（沿步道 {2} km、直線 {3} km）。', NR.wp.length, km(a + l), km(a), km(l)) + (NR.wp.length < 2 ? _t('再加一個航點。') : _t('畫好按「完成」，這條路線就成為計畫。'));
+  }
+  function navRtDraw(x) {   // the new route's legs (straight legs dashed), its waypoints, and x: the line under a dragging finger
+    var src = NAV.map && NAV.ready && NAV.map.getSource('plan'); if (!src) return;
+    var fs = NR.legs.map(function (g) { return { type: 'Feature', properties: { k: g.auto ? 'leg' : 'str' }, geometry: { type: 'LineString', coordinates: g.pts } }; });
+    NR.wp.forEach(function (p) { fs.push({ type: 'Feature', properties: { k: 'wp' }, geometry: { type: 'Point', coordinates: p } }); });
+    if (x && x.length > 1) fs.push({ type: 'Feature', properties: { k: 'x' }, geometry: { type: 'LineString', coordinates: x } });
+    src.setData({ type: 'FeatureCollection', features: fs });
+  }
+  function navCross() { var m = NAV.map, b = m.getContainer(), p = m.unproject([b.clientWidth / 2, b.clientHeight / 2]); return [p.lng, p.lat]; }
+  function navRtAdd(to, straight) {   // a waypoint at the crosshair (or at to), joined to the last one along the trails (or straight)
+    if (NR.busy || NR.on !== 'new' || !NAV.map) return Promise.resolve();
+    var c = to || navCross(), last = NR.wp[NR.wp.length - 1];
+    if (last && navM(last, c) < 5) { navSay(_t('這裡已經是航點：拖動地圖到下一處再按「加航點」。')); return Promise.resolve(); }
+    NR.busy = true; NR.no = 0; navSay(_t('正在找路…'));
+    var p = !last ? navSnapWp(c).then(function (q) { NR.wp.push(q); navSay(''); })
+      : (straight ? Promise.resolve({ pts: [last, c], auto: false, why: '' }) : navLeg(last, c, false)).then(function (g) {
+        NR.legs.push(g); NR.wp.push(g.pts[g.pts.length - 1]); navSay(straight ? '' : navWhy(g.why));
+      });
+    return p.catch(function () { navSay(_t('找路沒有成功，請再按一次。')); }).then(function () { NR.busy = false; navRtDraw(); navRtSay(); });
+  }
+  function navRtNo() {   // 放棄: pressed twice within 4 s once there is a leg
+    if (NR.busy) return;
+    if (NR.legs.length && !NR.no) { NR.no = 1; navSay(_t('再按一次「放棄」，丟掉這條還沒完成的路線。')); clearTimeout(NR.noT); NR.noT = setTimeout(function () { NR.no = 0; }, 4000); return; }
+    navRtClose(); navSay(_t('已放棄新航線，計畫沒有改。'));
+  }
+  function navRtOk() {   // 完成: in 修改 the panel closes (each change is in already); a new route becomes the plan, as a loaded GPX
+    if (NR.busy) return;
+    if (NR.on !== 'new') { navRtClose(); return; }
+    if (NR.wp.length < 2) { navSay(_t('航點太少：至少要兩個航點才能完成。')); return; }
+    var pts = [NR.legs[0].pts[0]]; NR.legs.forEach(function (g) { pts = pts.concat(g.pts.slice(1)); });
+    pts = navDense(pts);
+    if (navLen(pts) < 50) { navSay(_t('路線太短：至少要 50 m。')); return; }
+    NR.busy = true; navSay(_t('正在讀地形高度…'));
+    var via = NR.wp.map(function (q) { return [+q[1].toFixed(6), +q[0].toFixed(6)]; });
+    navEle(pts).then(function (zs) {
+      NR.busy = false;
+      if (zs.filter(function (z) { return z !== null; }).length < zs.length * 0.5) { navSay(_t('讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。')); return; }
+      var o = navPush(_t('規劃新航線')), c = null;
+      try { c = localStorage.getItem(LS_KEY + '.case'); } catch (e) { c = null; }
+      o.kase = c; o.date = S.date; o.start = S.start;
+      var t = new Date(), nm = _f('新路線 {0}', pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()));
+      if (window.__savekit && window.__savekit.newCase) window.__savekit.newCase();   // as a new file (V69)
+      T.parsed = { name: nm, pts: pts.map(function (q, i) { return { lat: q[1], lon: q[0], ele: zs[i], t: null }; }), wpts: [], via: via };
+      T.name = nm; T.title = ''; T.fileName = ''; T.reversed = false; T.range = null; T.isSample = false; T.mirrored = false; T.preMirror = null; T.undoTurn = null; T.preSample = null;
+      T.secsFull = []; T.zStart = null; T.warn = ''; T.suggest = null; S.hourSkip = []; S.cutSkip = []; T.recorded = false; T.smooth = null; T.planNote = '';
+      rebuild(false); T.secsFull = [newSec(0, T.full.total)]; refreshSecs(); applyInputs();
+      navRtClose(); navRedraw(); navKept(o);
+      if (window.umami) umami.track('hike-navplan');
+      navSay(_f('新路線已成為計畫：{0} km，規劃分頁的時間表已重算。', km(T.track.total)));
+    }, function () { NR.busy = false; navSay(_t('讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。')); });
+  }
+  function navProj(pts, ll) {   // the nearest spot of polyline pts ([lon, lat]) to ll: { d: metres along, m: metres away }
+    var kx = Math.cos(ll[1] * Math.PI / 180) * 111320, best = null, s = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], ax = (a[0] - ll[0]) * kx, ay = (a[1] - ll[1]) * 110574, vx = (b[0] - a[0]) * kx, vy = (b[1] - a[1]) * 110574, L = vx * vx + vy * vy;
+      var t = L ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L)) : 0, ex = ax + t * vx, ey = ay + t * vy, e = ex * ex + ey * ey, l = Math.sqrt(L);
+      if (!best || e < best.e) best = { e: e, d: s + t * l };
+      s += l;
+    }
+    return best ? { d: best.d, m: Math.sqrt(best.e) } : null;
+  }
+  function navAnchors() {   // where a re-routed stretch may end: the start, the end, timetable points (not hour, km or boundary points), the waypoints
+    var tr = T.track, out = [0, tr.total], line = tr.raw.map(function (p) { return [p.lon, p.lat]; });
+    T.cps.forEach(function (c) { if (c.kind !== 'hour' && c.kind !== 'km' && c.kind !== 'cut') out.push(c.d); });
+    (T.parsed.via || []).forEach(function (v) { var q = navProj(line, [v[1], v[0]]); if (q && q.m < 30) out.push(q.d); });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function navEnds(d) { var an = navAnchors(), A = Math.max(0, d - NAV_SPAN), B = Math.min(T.track.total, d + NAV_SPAN); an.forEach(function (v) { if (v < d - C.STEP && v > A) A = v; if (v > d + C.STEP && v < B) B = v; }); return [A, B]; }
+  function navRefork(d, f) {   // 修改: the stretch between the anchors around d goes through f's spot on a trail; straight where no trail joins
+    var ab = navEnds(d), A = ab[0], B = ab[1], tr = T.track, pa = ptAt(tr, A), pb = ptAt(tr, B), a = [pa.lon, pa.lat], b = [pb.lon, pb.lat], why = '', fs = f;
+    NR.busy = true; navSay(_t('正在找路…'));
+    return navLeg(a, f, false).then(function (g1) {
+      why = g1.why; fs = g1.pts[g1.pts.length - 1];
+      return navLeg(g1.pts[g1.pts.length - 1], b, true).then(function (g2) { why = why || g2.why; return g1.pts.concat(g2.pts.slice(1)); });
+    }).then(function (mid) {
+      mid = navDense(mid);
+      return navEle(mid.slice(1, -1)).then(function (zs) {
+        if (zs.filter(function (z) { return z !== null; }).length < zs.length * 0.5) throw new Error('dem');
+        navReplace(A, B, mid, zs, fs);
+        navSay((why ? navWhy(why) : '') + _f('路線已改：{0} km 到 {1} km 這段重新接上，規劃分頁的時間表一起改了。', km(R(A)), km(R(A + navLen(mid)))));
+      });
+    }).catch(function (e) {
+      NR.err = e && (e.stack || e.message);   // read by the tests
+      navSay(e && e.message === 'dem' ? _t('讀不到這一帶的地形高度，路線沒有改。請連上網路，或先下載離線地圖。') : _t('找路沒有成功，路線沒有改。'));
+    }).then(function () { NR.busy = false; navRtDraw(); });
+  }
+  function navReplace(A, B, mid, zs, fs) {   // the plan with track metres A–B replaced by mid ([lon, lat], from A's spot to B's), as one file (反轉、只算一段 baked in)
+    var o = navPush(_t('修改路線')), tr = T.trackRaw, raw = tr.raw, cum = tr.cum, r0 = T.range ? T.range[0] : 0, r1 = T.range ? T.range[1] : T.full.total;
+    var pA = ptAt(tr, A), pB = ptAt(tr, B), pts = [], i;
+    function P(p) { return { lat: p.lat, lon: p.lon, ele: p.ele, t: null }; }
+    for (i = 0; i < raw.length && cum[i] < A - 0.01; i++) pts.push(P(raw[i]));
+    var nA = pts.length; pts.push(P(pA));
+    for (i = 1; i < mid.length - 1; i++) pts.push({ lat: mid[i][1], lon: mid[i][0], ele: zs[i - 1] !== null ? zs[i - 1] : null, t: null });
+    var nB = pts.length; pts.push(P(pB));
+    for (i = 0; i < raw.length; i++) if (cum[i] > B + 0.01) pts.push(P(raw[i]));
+    var nc = [0]; for (i = 1; i < pts.length; i++) nc.push(nc[i - 1] + C.hav(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon));
+    var dA = nc[nA], dB = nc[nB], line = pts.slice(nA, nB + 1).map(function (p) { return [p.lon, p.lat]; });
+    function f(d) {   // old track metres → new
+      if (d <= A) return d * (A > 0 ? dA / A : 1);
+      if (d >= B) return dB + (d - B);
+      var p = ptAt(tr, d), q = navProj(line, [p.lon, p.lat]);
+      return Math.max(dA, Math.min(dB, Math.round((dA + (q ? q.d : 0)) / C.STEP) * C.STEP));
+    }
+    var sec = [];
+    (T.secsFull || []).forEach(function (q) {   // as 鏡像 (mirrorOn): the sections on the part in use, then moved with the track
+      var a = Math.max(q.a, r0), b = Math.min(q.b, r1);
+      if (b - a <= 1) return;
+      a -= r0; b -= r0;
+      var hit = b > A && a < B;
+      sec.push({ a: f(a), b: f(b), real: !hit && q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true,
+                 zEnd: q.b <= r1 + 1 && isNum(q.zEnd) && !(b > A && b < B) ? +q.zEnd : null });
+    });
+    var zS = r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), total = nc[nc.length - 1];
+    var cps = T.cps.filter(function (c) { return c.kind !== 'hour' && c.kind !== 'km' && c.kind !== 'cut'; }).map(function (c) {
+      var n = clone(c); n.d = c.kind === 'start' ? 0 : c.kind === 'end' ? total : Math.max(0, Math.min(total, f(c.d))); return n;
+    });
+    var via = (T.parsed.via || []).filter(function (v) { var q = navProj(line, [v[1], v[0]]); return !q || q.m > 30 || q.d < 1 || q.d > navLen(line) - 1; });   // the waypoints off the new stretch, then its ends and the dropped spot
+    [pA, { lon: fs[0], lat: fs[1] }, pB].forEach(function (p) { via.push([+p.lat.toFixed(6), +p.lon.toFixed(6)]); });
+    S.cutSkip = (S.cutSkip || []).filter(function (v) { return v >= r0 && v <= r1; }).map(function (v) { return Math.round(f(v - r0)); });
+    T.parsed = { name: T.parsed.name, pts: pts, wpts: T.parsed.wpts || [], via: navViaSort(pts, via) };
+    T.smooth = T.recorded ? 3 : T.smooth; T.recorded = false;
+    T.reversed = false; T.range = null; T.suggest = null; T.mirrored = false; T.preMirror = null; T.undoTurn = null;
+    T.secsFull = sec; T.zStart = zS;
+    rebuild(true);
+    T.cps = cps.sort(function (a, b) { return a.d - b.d; });
+    if (hadKm) addKm();
+    navRedraw(); navKept(o);
+  }
+  function navViaSort(pts, via) {   // the waypoints in the route's order, one per spot
+    var line = pts.map(function (p) { return [p.lon, p.lat]; }), seen = {};
+    return via.map(function (v) { var q = navProj(line, [v[1], v[0]]); return { v: v, d: q ? q.d : 0 }; }).sort(function (a, b) { return a.d - b.d; })
+      .filter(function (x) { var k = Math.round(x.d / 5); if (seen[k]) return false; seen[k] = 1; return true; }).map(function (x) { return x.v; });
+  }
+  // hold 0.45 s, then drag: from the crosshair (新航線) a straight leg; from the route (修改) a new way through the dropped spot. The map
+  // does not move under a held finger (its pan and pinch are off until the finger lifts); a pan, pinch or twist works as before.
+  function navRtCancel() {
+    var g = NR.g; if (!g) return;
+    NR.g = null; clearTimeout(g.timer);
+    window.removeEventListener('pointermove', g.mv); window.removeEventListener('pointerup', g.up); window.removeEventListener('pointercancel', g.up);
+    if (g.armed && NAV.map) { NAV.map.dragPan.enable(); NAV.map.touchZoomRotate.enable(); }
+    navRtDraw();
+  }
+  function navRtDown(e) {
+    if (NR.g) { navRtCancel(); return; }   // a second finger: a pinch, not a drag
+    if (!NR.on || NR.busy || NAV.drag || !NAV.map || (e.button !== undefined && e.button > 0) || !e.isPrimary) return;
+    var m = NAV.map, r = m.getContainer().getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, hit = null;
+    if (NR.on === 'new') { if (Math.abs(x - r.width / 2) + Math.abs(y - r.height / 2) <= NAV_CROSS) hit = { k: 'cross' }; }
+    else if (T.track) { var s = navSnap(x, y, navZs()); if (s && s.px <= NAV_GRAB && s.d > 0 && s.d < T.track.total) hit = { k: 'route', d: s.d }; }
+    if (!hit) return;
+    var g = NR.g = { hit: hit, pid: e.pointerId, x0: e.clientX, y0: e.clientY, armed: false, f: null, a: null, b: null };
+    g.timer = setTimeout(function () {
+      g.timer = 0; if (NR.g !== g) return;
+      g.armed = true; navFree(); m.stop(); m.dragPan.disable(); m.touchZoomRotate.disable();
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) { /* no vibration */ }
+      if (hit.k === 'cross') { g.a = NR.wp.length && navM(NR.wp[NR.wp.length - 1], navCross()) < 5 ? NR.wp[NR.wp.length - 1] : navCross(); navSay(_t('畫直線：拖到要去的地方，放開就定位。')); }
+      else { var ab = navEnds(hit.d), pa = ptAt(T.track, ab[0]), pb = ptAt(T.track, ab[1]); g.a = [pa.lon, pa.lat]; g.b = [pb.lon, pb.lat]; navSay(_t('拖到要走的岔路，放開就重新接上。')); }
+    }, 450);
+    g.mv = function (ev) {
+      if (ev.pointerId !== g.pid) return;
+      if (!g.armed) { if (Math.abs(ev.clientX - g.x0) + Math.abs(ev.clientY - g.y0) > 10) navRtCancel(); return; }
+      ev.preventDefault();
+      var rr = m.getContainer().getBoundingClientRect(), p = m.unproject([ev.clientX - rr.left, ev.clientY - rr.top]);
+      g.f = [p.lng, p.lat]; navRtDraw(g.b ? [g.a, g.f, g.b] : [g.a, g.f]);
+    };
+    g.up = function (ev) {
+      if (ev.pointerId !== g.pid) return;
+      var armed = g.armed, f = g.f, a = g.a, can = ev.type === 'pointercancel';
+      navRtCancel();
+      if (!armed || can || !f) return;
+      if (hit.k === 'route') { navRefork(hit.d, f); return; }
+      var at = NR.wp[NR.wp.length - 1];
+      (at && navM(at, a) < 5 ? Promise.resolve() : navRtAdd(a, false)).then(function () { return navRtAdd(f, true); });
+    };
+    window.addEventListener('pointermove', g.mv, { passive: false }); window.addEventListener('pointerup', g.up); window.addEventListener('pointercancel', g.up);
   }
   function navCamSoon() { if (!NAV.cam) NAV.cam = setTimeout(navCam, Math.max(0, 150 - (performance.now() - NAV.camT))); }   // UI timers on performance.now(): a clock change does not stall them
   function navCam() {   // follow you: heading up (or north up), you at about 70 % of the height, the way ahead above
@@ -7366,6 +7809,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navStop() {
     navPtClose(); NAV.drag = null;   // V135: an open point editor closes with the map
+    navRtClose();   // V136: a route not finished is dropped
     navOri(false); clearInterval(NAV.tick); clearTimeout(NAV.cam); NAV.cam = 0;
     if (NAV.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(NAV.watch);
     NAV.watch = null;
@@ -7391,7 +7835,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navBuild() {   // the map: made on the first open, made again for a new route; the same route keeps it
     var d = navData(); NAV.merr = ''; if (!d) { NAV.d = null; navInfo(); return; }
-    var k = navKey(d), P = NAV.d, same = NAV.map && P && d.line.length === P.line.length && String(d.line[0]) === String(P.line[0]) && String(d.line[d.line.length - 1]) === String(P.line[P.line.length - 1]);
+    var k = navKey(d), P = NAV.d, same = NAV.map && P && (NAV.keep || (d.line.length === P.line.length && String(d.line[0]) === String(P.line[0]) && String(d.line[d.line.length - 1]) === String(P.line[P.line.length - 1])));   // V136: a route changed on this map keeps the map where it is
     if (NAV.map && k === NAV.key) { NAV.map.resize(); navMatch(); navInfo(); navPlace(); return; }
     NAV.d = d; NAV.key = k; NAV.prev = null; NAV.oh = []; navMatch(); navInfo();
     if (same && NAV.ready) { NAV.map.resize(); NAV.map.getSource('trk').setData(d.fc); navPins(); navMe(); navPlace(); return; }
@@ -7404,7 +7848,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }).then(function (a) {
       if (NAV.d !== d || NAV.map) return;
       var ml = a[0], rm = a[1], map;
-      NAV.rm = rm ? rm.r.id : '';
+      NAV.rm = rm ? rm.r.id : ''; NAV.rmr = rm ? rm.r : null;   // V136: the routing reads the same Rudy Map tiles
       try { map = new ml.Map({ container: 'navMap', style: navStyle(d, rm), bounds: navBox(d), fitBoundsOptions: { padding: 40 }, maxPitch: 75, attributionControl: { compact: true }, fadeDuration: 0, centerClampedToGround: false }); }
       catch (e) { throw new Error('webgl'); }
       NAV.map = map;
@@ -7417,6 +7861,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }, poll = setInterval(go, 300);
       map.once('load', go);
       map.on('render', navPlace);
+      map.getCanvasContainer().addEventListener('pointerdown', navRtDown);   // V136: holding the crosshair or the route
       ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
       ['dragend', 'zoomend', 'rotateend', 'pitchend'].forEach(function (ev) {   // the glide MapLibre starts right after these is stopped at once
         map.on(ev, function (e) { if (e.originalEvent) Promise.resolve().then(function () { if (NAV.map === map && !NAV.follow) map.stop(true); }); });
@@ -7430,6 +7875,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var dlg = $('navDlg'), D = window.DeviceOrientationEvent; if (!dlg || dlg.open || !navData()) return;
     if (D && typeof D.requestPermission === 'function') D.requestPermission().then(function (s) { if (s === 'granted') navOri(true); }, function () {});   // iOS: the compass needs a yes, asked inside this tap
     NAV.other = (S.date || todayStr()) !== navToday(); NAV.follow = true; NAV.err = 0;
+    if (NAV.undo && NAV.undo.length && NAV.uKey !== JSON.stringify(snapRoute())) NAV.undo = [];   // V136: the plan changed elsewhere since: nothing here to undo
     try { dlg.showModal(); } catch (e) { dlg.setAttribute('open', ''); }
     navBtns(); navStart(); navBuild(); offShow();
   }
@@ -7450,6 +7896,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navPt').addEventListener('submit', navPtSave);
     $('navPtNo').addEventListener('click', navPtClose);
     $('navPtDel').addEventListener('click', navPtDel);
+    $('navUndo').addEventListener('click', navUndo); $('navRtUndo').addEventListener('click', navUndo);   // V136
+    $('navRtBtn').addEventListener('click', navRtOpen); $('navRtBack').addEventListener('click', navRtClose);
+    $('navRtNew').addEventListener('click', function () { navRtMode('new'); }); $('navRtEdit').addEventListener('click', function () { navRtMode('edit'); });
+    $('navRtAdd').addEventListener('click', function () { navRtAdd(); }); $('navRtNo').addEventListener('click', navRtNo); $('navRtOk').addEventListener('click', navRtOk);
     window.addEventListener('resize', function () { if (NAV.map && dlg.open) { NAV.map.resize(); navCamSoon(); } });
   }
   function init() {
@@ -7492,7 +7942,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (saved && saved.track && saved.track.pts && saved.track.pts.length > 1) {
       try {
         var st0 = isNum(saved.track.t0) ? +saved.track.t0 : null;   // v27: record times
-        T.parsed = { name: saved.track.name, pts: saved.track.pts.map(function (a) { return { lat: a[0], lon: a[1], ele: a[2], t: st0 !== null && a.length > 3 && isNum(a[3]) ? st0 + a[3] * 1000 : null }; }), wpts: saved.track.wpts || [] };
+        T.parsed = { name: saved.track.name, pts: saved.track.pts.map(function (a) { return { lat: a[0], lon: a[1], ele: a[2], t: st0 !== null && a.length > 3 && isNum(a[3]) ? st0 + a[3] * 1000 : null }; }), wpts: saved.track.wpts || [], via: saved.track.via || null };
         T.name = saved.track.name || ''; T.title = typeof saved.title === 'string' ? saved.title : ''; T.fileName = saved.fileName || ''; T.reversed = !!saved.reversed; T.range = saved.range || null; T.mirrored = !!saved.mirrored; T.preMirror = null; T.undoTurn = null;
         T.isSample = !!saved.isSample; T.warn = saved.warn || ''; T.suggest = saved.suggest || null; T.recorded = !!saved.recorded; T.smooth = isNum(saved.smooth) ? +saved.smooth : null;
         T.secsFull = saved.secsFull || [];
