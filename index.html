@@ -266,6 +266,15 @@ td .del{min-width:28px}
 .seg label{display:inline-flex;align-items:center;padding:.45rem .9rem;min-height:40px;cursor:pointer;font-size:.93rem;color:var(--ink2)}
 .seg input:checked+label{background:var(--accent);color:var(--accent-ink);font-weight:600}
 .seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:-2px}
+.tripdays{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}   /* V138: the days of a trip */
+.tripday{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:7.5rem;padding:.45rem .7rem;border:1px solid var(--line);border-left:5px solid var(--dc);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;line-height:1.35;cursor:pointer;text-align:left}
+.tripday b{font-size:.95rem}.tripday span{color:var(--ink2)}.tripday .nm{max-width:10.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.tripday.on{background:var(--accent-soft);border-color:var(--accent);border-left-color:var(--dc)}
+.triprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.tripsum{overflow-x:auto}.tripsum:empty{display:none}
+.triptbl{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px;font-variant-numeric:tabular-nums}
+.triptbl th,.triptbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.triptbl th{color:var(--ink2);font-weight:600}
+.triptbl th:nth-child(-n+2),.triptbl td:nth-child(-n+2){text-align:left}.triptbl td:nth-child(2){white-space:normal}.triptbl th,.triptbl td{padding:4px 5px}
+.triptbl tbody tr.on td{background:var(--accent-soft)}.triptbl tfoot td{font-weight:700;border-bottom:0}.tripsw{display:inline-block;width:4px;height:.9em;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.tripout{margin:0 0 8px}
 .seclist{display:grid;gap:8px;margin-top:4px}
 .secrow{border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg)}
 .secrow{display:grid;gap:8px}
@@ -678,6 +687,15 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     <p class="warnbox" id="fileWarn" hidden></p>
   </section>
 
+  <section class="card" id="tripCard" aria-labelledby="hTrip" hidden>
+    <h2 id="hTrip">多日行程</h2>
+    <div class="tripdays" id="tripDays" role="tablist" aria-label="行程的每一天"></div>
+    <div class="triprow"><label class="btn sm" id="tripAddL" for="tripFile">＋ 加一天（GPX）</label><input type="file" id="tripFile" hidden><button class="btn sm" id="tripUp" type="button" hidden>往前一天</button><button class="btn sm" id="tripDn" type="button" hidden>往後一天</button><button class="btn sm" id="tripDel" type="button" hidden>刪除這天</button><button class="btn sm" id="tripUndo" type="button" hidden>復原</button></div>
+    <p class="hint" id="tripHint"></p>
+    <p class="hint" id="tripMsg" aria-live="polite"></p>
+    <div class="tripsum" id="tripSum"></div>
+  </section>
+
   <section class="card" id="setCard" aria-labelledby="hSet">
     <h2 id="hSet" tabindex="-1">行程設定<button type="button" class="hinfo" data-help="hpSet" aria-expanded="false" aria-controls="hpSet" aria-label="說明" title="說明">i</button></h2>
     <div class="helppanel" id="hpSet" hidden><div class="hp-sec"><h3>小休</h3><p class="hint">小休＝休息、整裝、等人等 10 分鐘以內停下的合計，算在同一小時之內。<br><br>下坡指比 −5% 陡的路段，和隊伍速度的「下坡」相同；其餘用「上坡與平路」。<br><br>上坡與平路預設 16 分：每小時走 44 分、停 16 分。下坡預設 5 分：每小時走 55 分、停 5 分。<br><br>上坡與平路的預設是 10/6、10/20–21 八年級 7 段實走裡 10 分鐘以內停下的合計，判斷方式和校準相同（V76 起會抓到 1 分鐘左右的小休）：10/6 陣雨每小時約停 17 分，10/20 晴天上坡約 14 分。八年級實測下坡約停 12 分（10/6 陣雨、10/21 晴天），可依隊伍自行調整。V81 以前的預設是 13 分、6 分，V81 到 V107 是 16 分、12 分。<br><br>上傳歷史 GPX（「進階」的勞侖茲函數最佳化）時，也會照實走分析量出這隊每小時的小休，按「最佳化」一起套用到這裡；沒有可用的紀錄就用預設 16 分、5 分。<br><br>小休不分晴雨：陣雨的 10/6 上坡與平路每小時約停 17 分、下坡約 12 分；晴天的 10/20–21 合計約 15 分、12 分，相差不到 2 分。<br><br>午餐、集合說明等 ≥ 10 分鐘的大休，另外填在時間表各點的「大休」。<br><br>雨天依各路段的「雨天」勾選。</p></div><div class="hp-sec"><h3>餘裕</h3><p class="hint">預設打勾：算出的 （行進時間 + 小休時間），固定多留 10%作緩衝，給任何會佔用時間的因素。不勾就是模型本身的時間。<br><br>時間表各點，自己填的「大休」（午餐等）不外加10%。<br><br>用自己隊伍的紀錄校準時，紀錄是跟還沒多留的時間比，所以校準完，計畫一樣多留 10%。<br><br>摘要中「最晚抵達」旁的餘裕，是在這 10% 之外，再多出來的時間。</p></div><div class="hp-sec"><h3>輕裝負重</h3><p class="hint" style="margin:4px 0 0">輕裝 0–13 kg：未勾「重裝」路段用 Pandolf 相對 13 kg（體重固定 50 kg）。</p></div><div class="hp-sec"><h3>隊伍速度</h3><p class="hint">上坡與平路／下坡係數，1 為 14 歲無登山經驗小群體的步行速度，請依照自身／群體經驗作估計上的調整。</p></div></div>
@@ -864,6 +882,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   <section class="card sharecard" aria-labelledby="hCopy">
     <h2 id="hCopy" tabindex="-1">匯出<button type="button" class="hinfo" data-help="hpShare" aria-expanded="false" aria-controls="hpShare" aria-label="說明" title="說明">i</button></h2>
     <div class="helppanel" id="hpShare" hidden><div class="hp-sec"><p class="hint">圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。<br>PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。<br>複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。<br>GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。<br>分段時間（JSON）：路線每 20 m 一段，附路況、路況係數 η 與預計移動分鐘；載入實走紀錄時另附實際移動分鐘。給路線剖面比較的負荷卡算步速與熱量。</p></div></div>
+    <div class="tripout"><span class="seg" id="tripOut" role="radiogroup" aria-label="輸出範圍" hidden><input type="radio" name="tout" id="toOne" value="1"><label for="toOne">單日輸出</label><input type="radio" name="tout" id="toAll" value="n" checked><label for="toAll">多日輸出</label></span></div>
     <div class="ttlrow"><label for="picTitle">計畫圖標題</label><input type="text" id="picTitle" maxlength="80" autocomplete="off" spellcheck="false"></div>
     <div class="tools">
       <span class="picgrp"><span class="seg" role="radiogroup" aria-label="圖片方向"><input type="radio" name="pori" id="poP" value="p" checked><label for="poP">直式</label><input type="radio" name="pori" id="poL" value="l"><label for="poL">橫式</label></span><span class="picbtns"><button class="btn primary" id="btnPic" type="button" data-umami-event="hike-export" data-umami-event-as="jpg" data-umami-event-of="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnPicTxt">下載圖片</span></button><button class="btn" id="btnPdf" type="button" data-umami-event="hike-export" data-umami-event-as="pdf" data-umami-event-of="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.75H4.5A1.75 1.75 0 0 0 2.75 3.5v9a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V6z"/><path d="M9 1.75V6h4.25"/><path d="M5.5 9.25h5M5.5 11.75h3.5"/></svg><span id="btnPdfTxt">下載 PDF</span></button></span></span>
@@ -875,6 +894,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     </div>
     <details class="disc" id="copyPrev"><summary>文字預覽<span class="dsub">「複製全文」的內容</span></summary><textarea class="copybox" id="copyText" readonly aria-label="純文字時間表"></textarea></details>
     <p class="hint picinfo" id="picInfo" aria-live="polite"></p>
+    <div class="pages" id="tripPrevBox"></div>
     <div class="pages" id="picPages" aria-label="A4 預覽"></div>
     <div class="topobox" id="topoBox" hidden>
       <h3>3D 地形環繞</h3>
@@ -945,7 +965,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
       <div class="navpt navrt" id="navRt" hidden>
         <p class="navpth" id="navRtH">規劃路線</p>
         <div class="navbtns" id="navRtPick"><button class="btn sm" id="navRtNew" type="button">規劃新航線</button><button class="btn sm" id="navRtEdit" type="button">修改現存航線</button><button class="btn sm" id="navRtBack" type="button">取消</button></div>
-        <div class="navbtns" id="navRtGo" hidden><button class="btn sm" id="navRtAdd" type="button">加航點</button><button class="btn sm" id="navRtUndo" type="button">復原</button><button class="btn sm" id="navRtNo" type="button">放棄</button><button class="btn sm primary" id="navRtOk" type="button">完成</button></div>
+        <div class="navbtns" id="navRtGo" hidden><button class="btn sm" id="navRtAdd" type="button">加航點</button><button class="btn sm" id="navRtUndo" type="button">復原</button><button class="btn sm" id="navRtNo" type="button">放棄</button><button class="btn sm primary" id="navRtDay" type="button" hidden>加為新的一天</button><button class="btn sm primary" id="navRtOk" type="button">完成</button></div>
         <p class="hint" id="navRtHint" aria-live="polite"></p>
       </div>
       <details class="navoff" id="topoSave" hidden><summary>離線地圖<span id="topoDlSum"></span></summary>
@@ -1015,6 +1035,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"新增點": "Add point", "名稱": "Name", "取消": "Cancel", "完成": "Done", "第 {0} 點": "Point {0}", "｜計畫 {0}": " | plan {0}", "改好按「完成」，規劃分頁的時間表會一起改。按住地圖上的點位可以沿路線拖動。": "Press Done when finished; the timetable on the planning tab changes with it. Hold a point on the map to drag it along the route.", "十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。": "The crosshair is not on the route: drag the map until the route is under the crosshair, then press Add point.", "40 m 內已經有「{0}」，改這一點。": "There is already “{0}” within 40 m; edit that point.", "沿路線拖動，放開就定位。": "Drag it along the route; let go to put it there.", "已改「{0}」，規劃分頁的時間表一起改了。": "“{0}” changed; the timetable on the planning tab changed with it.", "已刪除「{0}」，規劃分頁的時間表一起改了。": "“{0}” deleted; the timetable on the planning tab changed with it.", "「{0}」移到 {1} km，規劃分頁的時間表一起改了。": "“{0}” moved to {1} km; the timetable on the planning tab changed with it."});   // V135: points on the navigation map
   Object.assign(EN, {"規劃路線": "Plan route", "復原": "Undo", "規劃新航線": "Plan a new route", "修改現存航線": "Edit this route", "加航點": "Add waypoint", "放棄": "Discard", "這裡沒有魯地圖的步道資料，用直線連接。": "There is no Rudy Map trail data here; joined with a straight line.", "兩點太遠，用直線連接；中間多加幾個航點，線就會沿步道走。": "The two points are too far apart, so they are joined with a straight line; add waypoints in between and the line follows the trails.", "60 m 內沒有步道或道路，用直線連接。": "No trail or road within 60 m; joined with a straight line.", "兩點之間沿步道接不起來，用直線連接。": "No way along the trails joins the two points; joined with a straight line.", "已復原上一個航點。": "Last waypoint undone.", "沒有可以復原的步驟。": "There is nothing to undo.", "已復原：{0}。規劃分頁的時間表一起改回來了。": "Undone: {0}. The timetable on the Plan tab is back as it was.", "規劃新航線：從十字游標一點一點加航點，線沿步道走。修改現存航線：按住路線拖到別的岔路。改錯了按「復原」。": "Plan a new route: add waypoints one by one at the crosshair, and the line follows the trails. Edit this route: hold the route and drag it onto another fork. Press Undo to take back a change.", "這張地圖沒有魯地圖的步道資料，航點之間會用直線連接。": "This map has no Rudy Map trail data, so waypoints are joined with straight lines.", "按住路線 0.5 秒，拖到要走的岔路再放開：前後的點位之間會沿步道重新接上，時間表跟著改。要延伸路線：按住起點或終點拖出去，或用十字游標按「加航點」，從較近的一端接過去。按住其他點位仍是沿路線拖動點位。": "Hold the route for half a second, drag it onto the fork you want and let go: the stretch between the points on either side is joined again along the trails, and the timetable follows. To extend the route, hold the start or the end and drag it out, or aim the crosshair and press Add waypoint: the route grows from the nearer end. Holding any other point still drags the point along the route.", "拖動地圖讓十字游標對準起點，按「加航點」；再對準下一處按「加航點」，線會沿步道與道路走。按住十字游標 0.5 秒再拖，畫一段直線。": "Move the map until the crosshair is on the start and press Add waypoint; put it on the next spot and press Add waypoint again, and the line follows the trails and roads. Hold the crosshair for half a second and drag to draw a straight leg.", "{0} 個航點，{1} km（沿步道 {2} km、依地形 {3} km、直線 {4} km）。": "{0} waypoints, {1} km ({2} km along trails, {3} km over the ground, {4} km straight). ", "再加一個航點。": "Add one more waypoint.", "畫好按「完成」，這條路線就成為計畫。": "Press Done when it is drawn, and this route becomes the plan.", "這裡已經是航點：拖動地圖到下一處再按「加航點」。": "There is a waypoint here already: move the map to the next spot, then press Add waypoint.", "正在找路…": "Finding the way…", "找路沒有成功，請再按一次。": "The way could not be found. Press it again.", "再按一次「放棄」，丟掉這條還沒完成的路線。": "Press Discard again to throw away this unfinished route.", "已放棄新航線，計畫沒有改。": "New route discarded; the plan is unchanged.", "航點太少：至少要兩個航點才能完成。": "Too few waypoints: a route needs at least two.", "路線太短：至少要 50 m。": "The route is too short: it needs at least 50 m.", "正在讀地形高度…": "Reading the ground heights…", "讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not made. Connect to a network, or download the offline map first.", "新路線 {0}": "New route {0}", "新路線已成為計畫：{0} km，規劃分頁的時間表已重算。": "The new route is now the plan: {0} km; the timetable on the Plan tab is worked out again.", "路線已改：{0} km 到 {1} km 這段重新接上，規劃分頁的時間表一起改了。": "Route changed: km {0} to {1} joined again; the timetable on the Plan tab changed with it.", "讀不到這一帶的地形高度，路線沒有改。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not changed. Connect to a network, or download the offline map first.", "找路沒有成功，路線沒有改。": "The way could not be found; the route was not changed.", "修改路線": "route edit", "修改點位": "point edit", "刪除點位": "point deleted", "移動點位": "point moved", "畫直線：拖到要去的地方，放開就定位。": "Straight line: drag to where it should go and let go.", "拖到要走的岔路，放開就重新接上。": "Drag onto the fork you want; let go to join it up."});   // V136
   Object.assign(EN, {"這裡沒有魯地圖的步道資料，依地形畫線：": "There is no Rudy Map trail data here, so the line follows the ground: ", "60 m 內沒有步道或道路，依地形畫線：": "No trail or road within 60 m, so the line follows the ground: ", "兩點之間沿步道接不起來，依地形畫線：": "No way along the trails joins the two points, so the line follows the ground: ", "盡量沿等高線走，陡處畫之字形，坡度不超過 25%。": "it keeps to the contours and zigzags up steep slopes, no steeper than 25%.", "這裡太陡，畫不出 25% 以內的路：最陡一步不超過 40%。": "the ground here is too steep for a way within 25%, so no step is steeper than 40%.", "這裡已經是路線的端點：拖動地圖到要延伸去的地方再按「加航點」。": "This is already the end of the route: move the map to where it should reach, then press Add waypoint.", "路線已從終點延伸 {0} km，規劃分頁的時間表一起改了。": "Route extended {0} km past the end; the timetable on the Plan tab changed with it.", "路線已從起點延伸 {0} km，規劃分頁的時間表一起改了。": "Route extended {0} km before the start; the timetable on the Plan tab changed with it.", "延伸路線": "route extension", "十字游標在路線上：要延伸路線，對準起點或終點外面的地方再按「加航點」；要改走別的岔路，按住路線拖動。": "The crosshair is on the route. To extend the route, aim beyond the start or the end and press Add waypoint; to take another fork, hold the route and drag.", "拖到要延伸去的地方，放開就接上。": "Drag to where the route should reach; let go to join it on."});   // V137
+  Object.assign(EN, {"多日行程": "Multi-day trip", "行程的每一天": "Days of the trip", "＋ 加一天（GPX）": "+ Add a day (GPX)", "往前一天": "Move a day earlier", "往後一天": "Move a day later", "刪除這天": "Delete this day", "輸出範圍": "Output range", "單日輸出": "One day", "多日輸出": "All days", "加為新的一天": "Add as a new day", "取代這一天": "Replace this day", "{0}/{1}（{2}）": "{0}/{1} ({2})", "第 {0} 天": "Day {0}", "合計 {0} 天": "Total, {0} days", "天": "Day", "日期": "Date", "先按「回到原本的路線」（校準用紀錄載入中），再切換或調整行程的天。": "A calibration record is loaded: press Back to the original route first, then switch or change the trip's days.", "已移到第 {0} 天，日期改成 {1}。": "Moved to day {0}; its date is now {1}.", "已刪除第 {0} 天。": "Day {0} deleted.", "已加為第 {0} 天（{1}），出發時間與前一天相同；日期、時間在「行程設定」改。": "Added as day {0} ({1}), starting at the same time as the day before; change the date and time under Trip settings.", "一天一條路線。按「＋ 加一天（GPX）」載入下一天的路線，或在導航圖「規劃路線 → 規劃新航線」畫好後按「加為新的一天」。": "One route is one day. Press + Add a day (GPX) to load the next day's route, or draw one on the navigation map (Plan route, then Plan a new route) and press Add as a new day.", "點一天切換。日期、出發時間在「行程設定」改，只改選取的這一天。": "Tap a day to switch to it. Its date and start time are set under Trip settings and change only the selected day.", "＊這天是用之前的設定算的，點那天會重算。": " * Worked out with earlier settings; tap that day to work it out again.", "多日行程｜{0} 天": "Multi-day trip | {0} days", "共 {0} km，爬升 +{1} m": "{0} km in all, gain +{1} m", "＊用之前的設定算的": "* worked out with earlier settings", "多日總覽": "Trip overview", "_多日總覽": "_trip_overview", "_多日": "_trip", "｜{0} 天行程": " | {0}-day trip", "畫好按「加為新的一天」加進行程，或按「取代這一天」換掉這天的路線。": "When it is drawn, press Add as a new day to add it to the trip, or Replace this day to swap out this day's route.", "已加為第 {0} 天（{1}）：{2} km，規劃分頁的時間表已重算。": "Added as day {0} ({1}): {2} km; the timetable on the Plan tab is worked out."});   // V138: multi-day trip
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -2460,13 +2481,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (SNAP || CLEARED) return;
     keepAct();   // V131: the walk record has its own key, written only when it changes
     function writeMain() {
-      localStorage.setItem(LS_KEY, JSON.stringify({
+      var tj = tripOutJ(), mj = JSON.stringify({
         empty: !T.parsed,   // V82: no route (清空資料): open without the example
         S: S, PP: PP, isSample: T.isSample, recorded: T.recorded, smooth: T.smooth || null, fileName: T.fileName, title: T.title || '', reversed: T.reversed, range: T.range, mirrored: T.mirrored,
         warn: T.warn, suggest: T.suggest, secsFull: T.secsFull, cps: T.cps, seq: T.seq, zStart: T.zStart,
         track: T.parsed ? packTrack(T.parsed) : null, stash: T.stash, sampleRev: T.isSample ? SAMPLE_REV : null, preSample: T.isSample ? T.preSample : null,
         lorentz: C.getLorentzParams ? C.getLorentzParams() : null, lorPool: LOR_POOL, actRef: ACT_REF || undefined, actTitle: (T.act && T.act.title) || undefined   // V131: the record is in LS_ACT; its title is typed later, so it stays here
-      }));
+      });
+      localStorage.setItem(LS_KEY, tj ? mj.slice(0, -1) + ',"trip":' + tj + '}' : mj);   // V138: the other days of a trip; a one-day trip is saved exactly as before
     }
     try { writeMain(); } catch (e) {   // storage unavailable: page still works
       if (!ACT_REF) return;   // V131: the plan comes first: a walk record kept here gives up its room, and the status line says so
@@ -2515,7 +2537,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     return (I18N.lang === 'en' ? ' ' : '') + (SNAP ? _t('只留在這個視窗，重新整理後要再載入。') : ACT_FAIL ? _t('這份紀錄太大，這台瀏覽器存不下，重新整理後要再載入；儲存連結和檔案仍會帶著它。') : _t('紀錄和這份計畫一起存在這台瀏覽器，儲存連結和檔案也會帶著它。'));
   }
   window.SAVEKIT_HOOK = { app: 'ctp', key: LS_KEY,   // V64: save link and file (see the save kit at the end)
-    get: function () { if (SNAP) return exampleState(); if (!T.parsed) return null; save(); try { var o = JSON.parse(localStorage.getItem(LS_KEY)); if (o) { delete o.preSample; delete o.actRef; delete o.actTitle; if (T.act) o.act = packAct(T.act); } return o; } catch (e) { return null; } },   // V109: the route behind the example stays on this device; V131: the walk record goes with links and files
+    get: function () { if (SNAP) return exampleState(); if (!T.parsed) return null; save(); try { var o = JSON.parse(localStorage.getItem(LS_KEY)); if (o) { delete o.preSample; delete o.actRef; delete o.actTitle; if (T.act) o.act = packAct(T.act); if (TRIP.one) delete o.trip; } return o; } catch (e) { return null; } },   // V109: the route behind the example stays on this device; V131: the walk record goes with links and files
     name: function () { return snapName().replace(/\.html$/, ''); },
     hold: function (on) { CLEARED = on !== false; ACT_KEPT = undefined; if (CLEARED) try { localStorage.removeItem(LS_ACT); } catch (e) { /* no storage */ } },   // V127: a link is being loaded: this page writes nothing more before it reloads; V131: the walk record kept here makes room (written again if loading fails)
     clear: function () {   // V82: 清空資料: no route, not even the example, default settings; old versions removed (language and theme are kept); the save kit then reloads
@@ -2601,6 +2623,43 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }
       return null;
     } catch (e) { return null; }
+  }
+
+
+  // ---------- V138: a trip of several days; one route = one day, each with its own date, start and settings [Unverified] ----------
+  // TRIP.days[TRIP.cur] is null: that day is the plan on screen (T, S); every other day is kept as snapRoute() plus date, start, deadline,
+  // sum (km, gain, start, arrival, title, the shared settings it was worked out with) and ln (about 300 points for the overview and the map)
+  var TRIP = { days: [null], cur: 0, undo: null, add: false, one: false, j: null };   // add: a GPX being added as a day; one: 單日輸出; j: the kept days as JSON
+  var DAYC = ['#2563eb', '#dc2626', '#16a34a', '#9333ea', '#ea580c', '#0891b2', '#be185d', '#4d7c0f'];
+  function dateAdd(s, n) { var p = String(s || todayStr()).split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); }
+  function tripKey() {   // the settings all days share; a kept day's sum made with other settings is marked
+    var o = {}; Object.keys(S).forEach(function (k) { if (['date', 'start', 'deadline', 'hourSkip', 'cutSkip', 'picOri', 'calKg'].indexOf(k) < 0) o[k] = S[k]; });
+    var t = JSON.stringify([o, PP, C.getLorentzParams ? C.getLorentzParams() : null, LOR_VER], function (k, v) { return k === 'name' ? undefined : v; }), h = 5381;   // names follow the language
+    for (var i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+  function lineOf(raw, cum) { var st = Math.max(1, Math.ceil(raw.length / 300)), out = []; for (var j = 0; j < raw.length; j++) if (j % st === 0 || j === raw.length - 1) out.push([+raw[j].lat.toFixed(5), +raw[j].lon.toFixed(5), Math.round(raw[j].ele || 0), Math.round(cum[j])]); return out; }
+  function dayLine() { var tr = T.track; return tr ? lineOf(tr.raw, tr.cum) : []; }
+  function dayLineOf(o) {   // a kept day without ln: its file's points
+    var raw = ((o.track && o.track.pts) || []).map(function (a) { return { lat: a[0], lon: a[1], ele: a[2] }; }), cum = [0];
+    for (var j = 1; j < raw.length; j++) cum.push(cum[j - 1] + C.hav(raw[j - 1].lat, raw[j - 1].lon, raw[j].lat, raw[j].lon));
+    return lineOf(raw, cum);
+  }
+  function daySum(k) {   // the day on screen: walking m, gain, loss, start and arrival (minutes after its midnight), title
+    var c = LAST; if (!c || !T.track) return null;
+    return { m: Math.round(R(c.tr.total) - (c.st.rideKm || 0)), up: Math.round(c.st.up), dn: Math.round(c.st.dn), st: c.startMin, arr: Math.round(c.rows[c.rows.length - 1].arr), nm: String(routeTitle()), k: k || tripKey() };
+  }
+  function daySnap() { var o = snapRoute(); o.date = S.date; o.start = S.start; o.deadline = S.deadline || ''; o.sum = daySum(); o.ln = { pts: dayLine() }; return o; }
+  function tripOutJ() {   // what save() adds: nothing for a one-day trip; made again only when the trip changes (save() runs on every render)
+    if (TRIP.days.length < 2) return '';
+    if (TRIP.j === null) TRIP.j = JSON.stringify({ cur: TRIP.cur, days: TRIP.days.map(function (d) { return d || 0; }) });
+    return TRIP.j;
+  }
+  function tripIn(t) {   // a saved trip (this browser, a link, a file); anything broken leaves the one day on screen
+    TRIP.days = [null]; TRIP.cur = 0; TRIP.undo = null; TRIP.j = null;
+    if (!t || !Array.isArray(t.days) || t.days.length < 2 || !(t.cur >= 0 && t.cur < t.days.length)) return;
+    if (!t.days.every(function (d, i) { return i === t.cur ? !d : !!(d && d.track && d.track.pts && d.track.pts.length > 1); })) return;
+    TRIP.days = t.days.map(function (d, i) { return i === t.cur ? null : d; }); TRIP.cur = t.cur;
   }
 
   // ---------- track ----------
@@ -3288,7 +3347,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var none = !T.track;   // V82: no route after 清空資料
     document.body.classList.toggle('noroute', none);
     $('btnReverse').disabled = none; $('btnMirror').disabled = none;
-    if (none) { renderEmpty(); return; }
+    if (none) { renderEmpty(); renderTrip(); return; }
     var tr = T.track, st = walkStats(tr, T.stats);   // V118: distance and gain count walking only
     var b = buf();
     PM = MP();
@@ -3314,6 +3373,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     else try { renderAct(); } catch (e) { ACT = null; $('btnAct').hidden = true; }   // V77: the 實走分析圖 never stops the page
     syncTitles();
     $('kmTog').checked = hasKm(); $('hrTog').checked = !!S.hourPts; $('cutTog').checked = S.cutPts !== false;   // v33, v50
+    renderTrip();   // V138
     save();
     schedulePreview();   // V68: A4 preview of the picture
     syncToggles();
@@ -4975,6 +5035,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var wcss = Math.max(240, Math.floor(wIn));
     var land = S.picOri === 'l', my = ++PREV_N, dpr = Math.min(2, window.devicePixelRatio || 1);
     var PW = A4P[land ? 'l' : 'p'][0], kpx = wcss * dpr / PW;
+    tripPrev(wcss, kpx, land);   // V138
     function show(doc, bx, inf) {
       while (bx.children.length > doc.n) bx.removeChild(bx.lastChild);
       while (bx.children.length < doc.n) bx.appendChild(document.createElement('canvas'));
@@ -5138,7 +5199,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var land = S.picOri === 'l', msg = $(act ? 'actMsg' : 'copyMsg');   // V82: the walk's messages under its own row (the plan's tools are hidden without a route)
     if (act ? !ACT : !LAST) return;   // V82: the walk needs no route
     msg.textContent = act ? _t('製作實走分析圖中…') : _t('製作圖片中…');
-    waitTerrain(3000, act).then(function () { if (act) renderAct(); return makePictures(land, act); }).then(function (list) {
+    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripMulti(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
       var files = null;
       try { files = list.map(function (o) { return new File([o.blob], o.name, { type: 'image/jpeg' }); }); } catch (e) { files = null; }
       function saveAll() { list.forEach(function (o, i) { setTimeout(function () { saveBlob(o.blob, o.name, msg); }, i * 700); }); }
@@ -5190,9 +5251,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var land = S.picOri === 'l', msg = $(act ? 'actMsg' : 'copyMsg'), name = '', title = '';
     if (act ? !ACT : !LAST) return;
     msg.textContent = _t('製作 PDF 中…');
-    waitTerrain(3000, act).then(function () { if (act) renderAct(); return makePictures(land, act); }).then(function (list) {
-      name = picName(land, 0, 1, act).replace(/\.jpg$/, '.pdf');
-      title = _t('步程試算｜') + (act ? ((T.act && T.act.title) || actDefTitle()) : routeTitle());
+    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripMulti(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
+      name = picName(land, 0, 1, act).replace(/\.jpg$/, tripMulti(act) ? _t('_多日') + '.pdf' : '.pdf');
+      title = _t('步程試算｜') + (act ? ((T.act && T.act.title) || actDefTitle()) : routeTitle()) + (tripMulti(act) ? _f('｜{0} 天行程', TRIP.days.length) : '');
       return Promise.all(list.map(function (o) { return o.blob.arrayBuffer(); }));
     }).then(function (bufs) {
       var pt = A4P[land ? 'l' : 'p'], file = null;
@@ -5205,6 +5266,98 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }
       saveBlob(blob, name, msg);
     }).catch(function () { msg.textContent = _t('PDF 做不出來。'); });
+  }
+
+  // ---------- V138 多日輸出: one overview page (the days on one map and one profile, a table of dates, km, gain, start, arrival), then each day's own pages [Unverified] ----------
+  function tripMulti(act) { return !act && TRIP.days.length > 1 && !TRIP.one; }
+  function tripLines() { return TRIP.days.map(function (o, i) { return i === TRIP.cur ? dayLine() : ((o.ln && o.ln.pts) || dayLineOf(o)); }); }
+  function tripPaint(cv, k, land) {   // the overview page in pt, k px a pt
+    var P = A4P[land ? 'l' : 'p'], W = P[0], H = P[1], M = 36, rows = tripRows(), ls = tripLines(), n = rows.length, g;
+    cv.width = Math.round(W * k); cv.height = Math.round(H * k); g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
+    var fu = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim() || 'sans-serif', ink = '#1f2328', ink2 = '#57606a', gl = '#d0d7de';
+    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    function txt(t, x, y, sz, wt, col, al, mw) {
+      g.font = (wt || 400) + ' ' + sz + 'px ' + fu; g.fillStyle = col || ink; g.textAlign = al || 'left'; g.textBaseline = 'alphabetic'; t = String(t);
+      if (mw) while (t.length > 1 && g.measureText(t).width > mw) t = t.replace(/…$/, '').slice(0, -1) + '…';
+      g.fillText(t, x, y);
+    }
+    function box(b) { g.fillStyle = '#f6f8fa'; g.fillRect(b[0], b[1], b[2], b[3]); g.strokeStyle = gl; g.lineWidth = 0.75; g.strokeRect(b[0], b[1], b[2], b[3]); }
+    var tot = { m: 0, up: 0 }; rows.forEach(function (r) { if (r.s) { tot.m += r.s.m; tot.up += r.s.up; } });
+    txt(_f('多日行程｜{0} 天', n), M, M + 16, 18, 700, ink, 'left', W - 2 * M);
+    txt(dayLbl(rows[0].date) + ' – ' + dayLbl(rows[n - 1].date) + '　' + _f('共 {0} km，爬升 +{1} m', km(tot.m), nf(tot.up)), M, M + 34, 10.5, 400, ink2, 'left', W - 2 * M);
+    var top = M + 48, hw = (W - 2 * M - 16) / 2, mapB = land ? [M, top, hw, 250] : [M, top, W - 2 * M, 300], proB = land ? [M + hw + 16, top, hw, 250] : [M, top + 316, W - 2 * M, 110], tabY = land ? top + 278 : top + 456;
+    // the map: each day in its colour, its number at its start, a scale bar
+    box(mapB);
+    var la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+    ls.forEach(function (l) { l.forEach(function (p) { la0 = Math.min(la0, p[0]); la1 = Math.max(la1, p[0]); lo0 = Math.min(lo0, p[1]); lo1 = Math.max(lo1, p[1]); }); });
+    if (la1 >= la0) {
+      var kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), sw = Math.max(1e-6, (lo1 - lo0) * kx), sh = Math.max(1e-6, la1 - la0), pd = 16, sc = Math.min((mapB[2] - 2 * pd) / sw, (mapB[3] - 2 * pd) / sh);
+      var ox = mapB[0] + (mapB[2] - sw * sc) / 2, oy = mapB[1] + (mapB[3] + sh * sc) / 2;
+      var X = function (p) { return ox + (p[1] - lo0) * kx * sc; }, Y = function (p) { return oy - (p[0] - la0) * sc; };
+      g.save(); g.beginPath(); g.rect(mapB[0], mapB[1], mapB[2], mapB[3]); g.clip(); g.lineJoin = 'round'; g.lineCap = 'round';
+      ls.forEach(function (l, i) { if (l.length < 2) return; g.strokeStyle = DAYC[i % DAYC.length]; g.lineWidth = 2.2; g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(X(p), Y(p)); else g.moveTo(X(p), Y(p)); }); g.stroke(); });
+      ls.forEach(function (l, i) { if (!l.length) return; var x = X(l[0]), y = Y(l[0]), c = DAYC[i % DAYC.length]; g.fillStyle = '#fff'; g.strokeStyle = c; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 7, 0, 2 * Math.PI); g.fill(); g.stroke(); txt(String(i + 1), x, y + 3.2, 8.5, 700, c, 'center'); });
+      var mpp = 110574 / sc, nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000], L = nice[0];
+      nice.forEach(function (v) { if (v / mpp <= mapB[2] * 0.3) L = v; });
+      var bx = mapB[0] + 10, by = mapB[1] + mapB[3] - 10, bw = L / mpp;
+      g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(bx, by - 3); g.lineTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by - 3); g.stroke();
+      txt(L >= 1000 ? (L / 1000) + ' km' : L + ' m', bx + bw + 4, by, 7.5, 400, ink);
+      g.restore();
+    }
+    // the profile: the days one after another, each in its colour
+    box(proB);
+    var len = 0, z0 = 1e9, z1 = -1e9, offs = [];
+    ls.forEach(function (l) { offs.push(len); if (l.length) { len += l[l.length - 1][3] - l[0][3]; l.forEach(function (p) { z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }); } });
+    if (len > 0 && z1 >= z0) {
+      var pl = proB[0] + 36, pr = proB[0] + proB[2] - 8, pt = proB[1] + 18, pb = proB[1] + proB[3] - 16, zr = Math.max(50, z1 - z0);
+      var PX = function (i, p) { return pl + (offs[i] + p[3] - ls[i][0][3]) / len * (pr - pl); }, PY = function (p) { return pb - (p[2] - z0) / zr * (pb - pt); };
+      ls.forEach(function (l, i) {
+        if (l.length < 2) return; var c = DAYC[i % DAYC.length], xa = PX(i, l[0]), xb = PX(i, l[l.length - 1]);
+        g.beginPath(); g.moveTo(xa, pb); l.forEach(function (p) { g.lineTo(PX(i, p), PY(p)); }); g.lineTo(xb, pb); g.closePath(); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
+        g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(PX(i, p), PY(p)); else g.moveTo(PX(i, p), PY(p)); }); g.strokeStyle = c; g.lineWidth = 1.4; g.stroke();
+        if (i) { g.strokeStyle = '#8c959f'; g.lineWidth = 0.6; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(xa, pt - 8); g.lineTo(xa, pb); g.stroke(); g.setLineDash([]); }
+        txt(_f('第 {0} 天', i + 1), (xa + xb) / 2, pt - 6, 7.5, 700, c, 'center', Math.max(8, xb - xa - 2));
+      });
+      txt(nf(z1) + ' m', pl - 4, pt + 4, 7, 400, ink2, 'right'); txt(nf(z0) + ' m', pl - 4, pb, 7, 400, ink2, 'right');
+      txt('0', pl, pb + 10, 7, 400, ink2); txt(km(len) + ' km', pr, pb + 10, 7, 400, ink2, 'right');
+    }
+    // the table
+    var cols = [0, 0.07, 0.22, 0.53, 0.65, 0.77, 0.88], TW = W - 2 * M, rh = Math.max(9, Math.min(18, (H - 44 - tabY) / (n + 1.5)));
+    var cx = function (j) { return M + cols[j] * TW; }, cw = function (j) { return ((j < 6 ? cols[j + 1] : 1) - cols[j]) * TW - 6; }, fs = Math.min(9.5, rh * 0.62);
+    [_t('天'), _t('日期'), _t('路線'), _t('距離'), _t('爬升'), _t('出發'), _t('抵達')].forEach(function (h, j) { txt(h, cx(j), tabY, Math.min(9, fs), 700, ink2, 'left', cw(j)); });
+    g.strokeStyle = gl; g.lineWidth = 0.75; g.beginPath(); g.moveTo(M, tabY + 5); g.lineTo(W - M, tabY + 5); g.stroke();
+    rows.forEach(function (r, i) {
+      var y = tabY + rh * (i + 1), s = r.s;
+      g.fillStyle = DAYC[i % DAYC.length]; g.fillRect(cx(0), y - fs * 0.8, 3, fs);
+      [String(i + 1), dayLbl(r.date), s ? s.nm : '', s ? km(s.m) + ' km' : '—', s ? '+' + nf(s.up) + ' m' : '—', r.start || '', s ? hm(s.arr) + (r.old ? '＊' : '') : '—'].forEach(function (t, j) { txt(t, cx(j) + (j ? 0 : 7), y, fs, j === 6 ? 700 : 400, ink, 'left', cw(j) - (j ? 0 : 7)); });
+    });
+    var yt = tabY + rh * (n + 1) + 4;
+    g.beginPath(); g.moveTo(M, yt - rh + 5); g.lineTo(W - M, yt - rh + 5); g.stroke();
+    txt(_f('合計 {0} 天', n), cx(0), yt, fs, 700, ink, 'left', cw(0) + cw(1) + cw(2));
+    txt(km(tot.m) + ' km', cx(3), yt, fs, 700); txt('+' + nf(tot.up) + ' m', cx(4), yt, fs, 700);
+    var stp = window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null;
+    if (stp) txt(stp.label + '　' + stp.url, M, H - 30, 7.5, 400, ink2, 'left', W - 2 * M);
+    txt(_t('步程試算') + '　https://shainyhsu.github.io/class-hiking-calculator/' + (rows.some(function (r) { return r.old; }) ? '　' + _t('＊用之前的設定算的') : ''), M, H - 20, 7.5, 400, ink2, 'left', W - 2 * M);
+  }
+  function tripPrev(wcss, kpx, land) {   // the overview page above the day's pages, when 多日輸出
+    var bx = $('tripPrevBox'); if (!bx) return;
+    if (!tripMulti() || !LAST) { bx.replaceChildren(); return; }
+    var cv = bx.firstChild || bx.appendChild(document.createElement('canvas'));
+    tripPaint(cv, kpx, land); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _t('多日總覽'));
+  }
+  function tripPictures(land) {   // each day is opened in turn for its pages, then the day on screen comes back; the overview goes first
+    if (!tripOk()) return Promise.reject(new Error('stash'));
+    var cur = TRIP.cur, out = [], chain = Promise.resolve();
+    TRIP.days.forEach(function (x, i) {
+      chain = chain.then(function () { if (i !== TRIP.cur) tripSet(tripMat(), i); return waitTerrain(3000); })
+        .then(function () { return makePictures(land); }).then(function (l) { l.forEach(function (o) { o.name = 'D' + (i + 1) + '_' + o.name; out.push(o); }); });
+    });
+    function back() { if (TRIP.cur !== cur) tripSet(tripMat(), cur); }
+    return chain.then(function () {
+      back();
+      var cv = document.createElement('canvas'); tripPaint(cv, PT2PX, land);
+      return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no(new Error('toBlob')); }, 'image/jpeg', 0.92); }).then(function (b) { return setDpi(b, 300); });
+    }).then(function (b) { out.unshift({ blob: b, name: picName(land, 0, 1).replace(/\.jpg$/, _t('_多日總覽') + '.jpg') }); return out; }, function (e) { back(); throw e; });
   }
   function canShareFiles(f) {   // V99: Web Share only on phones and tablets; desktop browsers (Windows, macOS) download instead, since their share sheet often makes nothing
     var ua = navigator.userAgent || '', mob = navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' ? navigator.userAgentData.mobile : false;
@@ -5292,15 +5445,17 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function handleFile(file, cal) {   // cal: an own record for calibration (v31): the planned route is put aside first
     if (!file) return;
     var name = file.name || '';
+    var addDay = !cal && TRIP.add; TRIP.add = false;   // V138: 加一天
     (/\.kmz$/i.test(name) ? readKmz(file) : file.text()).then(function (text) {
       var parsed = C.parseTrackText(text);
       if (!parsed.name) parsed.name = name.replace(/\.(gpx|kml|kmz|xml)$/i, '');
       var timed = parsed.pts.filter(function (q) { return q.t != null; }).length >= parsed.pts.length * 0.5;
       if (cal && !timed) throw new Error(_t('這個檔案沒有時間紀錄，不能校準。請用手機 App 或手錶「錄下來」的軌跡，GPX 裡每一點都要有時間。'));
       if (cal && !T.stash && T.parsed) T.stash = snapRoute();
+      var nDay = addDay ? tripAddBegin() : 0;   // V138
       T.preSample = null;   // V109: a new file: the example switch no longer goes back
       if (cal) S.calKg = '';
-      if (!cal && window.__savekit && window.__savekit.newCase) window.__savekit.newCase();   // V69: a new file is a new case
+      if (!cal && !nDay && window.__savekit && window.__savekit.newCase) window.__savekit.newCase();   // V69: a new file is a new case
       var vi = vehicleInfo(parsed), rides = [];
       T.parsed = parsed; T.name = parsed.name; T.title = ''; T.fileName = name; T.reversed = false; T.range = null; T.isSample = false; T.mirrored = false; T.preMirror = null; T.undoTurn = null;
       T.secsFull = []; T.zStart = null; T.warn = ''; T.suggest = null; S.hourSkip = []; S.cutSkip = [];
@@ -5323,8 +5478,98 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!cal && window.umami) umami.track('hike-file');   // stats: a route file loaded (a calibration record is not counted)
       $('file').value = ''; $('calFile').value = '';
       if (T.planNote) { say('profMsg', T.planNote); if (planned) T.planNote = _t('已恢復 GPX 存的路段與檢查點'); else T.planNote = ''; }
+      if (nDay) say('tripMsg', _f('已加為第 {0} 天（{1}），出發時間與前一天相同；日期、時間在「行程設定」改。', nDay, dayLbl(S.date)));
       if (cal) { $('calBox').open = true; $('advCard').open = true; say('secMsg', _t('校準用紀錄已載入：照那天的實況設定路段（地形、重裝、雨天、跑），倍數在「進階 → 勞侖茲函數最佳化（歷史 GPX）」。')); }
-    }).catch(function (err) { showError((err && err.message) ? err.message : _t('讀取失敗，請確認是 GPX 或 KML 檔。'), cal); $('file').value = ''; $('calFile').value = ''; });
+    }).catch(function (err) { TRIP.add = false; showError((err && err.message) ? err.message : _t('讀取失敗，請確認是 GPX 或 KML 檔。'), cal); $('file').value = ''; $('calFile').value = ''; });
+  }
+
+  // ---------- V138: the days of the trip on the planning page [Unverified] ----------
+  function dayLbl(ds) { var p = String(ds || '').split('-').map(Number); if (!(p.length === 3 && p[0])) return String(ds || ''); return _f('{0}/{1}（{2}）', p[1], p[2], WD[new Date(Date.UTC(p[0], p[1] - 1, p[2])).getUTCDay()]); }
+  function dayLoad(o) {   // a kept day becomes the plan on screen
+    if (typeof o.date === 'string' && o.date) S.date = o.date;
+    if (typeof o.start === 'string' && o.start) S.start = o.start;
+    S.deadline = typeof o.deadline === 'string' ? o.deadline : '';
+    T.stash = null; T.preSample = null; T.preMirror = null; T.undoTurn = null;
+    restoreRoute(o);
+    applyInputs(); setRangeInputs(); hideError(); say('profMsg', ''); render();
+  }
+  function tripMat() { var d = TRIP.days.slice(); d[TRIP.cur] = daySnap(); return d; }   // every day as kept, the one on screen too
+  function tripSet(days, cur, msg) {   // the trip becomes days, with day cur on screen
+    var o = clone(days[cur]); days = days.slice(); days[cur] = null;
+    TRIP.days = days; TRIP.cur = cur; TRIP.j = null;
+    dayLoad(o);
+    if (msg !== undefined) say('tripMsg', msg);
+  }
+  function tripOk() { if (T.stash) { say('tripMsg', _t('先按「回到原本的路線」（校準用紀錄載入中），再切換或調整行程的天。')); return false; } return !!T.parsed; }
+  function tripGo(j) { if (j === TRIP.cur || !TRIP.days[j] || !tripOk()) return; tripSet(tripMat(), j, ''); }
+  function tripMove(dir) {   // the day on screen moves; each place in the trip keeps its date (Claude's choice) [Unverified]
+    var j = TRIP.cur + dir; if (j < 0 || j >= TRIP.days.length || !tripOk()) return;
+    var d = tripMat(), a = clone(d[TRIP.cur]), b = clone(d[j]), da = a.date;
+    TRIP.undo = { days: d.slice(), cur: TRIP.cur };
+    a.date = b.date; b.date = da; d[j] = a; d[TRIP.cur] = b;
+    tripSet(d, j, _f('已移到第 {0} 天，日期改成 {1}。', j + 1, dayLbl(a.date)));
+  }
+  function tripDel() {
+    if (TRIP.days.length < 2 || !tripOk()) return;
+    var d = tripMat(), n = TRIP.cur; TRIP.undo = { days: d.slice(), cur: n };
+    d.splice(n, 1);
+    tripSet(d, Math.min(n, d.length - 1), _f('已刪除第 {0} 天。', n + 1));
+  }
+  function tripBack() { var u = TRIP.undo; if (!u || !tripOk()) return; TRIP.undo = null; tripSet(u.days, u.cur, _t('已復原。')); }
+  function tripAdd(file) {   // 加一天: a GPX becomes a new day after the last; with no route of its own yet (or the example) it is simply loaded
+    if (!file) return;
+    if (T.parsed && !T.isSample) { if (!tripOk()) { $('tripFile').value = ''; return; } TRIP.add = true; }
+    handleFile(file);
+    $('tripFile').value = '';
+  }
+  function tripAddBegin() {   // the day on screen is kept; the new day follows the last one: the next date, the same start
+    var d = tripMat(), last = d[d.length - 1];
+    TRIP.undo = { days: d.slice(), cur: TRIP.cur };
+    TRIP.days = d.concat([null]); TRIP.cur = d.length; TRIP.j = null;
+    S.date = dateAdd(last.date, 1); if (last.start) S.start = last.start; S.deadline = '';
+    return d.length + 1;
+  }
+  function tripRows() {   // every day: date, start and its sum (the day on screen from this render)
+    var k = tripKey();
+    return TRIP.days.map(function (d, i) {
+      var cur = i === TRIP.cur, s = cur ? daySum(k) : d.sum;
+      return { i: i, cur: cur, date: cur ? S.date : d.date, start: cur ? S.start : d.start, s: s || null, old: !cur && !!s && s.k !== k };
+    });
+  }
+  function renderTrip() {
+    var card = $('tripCard'); if (!card) return;
+    var n = TRIP.days.length, has = !!(T.parsed && T.track && LAST);
+    card.hidden = !has;
+    if ($('tripOut')) { $('tripOut').hidden = n < 2 || !has; $('toOne').checked = TRIP.one; $('toAll').checked = !TRIP.one; }
+    if (!has) return;
+    var rows = tripRows(), old = rows.some(function (r) { return r.old; }), tot = { m: 0, up: 0 };
+    $('tripDays').innerHTML = rows.map(function (r) {
+      var s = r.s;
+      return '<button type="button" class="tripday' + (r.cur ? ' on' : '') + '" role="tab" aria-selected="' + r.cur + '" data-day="' + r.i + '" style="--dc:' + DAYC[r.i % DAYC.length] + '"><b>' + esc(_f('第 {0} 天', r.i + 1)) + '</b>' + (s ? '<span class="nm">' + esc(s.nm) + '</span>' : '') + '<span>' + esc(dayLbl(r.date)) + '</span>'
+        + '<span>' + esc((r.start || '') + (s ? ' → ' + hm(s.arr) : '') + (r.old ? '＊' : '')) + '</span>' + (s ? '<span>' + esc(km(s.m) + ' km　+' + nf(s.up) + ' m') + '</span>' : '') + '</button>';
+    }).join('');
+    $('tripUp').hidden = $('tripDn').hidden = $('tripDel').hidden = n < 2;
+    $('tripUp').disabled = TRIP.cur === 0; $('tripDn').disabled = TRIP.cur === n - 1;
+    $('tripUndo').hidden = !TRIP.undo;
+    say('tripHint', n < 2 ? _t('一天一條路線。按「＋ 加一天（GPX）」載入下一天的路線，或在導航圖「規劃路線 → 規劃新航線」畫好後按「加為新的一天」。')
+      : _t('點一天切換。日期、出發時間在「行程設定」改，只改選取的這一天。') + (old ? _t('＊這天是用之前的設定算的，點那天會重算。') : ''));
+    if (n < 2) { $('tripSum').replaceChildren(); return; }
+    rows.forEach(function (r) { if (r.s) { tot.m += r.s.m; tot.up += r.s.up; } });
+    $('tripSum').innerHTML = '<table class="triptbl"><thead><tr><th>' + esc(_t('天')) + '</th><th>' + esc(_t('日期')) + '</th><th>' + esc(_t('距離')) + '</th><th>' + esc(_t('爬升')) + '</th><th>' + esc(_t('出發')) + '</th><th>' + esc(_t('抵達')) + '</th></tr></thead><tbody>'
+      + rows.map(function (r) {
+        var s = r.s;
+        return '<tr' + (r.cur ? ' class="on"' : '') + '><td><i class="tripsw" style="background:' + DAYC[r.i % DAYC.length] + '"></i>' + (r.i + 1) + '</td><td>' + esc(dayLbl(r.date)) + '</td><td>' + (s ? km(s.m) + ' km' : '—') + '</td><td>' + (s ? '+' + nf(s.up) + ' m' : '—') + '</td><td>' + esc(r.start || '') + '</td><td>' + (s ? esc(hm(s.arr) + (r.old ? '＊' : '')) : '—') + '</td></tr>';
+      }).join('') + '</tbody><tfoot><tr><td colspan="2">' + esc(_f('合計 {0} 天', n)) + '</td><td>' + km(tot.m) + ' km</td><td>+' + nf(tot.up) + ' m</td><td colspan="2"></td></tr></tfoot></table>';
+  }
+  function tripBind() {
+    if (!$('tripCard')) return;
+    $('tripDays').addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b) tripGo(+b.getAttribute('data-day')); });
+    $('tripFile').addEventListener('change', function (e) { tripAdd(e.target.files && e.target.files[0]); });
+    $('tripUp').addEventListener('click', function () { tripMove(-1); });
+    $('tripDn').addEventListener('click', function () { tripMove(1); });
+    $('tripDel').addEventListener('click', tripDel);
+    $('tripUndo').addEventListener('click', tripBack);
+    ['toOne', 'toAll'].forEach(function (id) { $(id).addEventListener('change', function () { TRIP.one = $('toOne').checked; renderTrip(); schedulePreview(); }); });
   }
   function emptyRoute() {   // V82: no route at all (清空資料)
     T.parsed = null; T.full = null; T.fullFix = null; T.trackRaw = null; T.track = null; T.stats = null; T.secs = []; T.secsFull = []; T.cps = []; T.seq = 1;
@@ -6983,8 +7228,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     st.sources.trk = { type: 'geojson', data: d.fc };
     st.sources.me = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
     st.sources.plan = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };   // V136: a route being drawn
+    st.sources.trip = { type: 'geojson', data: navTripFc() };   // V138: the trip's other days
     st.terrain = { source: 'dem', exaggeration: 1 };
     st.layers = st.layers.filter(function (l) { return !/^trk/.test(l.id); }).concat([
+      { id: 'tripo', type: 'line', source: 'trip', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#334155', 'line-width': 3.5, 'line-opacity': 0.6 } },   // V138: faint, under the day
       { id: 'acc', type: 'fill', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'fill-color': NAV_ME, 'fill-opacity': 0.14 } },
       { id: 'accl', type: 'line', source: 'me', filter: ['==', ['get', 'k'], 'acc'], paint: { 'line-color': NAV_ME, 'line-opacity': 0.55, 'line-width': 1.5 } }
     ], skyLayers('trk', 4.5), [   // off the route: a ring on the nearest spot of the track (V133 fix: no line or bearing back, Shainy 2026-12-17)
@@ -6996,6 +7243,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       { id: 'planp', type: 'circle', source: 'plan', filter: ['==', ['get', 'k'], 'wp'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#7c3aed', 'circle-stroke-width': 3 } }   // the waypoints
     ]);
     return st;
+  }
+  function navTripFc() {   // V138: the trip's other days as faint lines
+    var fs = []; TRIP.days.forEach(function (o, i) { if (!o || i === TRIP.cur) return; var l = (o.ln && o.ln.pts) || dayLineOf(o); if (l.length > 1) fs.push({ type: 'Feature', properties: { day: i + 1 }, geometry: { type: 'LineString', coordinates: l.map(function (p) { return [p[1], p[0]]; }) } }); });
+    return { type: 'FeatureCollection', features: fs };
   }
   function navToday() { var t = new Date(Date.now() + TZ * 3600e3); return t.getUTCFullYear() + '-' + pad(t.getUTCMonth() + 1) + '-' + pad(t.getUTCDate()); }
   function navNow() { return (Date.now() - dayMs()) / 60000; }   // minutes after the plan date's midnight, as the timetable counts
@@ -7693,6 +7944,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var o = (NAV.undo || []).pop(); if (!o) { navSay(_t('沒有可以復原的步驟。')); navBtns(); return; }
     if (o.kase !== undefined) { try { if (o.kase) localStorage.setItem(LS_KEY + '.case', o.kase); else localStorage.removeItem(LS_KEY + '.case'); window.dispatchEvent(new Event('savekitcase')); } catch (e) { /* no storage */ } }
     if (o.date !== undefined) { S.date = o.date; S.start = o.start; }
+    if (o.trip) { TRIP.days = o.trip.days; TRIP.cur = o.trip.cur; TRIP.undo = o.trip.u || null; TRIP.j = null; S.deadline = o.trip.dl; }   // V138: a day added here goes again
     restoreRoute(o.r); T.preMirror = o.pm; T.planNote = '';
     navPtClose(); applyInputs(); navRedraw(); NAV.uKey = JSON.stringify(snapRoute()); navBtns();
     navSay(_f('已復原：{0}。規劃分頁的時間表一起改回來了。', o.label));
@@ -7714,6 +7966,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     NR.on = k; NR.wp = []; NR.legs = []; NR.no = 0;
     $('navRtPick').hidden = true; $('navRtGo').hidden = false;
     $('navRtAdd').hidden = false; $('navRtNo').hidden = k !== 'new';   // V137: 加航點 in 修改 grows the route
+    var dy = k === 'new' && navCanDay(); $('navRtDay').hidden = !dy; $('navRtOk').textContent = _t(dy ? '取代這一天' : '完成');   // V138
     $('navRtH').textContent = _t(k === 'new' ? '規劃新航線' : '修改現存航線');
     if (k === 'new' && !NAV.rmr) navSay(_t('這張地圖沒有魯地圖的步道資料，航點之間會用直線連接。'));
     navRtSay();
@@ -7723,7 +7976,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (NR.on === 'edit') { h.textContent = _t('按住路線 0.5 秒，拖到要走的岔路再放開：前後的點位之間會沿步道重新接上，時間表跟著改。要延伸路線：按住起點或終點拖出去，或用十字游標按「加航點」，從較近的一端接過去。按住其他點位仍是沿路線拖動點位。'); return; }
     if (!NR.wp.length) { h.textContent = _t('拖動地圖讓十字游標對準起點，按「加航點」；再對準下一處按「加航點」，線會沿步道與道路走。按住十字游標 0.5 秒再拖，畫一段直線。'); return; }
     var a = 0, l = 0, t = 0; NR.legs.forEach(function (g) { var m = navLen(g.pts); if (g.auto) a += m; else if (g.ter) t += m; else l += m; });
-    h.textContent = _f('{0} 個航點，{1} km（沿步道 {2} km、依地形 {3} km、直線 {4} km）。', NR.wp.length, km(a + t + l), km(a), km(t), km(l)) + (NR.wp.length < 2 ? _t('再加一個航點。') : _t('畫好按「完成」，這條路線就成為計畫。'));
+    h.textContent = _f('{0} 個航點，{1} km（沿步道 {2} km、依地形 {3} km、直線 {4} km）。', NR.wp.length, km(a + t + l), km(a), km(t), km(l)) + (NR.wp.length < 2 ? _t('再加一個航點。') : navCanDay() ? _t('畫好按「加為新的一天」加進行程，或按「取代這一天」換掉這天的路線。') : _t('畫好按「完成」，這條路線就成為計畫。'));
   }
   function navRtDraw(x) {   // the new route's legs (straight legs dashed), its waypoints, and x: the line under a dragging finger
     var src = NAV.map && NAV.ready && NAV.map.getSource('plan'); if (!src) return;
@@ -7750,8 +8003,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (NR.legs.length && !NR.no) { NR.no = 1; navSay(_t('再按一次「放棄」，丟掉這條還沒完成的路線。')); clearTimeout(NR.noT); NR.noT = setTimeout(function () { NR.no = 0; }, 4000); return; }
     navRtClose(); navSay(_t('已放棄新航線，計畫沒有改。'));
   }
-  function navRtOk() {   // 完成: in 修改 the panel closes (each change is in already); a new route becomes the plan, as a loaded GPX
+  function navCanDay() { return !!(T.parsed && T.track && !T.isSample); }   // V138: a route of its own on screen: a new one can be the next day
+  function navRtOk(asDay) {   // 完成: in 修改 the panel closes (each change is in already); a new route becomes the plan, as a loaded GPX; V138 asDay: a new day of the trip
     if (NR.busy) return;
+    asDay = asDay === true && navCanDay();
     if (NR.on !== 'new') { navRtClose(); return; }
     if (NR.wp.length < 2) { navSay(_t('航點太少：至少要兩個航點才能完成。')); return; }
     var pts = [NR.legs[0].pts[0]]; NR.legs.forEach(function (g) { pts = pts.concat(g.pts.slice(1)); });
@@ -7762,18 +8017,19 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     navEle(pts).then(function (zs) {
       NR.busy = false;
       if (zs.filter(function (z) { return z !== null; }).length < zs.length * 0.5) { navSay(_t('讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。')); return; }
-      var o = navPush(_t('規劃新航線')), c = null;
+      var o = navPush(_t(asDay ? '加為新的一天' : '規劃新航線')), c = null, nDay = 0;
       try { c = localStorage.getItem(LS_KEY + '.case'); } catch (e) { c = null; }
       o.kase = c; o.date = S.date; o.start = S.start;
+      if (asDay) { o.trip = { days: TRIP.days.slice(), cur: TRIP.cur, dl: S.deadline || '', u: TRIP.undo }; nDay = tripAddBegin(); }   // V138
       var t = new Date(), nm = _f('新路線 {0}', pad(t.getMonth() + 1) + '-' + pad(t.getDate()) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()));
-      if (window.__savekit && window.__savekit.newCase) window.__savekit.newCase();   // as a new file (V69)
+      if (!asDay && window.__savekit && window.__savekit.newCase) window.__savekit.newCase();   // as a new file (V69)
       T.parsed = { name: nm, pts: pts.map(function (q, i) { return { lat: q[1], lon: q[0], ele: zs[i], t: null }; }), wpts: [], via: via };
       T.name = nm; T.title = ''; T.fileName = ''; T.reversed = false; T.range = null; T.isSample = false; T.mirrored = false; T.preMirror = null; T.undoTurn = null; T.preSample = null;
       T.secsFull = []; T.zStart = null; T.warn = ''; T.suggest = null; S.hourSkip = []; S.cutSkip = []; T.recorded = false; T.smooth = null; T.planNote = '';
       rebuild(false); T.secsFull = [newSec(0, T.full.total)]; refreshSecs(); applyInputs();
       navRtClose(); navRedraw(); navKept(o);
       if (window.umami) umami.track('hike-navplan');
-      navSay(_f('新路線已成為計畫：{0} km，規劃分頁的時間表已重算。', km(T.track.total)));
+      navSay(nDay ? _f('已加為第 {0} 天（{1}）：{2} km，規劃分頁的時間表已重算。', nDay, dayLbl(S.date), km(T.track.total)) : _f('新路線已成為計畫：{0} km，規劃分頁的時間表已重算。', km(T.track.total)));
     }, function () { NR.busy = false; navSay(_t('讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。')); });
   }
   function navProj(pts, ll) {   // the nearest spot of polyline pts ([lon, lat]) to ll: { d: metres along, m: metres away }
@@ -7989,7 +8245,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var k = navKey(d), P = NAV.d, same = NAV.map && P && (NAV.keep || (d.line.length === P.line.length && String(d.line[0]) === String(P.line[0]) && String(d.line[d.line.length - 1]) === String(P.line[P.line.length - 1])));   // V136: a route changed on this map keeps the map where it is
     if (NAV.map && k === NAV.key) { NAV.map.resize(); navMatch(); navInfo(); navPlace(); return; }
     NAV.d = d; NAV.key = k; NAV.prev = null; NAV.oh = []; navMatch(); navInfo();
-    if (same && NAV.ready) { NAV.map.resize(); NAV.map.getSource('trk').setData(d.fc); navPins(); navMe(); navPlace(); return; }
+    if (same && NAV.ready) { NAV.map.resize(); NAV.map.getSource('trk').setData(d.fc); if (NAV.map.getSource('trip')) NAV.map.getSource('trip').setData(navTripFc()); navPins(); navMe(); navPlace(); return; }
     if (NAV.map) { NAV.map.remove(); NAV.map = null; NAV.ready = false; }
     if (NAV.lay) { NAV.lay.remove(); NAV.lay = null; NAV.mk = []; }
     $('navL1').textContent = _t('正在載入地圖…'); $('navL1').hidden = false;
@@ -8050,7 +8306,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navUndo').addEventListener('click', navUndo); $('navRtUndo').addEventListener('click', navUndo);   // V136
     $('navRtBtn').addEventListener('click', navRtOpen); $('navRtBack').addEventListener('click', navRtClose);
     $('navRtNew').addEventListener('click', function () { navRtMode('new'); }); $('navRtEdit').addEventListener('click', function () { navRtMode('edit'); });
-    $('navRtAdd').addEventListener('click', function () { navRtAdd(); }); $('navRtNo').addEventListener('click', navRtNo); $('navRtOk').addEventListener('click', navRtOk);
+    $('navRtAdd').addEventListener('click', function () { navRtAdd(); }); $('navRtNo').addEventListener('click', navRtNo); $('navRtOk').addEventListener('click', function () { navRtOk(false); }); $('navRtDay').addEventListener('click', function () { navRtOk(true); });
     window.addEventListener('resize', function () { if (NAV.map && dlg.open) { NAV.map.resize(); navCamSoon(); } });
   }
   function init() {
@@ -8114,6 +8370,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (stopMig && !SNAP && $('stopMig')) { if (stopMig === 16) setTx('stopMig', function () { return _t('小休已改成目前的預設：上坡與平路 16 分、下坡 5 分（這份計畫原本是舊預設 16／12 分）。'); }); $('stopMig').hidden = false; }   // V108: said once; the plan is saved with stopV, so it does not move again
     T.stash = saved && saved.stash && saved.stash.track && saved.stash.track.pts && saved.stash.track.pts.length > 1 ? saved.stash : null;   // v31
     T.preSample = T.isSample && T.track && saved && saved.isSample && preSampleOk(saved.preSample) ? saved.preSample : null;   // V109: also when the example itself was renewed
+    if (ok) tripIn(saved && saved.trip);   // V138
     if (!SNAP) {   // V131: the walk record: from a link or a file, else from its own key when it belongs to this work
       var ka = saved && saved.act ? saved.act : null;
       if (!ka && saved && saved.actRef) { try { var kk = JSON.parse(localStorage.getItem(LS_ACT)); if (kk && kk.ref === saved.actRef) { ka = kk.act; ACT_REF = kk.ref; } } catch (e) { ka = null; } }
@@ -8124,7 +8381,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!T.act) { try { localStorage.removeItem(LS_ACT); } catch (e) { /* no storage */ } }
     }
     if (T.full) setRangeInputs();
-    bind(); topoBind(); navBind();
+    bind(); topoBind(); navBind(); tripBind();
     DEFER = true;   // V123: paint first
     try { render(); } finally { DEFER = false; }
     if (DEFER_DUE) requestAnimationFrame(function () { setTimeout(renderLate, 0); });
