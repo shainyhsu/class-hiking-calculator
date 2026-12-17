@@ -361,6 +361,15 @@ td .del{min-width:28px}
 .navlay .navrose{position:absolute;left:0;top:0;padding:0;border:0;border-radius:50%;background:none;pointer-events:auto;cursor:pointer;will-change:transform}
 .navlay .navrose svg.tprose{position:static;width:100%;height:100%}.navlay .navrose.tight svg.tprose{opacity:.35}
 .navlay .tplab.next{background:rgba(255,255,255,.93);box-shadow:0 0 0 2px #1565c0}
+/* V135: points on the navigation map: a crosshair in the middle for 新增點; a tap on a point or its label edits it; holding a point drags it along the route */
+.navlay .navcross{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;overflow:visible}
+.navlay .tpin,.navlay .tplab{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.navlay .tpin{touch-action:none}.navlay .tpin::after{content:'';position:absolute;inset:-12px -13px -6px}
+.navlay .tpin.grab{filter:drop-shadow(0 0 4px #1565c0) drop-shadow(0 0 2px #fff)}.navlay .tplab.grab{background:rgba(255,255,255,.95);box-shadow:0 0 0 2px #1565c0}
+.navbot.edit>.navkey,.navbot.edit>.navbtns,.navbot.edit>.navoff{display:none}
+.navpt{display:grid;gap:6px}.navpt[hidden]{display:none}.navpt .navpth{margin:0;font-weight:700;font-size:.95rem}
+.navptrow{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}.navptrow label{display:grid;gap:2px;font-size:.85rem;color:var(--ink2);min-width:0}.navptrow label[hidden],.navpt .btn[hidden]{display:none}
+.navptrow input{min-height:44px;padding:.4rem .6rem}.navpt .hint{font-size:.85rem;line-height:1.45;color:var(--ink2)}
+.navlay .navsay{position:absolute;left:10px;right:10px;bottom:30px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(17,24,39,.86);color:#fff;font-size:.88rem;line-height:1.45;text-align:center;pointer-events:none}.navlay .navsay[hidden]{display:none}
 .tabbar .tabset{display:flex;flex:3 1 0;min-width:0}.tabbar .navgo{color:var(--accent);font-weight:700}
 .tabs #navFile{display:none}
 #calOut{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:8px}
@@ -920,8 +929,15 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <button class="btn sm" id="navNorth" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 11.25 9h-6.5z"/><path d="M4.75 9 8 14.25 11.25 9"/></svg>北方朝上</button>
         <button class="btn sm" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg>回到我的位置</button>
         <button class="btn sm" id="navAll" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 5.5V2.25H5.5M10.5 2.25h3.25V5.5M13.75 10.5v3.25H10.5M5.5 13.75H2.25V10.5"/></svg>全覽</button>
+        <button class="btn sm" id="navAdd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新增點</button>
         <button class="btn sm primary" id="navClose" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/></svg>關閉</button>
       </div>
+      <form class="navpt" id="navPt" hidden>
+        <p class="navpth" id="navPtH"></p>
+        <div class="navptrow"><label>名稱<input id="navPtName" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label><label id="navPtStopL">大休（分）<input id="navPtStop" type="number" min="0" step="5" inputmode="numeric"></label></div>
+        <div class="navbtns"><button class="btn sm" id="navPtDel" type="button">刪除</button><button class="btn sm" id="navPtNo" type="button">取消</button><button class="btn sm primary" id="navPtOk" type="submit">完成</button></div>
+        <p class="hint" id="navPtHint">改好按「完成」，規劃分頁的時間表會一起改。按住地圖上的點位可以沿路線拖動。</p>
+      </form>
       <details class="navoff" id="topoSave" hidden><summary>離線地圖<span id="topoDlSum"></span></summary>
         <div class="actrow">
           <button class="btn" id="topoDl" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.25v8"/><path d="M4.75 7.25 8 10.5l3.25-3.25"/><path d="M2.75 13.25h10.5"/></svg><span id="topoDlTxt">下載離線地圖</span></button>
@@ -986,6 +1002,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"離計畫航跡 {0}": "{0} off the planned track", "，判斷變遠或變近中…": ", checking whether it grows or shrinks…", "，距離沒有明顯變化": ", no clear change", "，越離越遠（每分 +{0} m）": ", getting farther (+{0} m a minute)", "，越來越近（每分 −{0} m）": ", getting closer (−{0} m a minute)", "最近一點：航跡 {0} km 處": "Nearest spot: {0} km along the track", "最近一點：{0}（航跡 {1} km 處）": "Nearest spot: {0} ({1} km along the track)", "最近一點：{0} 前 {1}（航跡 {2} km 處）": "Nearest spot: {1} before {0} ({2} km along the track)", "最近一點：{0} 後 {1}（航跡 {2} km 處）": "Nearest spot: {1} past {0} ({2} km along the track)", "距離是到航跡上最近一點（地圖上的白圈）的直線距離；偏離時不比對計畫、不重算。": "The distance is a straight line to the nearest spot of the track (the white ring on the map); off the track there is no comparison with the plan and no new times."});   // V133 fix
   Object.assign(EN, {"導航": "Navigate", "導航地圖": "Navigation map", "北方朝上": "North up", "跟著朝向轉": "Turn with me", "回到我的位置": "Back to me", "全覽": "Whole route", "關閉": "Close", "離線地圖": "Offline map", "天亮": "Daylight", "曙光／暮光": "Twilight", "天黑": "Dark", "（下載中…）": " (downloading…)", "（已存在這台裝置）": " (on this device)", "（還沒下載）": " (not downloaded)", "定位中…": "Finding your position…", "正在載入地圖…": "Loading the map…", "目前沒有可以導航的路線。": "There is no route to navigate.", "沒有定位權限：請在瀏覽器的網站設定允許這個網站使用位置，再打開導航。": "No location permission: allow this site to use your location in the browser's site settings, then open the navigation map again.", "這個瀏覽器不能定位。": "This browser cannot find your position.", "目前抓不到位置，請到開闊處再試。": "No position yet. Try again where the sky is open.", "定位精度 ±{0} m，太粗，等更準的位置再比對路線。": "Position good to only ±{0} m; waiting for a better fix before matching the route.", "和計畫同步": "On schedule", "比計畫晚 {0}": "{0} behind the plan", "比計畫早 {0}": "{0} ahead of the plan", "已到終點": "At the end", "下一點 {0}：還有 {1} km，預計 {2}（計畫 {3}）": "Next, {0}: {1} km to go, about {2} (plan {3})", "終點{0}：還有 {1} km，預計 {2}（計畫 {3}）": "End{0}: {1} km to go, about {2} (plan {3})", "；天黑 {0}，天黑前 {1}到": "; dark at {0}, {1} before dark", "；天黑 {0}，天黑後 {1}才到": "; dark at {0}, {1} after dark", "{0} 小時 {1} 分": "{0} h {1} min", "{0} 小時": "{0} h", "{0} 分": "{0} min", "已走 {0} km／共 {1} km": "{0} of {1} km walked", "精度 ±{0} m": "accuracy ±{0} m", "位置是 {0}前的": "position {0} old", "沒有方位：北方朝上": "no compass: north up", "計畫日期 {0}，只比時刻": "plan dated {0}: time of day only", "日出 {0}｜日落 {1}｜天黑 {2}": "Sunrise {0}｜sunset {1}｜dark {2}", "目前無法載入地圖：沒有網路時，要先在這裡下載離線地圖。": "The map could not load. Without a network, download the offline map here first."});   // V133: the navigation map
   Object.assign(EN, {"這條路線": "this route", "{0}一帶：正在算要下載的地圖大小…": "Around {0}: working out the size of the map to download…", "現在連不到魯地圖檔，請在網路穩定時再試一次。": "The Rudy Map file cannot be reached now. Try again on a steady connection."});   // V133 fix 5: any route in Taiwan
+  Object.assign(EN, {"新增點": "Add point", "名稱": "Name", "取消": "Cancel", "完成": "Done", "第 {0} 點": "Point {0}", "｜計畫 {0}": " | plan {0}", "改好按「完成」，規劃分頁的時間表會一起改。按住地圖上的點位可以沿路線拖動。": "Press Done when finished; the timetable on the planning tab changes with it. Hold a point on the map to drag it along the route.", "十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。": "The crosshair is not on the route: drag the map until the route is under the crosshair, then press Add point.", "40 m 內已經有「{0}」，改這一點。": "There is already “{0}” within 40 m; edit that point.", "沿路線拖動，放開就定位。": "Drag it along the route; let go to put it there.", "已改「{0}」，規劃分頁的時間表一起改了。": "“{0}” changed; the timetable on the planning tab changed with it.", "已刪除「{0}」，規劃分頁的時間表一起改了。": "“{0}” deleted; the timetable on the planning tab changed with it.", "「{0}」移到 {1} km，規劃分頁的時間表一起改了。": "“{0}” moved to {1} km; the timetable on the planning tab changed with it."});   // V135: points on the navigation map
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -6939,7 +6956,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     c.rows.forEach(function (r, j) {
       var k = r.cp.kind; if (k === 'hour' || k === 'km') return;   // as the 3D orbit (V125)
       var p = ptAt(tr, r.cp.d), zz = C.zAt(tr, r.cp.d);
-      pts.push({ i: j, name: r.cp.name || '', d: r.cp.d, arr: r.arr, lon: p.lon, lat: p.lat, zz: isFinite(zz) ? +zz : 0, t: hm(r.arr), z: nf(zz) });
+      pts.push({ i: j, id: r.cp.id, name: r.cp.name || '', d: r.cp.d, arr: r.arr, lon: p.lon, lat: p.lat, zz: isFinite(zz) ? +zz : 0, t: hm(r.arr), z: nf(zz) });
     });
     return { tr: tr, line: tr.raw.map(function (p) { return [p.lon, p.lat]; }), fc: skyFC(c, tr), pts: pts, rows: c.rows, m: c.m, buf: c.buf, sun: c.sun };
   }
@@ -7085,7 +7102,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       lay = NAV.lay = document.createElement('div'); lay.className = 'tpins navlay';
       var cc = m.getCanvasContainer(); cc.parentNode.insertBefore(lay, cc.nextSibling);
       lay.innerHTML = '<div class="navme" hidden><svg viewBox="-24 -24 48 48" aria-hidden="true"><path class="navcone" d="M0 -23L9 -5A10 10 0 0 0 -9 -5Z"/><circle r="8" fill="' + NAV_ME + '" stroke="#fff" stroke-width="3"/></svg></div>' +
-        '<button type="button" class="navrose"><svg class="tprose" viewBox="-36 -36 72 72" aria-hidden="true">' + ROSE + '</svg></button>';
+        '<button type="button" class="navrose"><svg class="tprose" viewBox="-36 -36 72 72" aria-hidden="true">' + ROSE + '</svg></button>' +
+        '<svg class="navcross" viewBox="-15 -15 30 30" aria-hidden="true"><path d="M-11 0H-4M4 0H11M0 -11V-4M0 4V11" stroke="#111827" stroke-width="4.5" stroke-linecap="round"/><path d="M-11 0H-4M4 0H11M0 -11V-4M0 4V11" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle r="1.7" fill="#d7261e"/></svg>' +
+        '<p class="navsay" aria-live="polite" hidden></p>';   // V135: the crosshair for 新增點, and a line of messages over the map
       lay.querySelector('.navrose').addEventListener('click', navNorth);
       navBtns();
     }
@@ -7097,7 +7116,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var sm = document.createElement('small'); sm.textContent = p.t + '｜' + p.z + ' m'; lab.appendChild(sm);
       el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 18 24" aria-hidden="true"><path d="M9 23s7-7.6 7-13.2A7 7 0 0 0 2 9.8C2 15.4 9 23 9 23z" fill="#d7261e" stroke="#fff" stroke-width="1.5"/><circle cx="9" cy="9.6" r="2.6" fill="#fff"/></svg>');
       lay.appendChild(el); lay.appendChild(lab);
-      NAV.mk.push({ el: el, lb: lab, p: p, w: lab.offsetWidth, h: lab.offsetHeight, gz: 0 });
+      var k = { el: el, lb: lab, p: p, w: lab.offsetWidth, h: lab.offsetHeight, gz: 0 };
+      el.addEventListener('pointerdown', function (e) { navPinDown(e, k); });   // V135: a tap edits the point, holding it drags it along the route
+      lab.addEventListener('click', function () { navPtOpen(p.id); });
+      NAV.mk.push(k);
     });
   }
   // Each frame: the rose at the top centre, you, then the pins; each label beside its pin where it covers no pin, label or you,
@@ -7142,7 +7164,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     var nx = NAV.at && NAV.at.on ? navNext(NAV.at.s) : null, ni = nx ? nx.i : -1;
     NAV.mk.slice().sort(function (A, B) { return (B.p === nx) - (A.p === nx) || Math.abs(A.p.i - ni) - Math.abs(B.p.i - ni) || A.p.i - B.p.i; }).forEach(function (k) {
-      var s = topoXY(k.p.lon, k.p.lat, k.gz || k.p.zz, m, 1), inn = s.ok && s.x > -9 && s.x < W + 9 && s.y > 0 && s.y < H + 24;
+      var dg = NAV.drag && NAV.drag.k === k ? navAtD(NAV.drag.d) : null;   // V135: a point being dragged, where the finger has put it on the route
+      var s = dg ? topoXY(dg.lon, dg.lat, dg.z, m, 1) : topoXY(k.p.lon, k.p.lat, k.gz || k.p.zz, m, 1), inn = s.ok && s.x > -9 && s.x < W + 9 && s.y > 0 && s.y < H + 24;
       k.el.style.display = inn ? '' : 'none'; k.lb.style.display = 'none'; k.lb.classList.toggle('next', k.p === nx);
       if (!inn) return;
       k.el.style.transform = 'translate(' + (s.x - 9).toFixed(1) + 'px,' + (s.y - 24).toFixed(1) + 'px)';
@@ -7158,6 +7181,133 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
     rose.classList.toggle('tight', used.some(function (b) { return b[0] < rx + S * 0.45 && b[2] > rx - S * 0.45 && b[1] < ry + S * 0.45 && b[3] > ry - S * 0.45; }));   // see-through over a pin, a label or you
     NAV.shown = shown;   // read by the tests
+  }
+  // V135 (Shainy 2026-12-17 11:03: 「在導航頁面上新增/編輯 點位，並同步到規劃分頁的時間表內的點位」; 11:2x: a crosshair in the middle and
+  // 「新增點」 puts the point under it; a point's name, 大休, delete, and dragging it along the route). The same rules as the timetable
+  // (its change and delete handlers) and the profile (movePoint, V54); then render() writes the timetable and navBuild() the map.
+  var NAV_CROSS = 36;   // [Unverified] how far (screen px) the route drawn may be from the crosshair for 新增點
+  function navCp(id) { return T.cps.filter(function (c) { return c.id === id; })[0] || null; }
+  function navSay(t) {   // a line of messages over the bottom of the map, for 6 s
+    var el = NAV.lay && NAV.lay.querySelector('.navsay'); if (!el) return;
+    el.textContent = t || ''; el.hidden = !t; clearTimeout(NAV.sayT);
+    if (t) NAV.sayT = setTimeout(function () { el.hidden = true; }, 6000);
+  }
+  function navAtD(d) {   // the route at track metres d, on the ground the map draws
+    var tr = T.track, p = ptAt(tr, d), m = NAV.map, z = m && m.queryTerrainElevation ? m.queryTerrainElevation([p.lon, p.lat]) : null;
+    return { lon: p.lon, lat: p.lat, z: isFinite(z) && z !== null ? z : C.zAt(tr, d) };
+  }
+  function navZs() {   // the ground under each track point, as the map draws the route (navSnap)
+    var tr = T.track, m = NAV.map, q = m && m.queryTerrainElevation;
+    return tr.raw.map(function (p, i) { var z = q ? m.queryTerrainElevation([p.lon, p.lat]) : null; return isFinite(z) && z !== null ? z : C.zAt(tr, tr.cum[i]); });
+  }
+  function navSnap(x, y, zs) {   // the spot of the route drawn nearest to map pixel x, y: { d: track metres on the 20 m grid, px: how far on screen }
+    var m = NAV.map, tr = T.track; if (!m || !tr) return null;
+    var P = tr.raw.map(function (p, i) { return topoXY(p.lon, p.lat, zs[i], m, 1); }), best = null;
+    for (var i = 0; i < P.length - 1; i++) {
+      var a = P[i], b = P[i + 1]; if (!a.ok || !b.ok) continue;
+      var vx = b.x - a.x, vy = b.y - a.y, L = vx * vx + vy * vy, t = L ? Math.max(0, Math.min(1, ((x - a.x) * vx + (y - a.y) * vy) / L)) : 0;
+      var ex = a.x + t * vx - x, ey = a.y + t * vy - y, e = ex * ex + ey * ey;
+      if (!best || e < best.e) best = { e: e, d: tr.cum[i] + t * (tr.cum[i + 1] - tr.cum[i]) };
+    }
+    return best && { d: Math.max(0, Math.min(tr.total, Math.round(best.d / C.STEP) * C.STEP)), px: Math.sqrt(best.e) };
+  }
+  function navAdd() {   // 新增點: a point on the route under the crosshair, named by its km as on the profile, then its editor
+    var m = NAV.map; if (!m || !NAV.ready || !T.track) return;
+    var box = m.getContainer(), s = navSnap(box.clientWidth / 2, box.clientHeight / 2, navZs());
+    if (!s || s.px > NAV_CROSS) { navSay(_t('十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。')); return; }
+    var p = { d: s.d, name: km(R(s.d)) + ' km', kind: 'user', stop: 0, trans: false }, cp = addCp(p);
+    render(); navBuild();
+    navPtOpen(cp.id, cp !== p ? _f('40 m 內已經有「{0}」，改這一點。', cp.name) : '');
+    if (cp === p) { var f = $('navPtName'); try { f.focus(); f.select(); } catch (e) { /* no focus */ } }
+  }
+  function navPtOpen(id, note) {   // the point's editor in the bottom panel, instead of the legend and the buttons
+    var cp = navCp(id), rows = LAST ? LAST.rows : [], i = -1; if (!cp || !$('navPt')) return;
+    rows.forEach(function (r, j) { if (r.cp.id === id) i = j; });
+    var r = rows[i];
+    NAV.pt = id; NAV.ptDel = 0; clearTimeout(NAV.ptDelT);
+    $('navPtH').textContent = _f('第 {0} 點', i) + _t('｜') + km(R(cp.d)) + ' km' + (r ? _f('｜計畫 {0}', hm(i === 0 ? r.dep : r.arr)) : '');
+    $('navPtName').value = cp.name; $('navPtStop').value = cp.stop || 0;
+    $('navPtStopL').hidden = cp.kind === 'end';   // as the timetable: the end has no 大休, the start and the end are not deleted
+    $('navPtDel').hidden = cp.kind === 'start' || cp.kind === 'end'; $('navPtDel').textContent = _t('刪除');
+    $('navPt').hidden = false; $('navBot').classList.add('edit');
+    navSay(note || '');
+    if (NAV.map) NAV.map.resize();
+  }
+  function navPtClose() {
+    NAV.pt = null; if (!$('navPt')) return;
+    $('navPt').hidden = true; $('navBot').classList.remove('edit');
+    if (NAV.map) NAV.map.resize();
+  }
+  function navPtSave(e) {   // 完成: as the timetable's change handler (an edited hour or boundary point becomes the user's own)
+    if (e) e.preventDefault();
+    var cp = navCp(NAV.pt), nm = $('navPtName').value.trim(), st = Math.max(0, Math.round(numOr($('navPtStop').value, 0)));
+    navPtClose();
+    if (!cp) return;
+    var end = cp.kind === 'end', ch = (!!nm && nm !== cp.name) || (!end && st !== (cp.stop || 0));
+    if (!ch) return;
+    if (cp.kind === 'hour') { S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]); cp.kind = 'user'; }
+    if (cp.kind === 'cut') cp.kind = 'user';
+    if (nm) cp.name = nm;
+    if (!end) cp.stop = st;
+    render(); navBuild();
+    navSay(_f('已改「{0}」，規劃分頁的時間表一起改了。', cp.name));
+  }
+  function navPtDel() {   // pressed twice within 4 s; as the timetable's delete
+    var cp = navCp(NAV.pt); if (!cp || cp.kind === 'start' || cp.kind === 'end') return;
+    if (!NAV.ptDel) {
+      NAV.ptDel = 1; $('navPtDel').textContent = _t('確定刪除？');
+      clearTimeout(NAV.ptDelT); NAV.ptDelT = setTimeout(function () { NAV.ptDel = 0; $('navPtDel').textContent = _t('刪除'); }, 4000);
+      return;
+    }
+    if (cp.kind === 'hour') S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]);
+    if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + (T.range ? T.range[0] : 0))]);
+    T.cps = T.cps.filter(function (c) { return c.id !== cp.id; });
+    navPtClose(); render(); navBuild();
+    navSay(_f('已刪除「{0}」，規劃分頁的時間表一起改了。', cp.name));
+  }
+  function navMove(cp, d) {   // as the profile's movePoint (V54): an hour, km or boundary point becomes the user's own where it is put
+    var r0 = T.range ? T.range[0] : 0, auto = cp.kind === 'km' || cp.kind === 'hour' || cp.kind === 'cut';
+    if (cp.kind === 'hour') S.hourSkip = (S.hourSkip || []).concat([cp.id - 100000]);
+    if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + r0)]);
+    if (auto || (cp.kind === 'user' && /^\d+(\.\d+)? km$/.test(cp.name))) cp.name = km(R(d)) + ' km';   // a name that only said where it was
+    if (auto) cp.kind = 'user';
+    cp.d = d; T.cps.sort(function (a, b) { return a.d - b.d; });
+    render(); navBuild();
+    navSay(_f('「{0}」移到 {1} km，規劃分頁的時間表一起改了。', cp.name, km(R(d))));
+  }
+  function navPinDown(e, k) {   // a tap opens the point's editor; held 0.45 s, the point follows the finger along the route (the start and the end stay)
+    if (NAV.drag || (e.button !== undefined && e.button > 0)) return;
+    e.preventDefault(); e.stopPropagation();
+    var el = k.el, cp = navCp(k.p.id), x0 = e.clientX, y0 = e.clientY, fixed = !cp || cp.kind === 'start' || cp.kind === 'end';
+    var g = { k: k, pid: e.pointerId, armed: false, held: false, gone: false, d: k.p.d, zs: null };
+    try { el.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
+    g.timer = setTimeout(function () {
+      g.timer = 0; g.held = true;
+      if (fixed) { if (cp) navSay(_t('起點、終點不能移動。')); return; }
+      g.armed = true; NAV.drag = g; navFree(); el.classList.add('grab'); k.lb.classList.add('grab');
+      try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) { /* no vibration */ }
+      g.zs = navZs(); navSay(_t('沿路線拖動，放開就定位。'));
+    }, 450);
+    function move(ev) {
+      if (ev.pointerId !== g.pid) return;
+      if (!g.armed) { if (g.timer && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) { clearTimeout(g.timer); g.timer = 0; g.gone = true; } return; }
+      var r = NAV.map.getContainer().getBoundingClientRect(), s = navSnap(ev.clientX - r.left, ev.clientY - r.top, g.zs);
+      if (!s) return;
+      g.d = Math.max(C.STEP, Math.min(T.track.total - C.STEP, s.d));
+      var sm = k.lb.querySelector('small'); if (sm) sm.textContent = km(R(g.d)) + ' km';
+      navPlace();
+    }
+    function up(ev) {
+      if (ev.pointerId !== g.pid) return;
+      el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+      if (g.timer) clearTimeout(g.timer);
+      if (NAV.drag === g) NAV.drag = null;
+      el.classList.remove('grab'); k.lb.classList.remove('grab');
+      if (ev.type === 'pointercancel' || (g.armed && Math.abs(g.d - k.p.d) < 1)) { navPins(); navPlace(); return; }   // back where it was
+      if (g.armed) { navMove(cp, g.d); return; }
+      if (!g.held && !g.gone) navPtOpen(k.p.id);
+    }
+    el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
   function navCamSoon() { if (!NAV.cam) NAV.cam = setTimeout(navCam, Math.max(0, 150 - (performance.now() - NAV.camT))); }   // UI timers on performance.now(): a clock change does not stall them
   function navCam() {   // follow you: heading up (or north up), you at about 70 % of the height, the way ahead above
@@ -7215,6 +7365,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     clearInterval(NAV.tick); NAV.tick = setInterval(function () { navInfo(); if (NAV.lay) navPlaceSoon(); }, 15000);   // the age of the last fix
   }
   function navStop() {
+    navPtClose(); NAV.drag = null;   // V135: an open point editor closes with the map
     navOri(false); clearInterval(NAV.tick); clearTimeout(NAV.cam); NAV.cam = 0;
     if (NAV.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(NAV.watch);
     NAV.watch = null;
@@ -7295,6 +7446,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navNorth').addEventListener('click', navNorth);
     $('navAll').addEventListener('click', navAll);
     $('navMe').addEventListener('click', function () { NAV.follow = true; navBtns(); navCam(); });
+    $('navAdd').addEventListener('click', navAdd);   // V135
+    $('navPt').addEventListener('submit', navPtSave);
+    $('navPtNo').addEventListener('click', navPtClose);
+    $('navPtDel').addEventListener('click', navPtDel);
     window.addEventListener('resize', function () { if (NAV.map && dlg.open) { NAV.map.resize(); navCamSoon(); } });
   }
   function init() {
