@@ -23,3 +23,10 @@ Outside these regions (V133 fix 5) the map comes from https://shainyhsu.github.i
 ## Adding or changing a region
 
 Edit `regions.json` ([west, south, east, north] boxes). The workflow `.github/workflows/rudymap.yml` then downloads the official files through https://rudymap.tw (HEAD first, one GET per file, this tool named in the User-Agent), cuts every region with `.github/scripts/rudymap.py` and commits the results here.
+
+## Navigation map labels and fonts (V139)
+
+- `style-labels.json`: the label layers of the navigation map (places, streams and rivers, peaks with their height, trails, roads and trail numbers). Made from the official Rudy Map PMTiles style, `styles/pmtiles_style/style.json` of https://github.com/alpha-rudy/taiwan-topo at commit 6276e2f, by `.github/scripts/labels.py`; every text uses the one font hosted here. It carries the style's licence (CC BY-NC-SA 3.0, see Licences above).
+- `glyphs/Noto Sans TC Medium/`: MapLibre glyph files (0-255.pbf to 65280-65535.pbf) for Noto Sans TC Medium (https://github.com/notofonts/noto-cjk), SIL Open Font License 1.1 (`glyphs/OFL.txt`), limited to the characters in `glyphs/charset.txt` (made by `.github/scripts/glyph_chars.py` from our own copy of the archive, never from rudymap.tw) and built by `.github/scripts/glyphs.py`.
+- `sw.js` caches these files (cache glyph-v1) and "下載離線地圖" saves them, so the labels also show offline.
+- Regenerate by hand when the official style changes: `python3 .github/scripts/labels.py style.json rudymap/style-labels.json` (and the glyphs when the characters change). On purpose this is not part of the weekly workflow.

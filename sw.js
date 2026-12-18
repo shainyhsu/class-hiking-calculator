@@ -4,9 +4,13 @@
 // - Rudy Map region files, terrain tiles, MapLibre, pmtiles and JSZip: from what the page's "下載離線地圖" button
 //   stored (caches rm-<region>), else from the network. A byte-range request for a stored .pmtiles gets its slice;
 // - rudymap/manifest.json: network first, so new regions show up; a stored copy when there is no network;
-// - the Barlow font stylesheet: given up after 4 s, so a weak signal does not hold the page blank.
+// - the Barlow font stylesheet: given up after 4 s, so a weak signal does not hold the page blank;
+// - V139: the navigation map's labels. rudymap/style-labels.json network first (a copy kept in glyph-v1); the font's
+//   glyph ranges (rudymap/glyphs/) from any stored copy, else from the network and kept in glyph-v1, so a range read
+//   once works offline; a range neither stored nor reachable gets an empty answer, so a tile draws without those
+//   characters instead of failing whole.
 // Requests made with cache: 'no-store' (the download itself, the update check) always go to the network.
-var PAGE = 'page-v1', WAIT = 4000;
+var PAGE = 'page-v1', GLYPH = 'glyph-v1', WAIT = 4000;
 var OWN = new URL('./', self.location).href;
 var CDN = ['https://cdn.jsdelivr.net/npm/maplibre-gl@', 'https://cdn.jsdelivr.net/npm/pmtiles@',
   'https://cdnjs.cloudflare.com/ajax/libs/jszip/', 'https://osmhacktw.github.io/terrain-rgb/'];
@@ -24,9 +28,20 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (path === OWN + 'rudymap/manifest.json') e.respondWith(fresh(e, null, u));
+  else if (path === OWN + 'rudymap/style-labels.json') e.respondWith(fresh(e, GLYPH, u));
+  else if (u.indexOf(OWN + 'rudymap/glyphs/') === 0) e.respondWith(glyph(req, u));
   else if (u.indexOf(OWN + 'rudymap/') === 0 || CDN.some(function (p) { return u.indexOf(p) === 0; })) e.respondWith(stored(req, u));
   else if (u.indexOf('https://fonts.googleapis.com/css2') === 0) e.respondWith(late(fetch(req), function () { return new Response('', { headers: { 'Content-Type': 'text/css' } }); }));
 });
+
+function glyph(req, u) {   // V139
+  return caches.match(u, { ignoreVary: true }).then(function (hit) {
+    return hit || fetch(req).then(function (r) {
+      if (r.ok && r.type === 'basic') { var copy = r.clone(); caches.open(GLYPH).then(function (c) { return c.put(u, copy); }).catch(function () {}); }
+      return r;
+    });
+  }).catch(function () { return new Response(new Uint8Array(0), { headers: { 'Content-Type': 'application/x-protobuf' } }); });
+}
 
 function late(p, alt) {   // p, or alt() once p fails or takes longer than WAIT
   return Promise.race([p, new Promise(function (ok) { setTimeout(ok, WAIT); }).then(alt)]).catch(alt);
