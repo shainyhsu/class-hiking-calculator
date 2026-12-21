@@ -8417,11 +8417,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var m = NAV.map; if (!m) return;
     var r = m.getContainer().getBoundingClientRect(), Pt = m.project(m.getCenter()).constructor;
     var P = new Pt((a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top), v = [b.clientX - a.clientX, b.clientY - a.clientY], d = Math.max(1, Math.hypot(v[0], v[1]));
-    if (!G.z) { navFree(); m.stop(); G.z = { z: m.getZoom(), b: m.getBearing(), e: m.transform.elevation, d: d, v: v, L: m.transform.screenPointToLocation(P), r: 0 }; }
+    if (!G.z) {   // from where the fingers touched (nothing moved while it waited to see a tilt)
+      var s0 = G.s[0], s1 = G.s[1], v0 = [s1[0] - s0[0], s1[1] - s0[1]];
+      navFree(); m.stop(); G.z = { z: m.getZoom(), b: m.getBearing(), e: m.transform.elevation, d: Math.max(1, Math.hypot(v0[0], v0[1])), v: v0, L: m.transform.screenPointToLocation(new Pt((s0[0] + s1[0]) / 2 - r.left, (s0[1] + s1[1]) / 2 - r.top)), r: 0 };
+    }
     var Z = G.z, ang = Math.atan2(Z.v[0] * v[1] - Z.v[1] * v[0], Z.v[0] * v[0] + Z.v[1] * v[1]) * 180 / Math.PI;
     if (!Z.r && Math.abs(ang) > 10) Z.r = ang;   // [Unverified] degrees before a twist turns the map
     var tr = m.transform.clone();
-    tr.setZoom(Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), Z.z + Math.log2(d / Z.d)))); tr.setBearing(Z.b + (Z.r ? ang - Z.r : 0)); tr.setElevation(Z.e); tr.setLocationAtPoint(Z.L, P);
+    tr.setZoom(Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), Z.z + Math.log2(d / Z.d)))); tr.setBearing(Z.b - (Z.r ? ang - Z.r : 0));   // turned with the fingers, as MapLibre's twist tr.setElevation(Z.e); tr.setLocationAtPoint(Z.L, P);
     m.jumpTo({ center: tr.center, zoom: tr.zoom, bearing: tr.bearing, elevation: Z.e });
   }
   function navBuild() {   // the map: made on the first open, made again for a new route; the same route keeps it
