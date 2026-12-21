@@ -1,6 +1,6 @@
 # V139: the navigation map's font. MapLibre glyph PBFs (SDF, 24 px, buffer 3, radius 8, cutoff 0.25, as fontnik / sdf-glyph-foundry) for one font,
-# limited to the characters in charset.txt. Every one of the 256 ranges gets a file (empty when no character), so
-# MapLibre never meets a 404 for a range. Needs freetype-py, numpy and scipy.
+# limited to the characters in charset.txt. Every one of the 256 ranges gets a file (empty when no character), and so
+# does every range above U+FFFF that holds a character of charset.txt (V141), so MapLibre never meets a 404 for a range. Needs freetype-py, numpy and scipy.
 #   python3 glyphs.py NotoSansTC-Medium.otf "Noto Sans TC Medium" rudymap/glyphs/charset.txt "rudymap/glyphs/Noto Sans TC Medium"
 # The font: https://github.com/notofonts/noto-cjk Sans/SubsetOTF/TC/NotoSansTC-Medium.otf (SIL OFL 1.1, rudymap/glyphs/OFL.txt).
 # charset.txt: the characters of the labels in the Rudy Map Taiwan archive (glyph_chars.py, read from our own copy on
@@ -51,9 +51,9 @@ def glyph(face, cp, asc):
 def main(font, name, charset, out):
     face = freetype.Face(font); face.set_char_size(SIZE * SS * 64)
     asc = int(round(face.size.ascender / 64 / SS))
-    cs = sorted(set(ord(c) for c in open(charset, encoding='utf-8').read() if ord(c) < 65536))
+    cs = sorted(set(ord(c) for c in open(charset, encoding='utf-8').read()))
     os.makedirs(out, exist_ok=True); tot = 0; runs = []
-    for r in range(256):
+    for r in list(range(256)) + sorted(set(c // 256 for c in cs if c > 65535)):   # V141: and every range above U+FFFF that holds a character of charset.txt (MapLibre asked for them, 404)
         a, z = r * 256, r * 256 + 255
         gl = b''.join(fld(3, 2, x) for x in (glyph(face, c, asc) for c in cs if a <= c <= z) if x)
         fs = fld(1, 2, name.encode()) + fld(2, 2, ('%d-%d' % (a, z)).encode()) + gl
