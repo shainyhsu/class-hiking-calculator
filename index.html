@@ -8538,7 +8538,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (T.track) setTimeout(function () { navOpen(); if (h[1]) navShow(); }, 60);
   }
   // V144 (Sean 2026-12-22): a link from 分享 (…&nav&fs) opens the map in the page's full-screen layout (no tap, so not the browser's),
-  // shows the whole route (路線全覽) and starts 環繞 round its middle; 縮小 or a touch as usual. An older …&nav link opens as before.
+  // shows the whole route (路線全覽, then out a little so it stays in view all round) and starts 環繞 round its middle; 縮小 or a touch as usual. An older …&nav link opens as before.
   function navShow() {
     var t0 = performance.now(), st = 0;
     (function wait() {
@@ -8546,8 +8546,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!m || !NAV.ready) { setTimeout(wait, 200); return; }
       if (!st) { st = 1; navFs(true, true); navAll(); setTimeout(wait, 700); return; }
       if (m.isMoving() || !m.areTilesLoaded()) { setTimeout(wait, 200); return; }
+      if (st === 1) { st = 2; if (!NAV.follow) navRing(m); setTimeout(wait, 300); return; }
       if (!NAV.orb && !NAV.follow) navOrb();   // not when a touch already moved it or 回到我的位置 was pressed
     })();
+  }
+  function navRing(m) {   // the whole route stays in view all round the turn: out until its farthest point from the middle fits half the map's smaller side
+    var b = m.getContainer(), W = b.clientWidth, H = b.clientHeight, r = 0, room = Math.min(W, H) / 2 - 28;
+    NAV.d.line.forEach(function (q) { var p = m.project(q); r = Math.max(r, Math.hypot(p.x - W / 2, p.y - H / 2)); });
+    if (r > room && room > 40) m.jumpTo({ zoom: m.getZoom() + Math.log2(room / r), elevation: m.transform.elevation });   // Dead End 42: with elevation
   }
   // V139 fix (Shainy 2026-12-18 20:23: two fingers sliding up or down to tilt took several tries): MapLibre's own two-finger tilt
   // decides once, on the first 2 px either finger moves (one sideways jiggle or fingers placed one above the other and it is off for
