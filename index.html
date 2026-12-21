@@ -7496,16 +7496,68 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navBlk() {   // the marks over the boxes navPlace used last (pins, point labels, you), where the screen shows the ground
     NAV.blkT = 0; var m = NAV.map, src = m && m.getSource('blk'); if (!src || !NAV.used) return;
-    var fs = [], sig = NAV.used.map(function (b) { return b.map(function (v) { return Math.round(v / 4); }).join(','); }).join(';');
+    if (NAV.blkP) { NAV.blkT = setTimeout(navBlk, 50); return; }   // V142: the last read is still on its way
+    var fs = [], used = NAV.used, sig = used.map(function (b) { return b.map(function (v) { return Math.round(v / 4); }).join(','); }).join(';');
     NAV.usig = sig;
-    NAV.used.forEach(function (b) {
-      for (var x = b[0] + 3; x < b[2] + NAV_BLK - 3; x += NAV_BLK) for (var y = b[1] + 3; y < b[3] + NAV_BLK - 3; y += NAV_BLK) {
-        if (navSkyAt(Math.min(x, b[2] - 3), Math.min(y, b[3] - 3))) continue;   // V141: sky at a steep tilt
-        var q = m.unproject([Math.min(x, b[2] - 3), Math.min(y, b[3] - 3)]);
-        if (q && isFinite(q.lng) && isFinite(q.lat)) fs.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [q.lng, q.lat] } });
-      }
-    });
-    src.setData({ type: 'FeatureCollection', features: fs });
+    var r = [1e9, 1e9, -1e9, -1e9]; used.forEach(function (b) { r = [Math.min(r[0], b[0]), Math.min(r[1], b[1]), Math.max(r[2], b[2]), Math.max(r[3], b[3])]; });
+    function put(at) {
+      NAV.blkP = false; if (!at) { NAV.usig = null; return; }   // not read: made again on the next frame
+      if (NAV.map !== m || !m.getSource('blk')) return;
+      used.forEach(function (b) {
+        for (var x = b[0] + 3; x < b[2] + NAV_BLK - 3; x += NAV_BLK) for (var y = b[1] + 3; y < b[3] + NAV_BLK - 3; y += NAV_BLK) {
+          var q = at(Math.min(x, b[2] - 3), Math.min(y, b[3] - 3));
+          if (q && isFinite(q[0]) && isFinite(q[1])) fs.push({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: q } });
+        }
+      });
+      src.setData({ type: 'FeatureCollection', features: fs });
+    }
+    NAV.blkP = true; if (navGrab(m, r[0], r[1], r[2], r[3], put)) return;   // V142: one read of the GPU, waited for without stopping the page
+    put(function (x, y) { if (navSkyAt(x, y)) return null; var q = m.unproject([x, y]); return [q.lng, q.lat]; });   // no such internals: one read per mark, as before; V141: sky at a steep tilt
+  }
+  // V142 (Shainy 2026-12-21: 環繞 stutters on his Android phone): the place under each screen pixel of a rectangle from ONE read of the
+  // terrain's coordinates picture, decoded as MapLibre 5.24's terrain.pointCoordinate does (null on the sky). unproject and navSkyAt
+  // read one pixel each, and every read stops the page until the GPU has drawn all it was given: a few hundred of them every 200 ms
+  // while the map turned (Chromium, SwiftShader, 412 px, CPU 4x: frames of 0.4 to 8 s). With cb (WebGL2) the read goes to a GPU
+  // buffer and cb gets the answer once the GPU is done, a frame or two later, so nothing waits (cb(null): it could not be read);
+  // without WebGL2 it is read at once.
+  // Returns false when MapLibre's internals are not there (another version): the caller reads pixel by pixel as before.
+  function navGrab(m, x0, y0, x1, y1, cb) {
+    var T3 = m.terrain, pa = T3 && T3.painter, dpr = window.devicePixelRatio || 1, MC = window.maplibregl.MercatorCoordinate;
+    if (!pa || !pa.context || !pa.maybeDrawCoords || !pa.maybeDrawDepth || !T3.getFramebuffer || !T3.coordsIndex || !T3.tileManager || !T3._coordsTextureSize || !MC) return false;
+    var cx = pa.context, gl = cx.gl, S = T3._coordsTextureSize, k = pa.pixelRatio / dpr, fw = Math.round(pa.width / dpr), fh = Math.round(pa.height / dpr);
+    var ax = Math.max(0, Math.round(x0 * k)), ay = Math.max(0, Math.round(y0 * k)), bx = Math.min(fw - 1, Math.round(x1 * k)), by = Math.min(fh - 1, Math.round(y1 * k));
+    function dec(px, w, ids) {
+      return function (x, y) {
+        var X = Math.round(x * k), Y = Math.round(y * k); if (X < ax || X > bx || Y < ay || Y > by) return null;
+        var i = ((by - Y) * w + (X - ax)) * 4, c = ids[255 - px[i + 3]]; if (!c) return null;
+        var ws = (1 << c.z) * S, q = new MC((c.x * S + px[i] + ((px[i + 2] >> 4) << 8)) / ws + c.wrap, (c.y * S + px[i + 1] + ((px[i + 2] & 15) << 8)) / ws).toLngLat();
+        return [q.lng, q.lat];
+      };
+    }
+    if (bx < ax || by < ay) { cb(function () { return null; }); return true; }
+    var w = bx - ax + 1, h = by - ay + 1, px = new Uint8Array(w * h * 4), a2 = typeof gl.fenceSync === 'function' && typeof gl.getBufferSubData === 'function', buf = null, sync = null, ids;
+    try {
+      pa.maybeDrawDepth(true); pa.maybeDrawCoords();
+      ids = T3.coordsIndex.map(function (key) { var t = T3.tileManager.getTileByID(key); return t ? { z: t.tileID.canonical.z, x: t.tileID.canonical.x, y: t.tileID.canonical.y, wrap: t.tileID.wrap } : null; });   // the tiles as drawn now
+      cx.bindFramebuffer.set(T3.getFramebuffer('coords').framebuffer);
+      if (a2) {
+        buf = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.bufferData(gl.PIXEL_PACK_BUFFER, px.byteLength, gl.STREAM_READ);
+        gl.readPixels(ax, fh - by - 1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      } else gl.readPixels(ax, fh - by - 1, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      cx.bindFramebuffer.set(null);
+    } catch (e) { try { cx.bindFramebuffer.set(null); if (buf) gl.deleteBuffer(buf); } catch (e2) { /* lost context */ } return false; }
+    if (!a2) { cb(dec(px, w, ids)); return true; }
+    (function poll() {   // a frame at a time until the GPU has done the read
+      var st = gl.isContextLost() ? 0 : gl.clientWaitSync(sync, 0, 0);
+      if (st === gl.TIMEOUT_EXPIRED) { requestAnimationFrame(poll); return; }
+      gl.deleteSync(sync);
+      if (st === gl.ALREADY_SIGNALED || st === gl.CONDITION_SATISFIED) {
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buf); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, px); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        gl.deleteBuffer(buf); cb(dec(px, w, ids));
+      } else { gl.deleteBuffer(buf); cb(null); }   // not read (the map was closed or its GPU lost)
+    })();
+    return true;
   }
   // V135 (Shainy 2026-12-17 11:03: 「在導航頁面上新增/編輯 點位，並同步到規劃分頁的時間表內的點位」; 11:2x: a crosshair in the middle and
   // 「新增點」 puts the point under it; a point's name, 大休, delete, and dragging it along the route). The same rules as the timetable
@@ -8329,7 +8381,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // V140 (Shainy 2026-12-21 14:35: 「依照當下視角圍繞十字箭頭 360 旋轉」): 環繞 turns the camera once round the crosshair (the middle
   // of the map), keeping its tilt and zoom, and stops facing the way it began. A touch on the map or 環繞 again stops it where it is
   // (no glide); following you pauses for the turn and comes back after a full one. [Unverified]
-  var NAV_ORB = 16000;   // [Unverified] ms for one turn
+  var NAV_ORB = 40000;   // [Unverified] ms for one turn (V142, Shainy 2026-12-21: 16 s was too fast)
   function navOrb() {
     var m = NAV.map; if (NAV.orb) { navOrbEnd(false); return; }
     if (!m || !NAV.ready) return;
@@ -8337,11 +8389,16 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; }
     NAV.orb = { fol: fol, raf: 0 }; NAV.follow = false; navBtns();
     m.setCenterClampedToGround(false); m.stop(true);   // the view stays as it is: MapLibre does not re-read the centre's height from the ground (Dead End 27)
-    var p = navSkyAt(b.clientWidth / 2, b.clientHeight / 2) ? m.getCenter() : m.unproject([b.clientWidth / 2, b.clientHeight / 2]), e = m.queryTerrainElevation ? m.queryTerrainElevation(p) : null;   // V141: crosshair on the sky: round the map's centre
-    m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); m.jumpTo({ center: p, elevation: e || 0 });   // the point under the crosshair becomes the centre the map turns round
-    NAV.orb.b = m.getBearing(); NAV.orb.p = m.getPitch(); NAV.orb.e = m.transform.elevation; NAV.orb.t = performance.now();
     $('navOrb').setAttribute('aria-pressed', 'true');
-    NAV.orb.raf = requestAnimationFrame(navOrbStep);
+    var o = NAV.orb, X = b.clientWidth / 2, Y = b.clientHeight / 2;
+    function go(p) {   // V141: crosshair on the sky (null): round the map's centre
+      if (NAV.orb !== o || NAV.map !== m) return;   // stopped (a touch, 環繞 again) before it began
+      p = p || m.getCenter(); var e = m.queryTerrainElevation ? m.queryTerrainElevation(p) : null;
+      m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); m.jumpTo({ center: p, elevation: e || 0 });   // the point under the crosshair becomes the centre the map turns round
+      o.b = m.getBearing(); o.p = m.getPitch(); o.e = m.transform.elevation; o.t = performance.now();
+      o.raf = requestAnimationFrame(navOrbStep);
+    }
+    if (!navGrab(m, X, Y, X, Y, function (at) { if (!at) { go(navSkyAt(X, Y) ? null : m.unproject([X, Y])); return; } var q = at(X, Y); go(q ? { lng: q[0], lat: q[1] } : null); })) go(navSkyAt(X, Y) ? null : m.unproject([X, Y]));   // V142: the place under the crosshair read without stopping the page; the turn begins a frame or two later
   }
   function navOrbStep() {
     var o = NAV.orb, m = NAV.map; if (!o || !m) return;
@@ -8477,6 +8534,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }, poll = setInterval(go, 300);
       map.once('load', go);
       map.on('render', navPlace);
+      map.on('sourcedata', function (e) { if (e.sourceId === 'dem' && e.tile && NAV.map === map) NAV.usig = null; });   // V142: finer terrain moves the ground under the marks too (at a steep tilt by up to km), so they are made again
       map.getCanvasContainer().addEventListener('pointerdown', navRtDown);   // V136: holding the crosshair or the route
       ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function () { navOrbEnd(false); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is
       ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
