@@ -7605,12 +7605,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     e.preventDefault(); e.stopPropagation();
     var el = e.currentTarget || k.el, cp = navCp(k.p.id), x0 = e.clientX, y0 = e.clientY, fixed = !cp || cp.kind === 'start' || cp.kind === 'end';
     if (fixed && cp && NR.on === 'edit') { navRtDown(e, cp.id); return; }   // V137: held in 修改, the start or the end pin grows the route
-    var g = { k: k, pid: e.pointerId, armed: false, held: false, gone: false, d: k.p.d, zs: null, ox: 0, oy: 0 };
+    var g = { k: k, pid: e.pointerId, armed: false, held: false, gone: false, d: k.p.d, zs: null, ox: 0, oy: 0, t0: performance.now(), x0: x0, y0: y0 };
     var pq = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(k.el.style.transform || ''), rb = NAV.map.getContainer().getBoundingClientRect();
     if (pq) { g.ox = +pq[1] + 9 - (x0 - rb.left); g.oy = +pq[2] + 24 - (y0 - rb.top); }   // V139: held by its label, the pin keeps its place beside the finger
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
     g.timer = setTimeout(function () {
       g.timer = 0; g.held = true;
+      if (NAV.two >= g.t0) return;   // V140 fix: a pinch or a twist with this finger
       if (fixed) { if (cp) navSay(_t('起點、終點不能移動。')); return; }
       g.armed = true; NAV.drag = g; navFree(); el.classList.add('grab'); k.lb.classList.add('grab');
       try { if (navigator.vibrate) navigator.vibrate(12); } catch (err) { /* no vibration */ }
@@ -7618,7 +7619,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }, 450);
     function move(ev) {
       if (ev.pointerId !== g.pid) return;
-      if (!g.armed) { if (g.timer && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) { clearTimeout(g.timer); g.timer = 0; g.gone = true; } return; }
+      if (!g.armed) {
+        if (g.timer && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) { clearTimeout(g.timer); g.timer = 0; g.gone = true; }
+        if (g.gone && !(NAV.two >= g.t0)) navPan(g, ev);   // V140 fix: a drag that starts on a pin or a label moves the map
+        return;
+      }
       var r = NAV.map.getContainer().getBoundingClientRect(), s = navSnap(ev.clientX - r.left + g.ox, ev.clientY - r.top + g.oy, g.zs);
       if (!s) return;
       g.d = Math.max(C.STEP, Math.min(T.track.total - C.STEP, s.d));
@@ -7633,9 +7638,16 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       el.classList.remove('grab'); k.lb.classList.remove('grab');
       if (ev.type === 'pointercancel' || (g.armed && Math.abs(g.d - k.p.d) < 1)) { navPins(); navPlace(); return; }   // back where it was
       if (g.armed) { navMove(cp, g.d); return; }
-      if (!g.held && !g.gone) navPtOpen(k.p.id);
+      if (!g.held && !g.gone && !(NAV.two >= g.t0)) navPtOpen(k.p.id);
     }
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  function navPan(g, ev) {   // V140 fix: MapLibre does not see a finger on a pin or a label, so its one-finger pan is done here; no glide
+    var m = NAV.map; if (!m) return;
+    var r = m.getContainer().getBoundingClientRect(), Pt = m.project(m.getCenter()).constructor;
+    if (!g.pan) { navFree(); m.stop(); g.pan = { L: m.transform.screenPointToLocation(new Pt(g.x0 - r.left, g.y0 - r.top)), e: m.transform.elevation }; }
+    var tr = m.transform.clone(); tr.setElevation(g.pan.e); tr.setLocationAtPoint(g.pan.L, new Pt(ev.clientX - r.left, ev.clientY - r.top));
+    m.jumpTo({ center: tr.center, elevation: g.pan.e });
   }
   // V136 (Shainy 2026-12-17 18:13): 規劃新航線 and 修改現存航線 on the navigation map, and 復原. 加航點 puts a waypoint under the
   // crosshair; between waypoints the line follows the Rudy Map trails and roads the map draws (its vector tiles: transportation
@@ -8286,11 +8298,24 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // V133 fix (Shainy 2026-12-17: 「手指放開，畫面又會跑掉，不是停在手指放掉想停的位置」): a drag, pinch, twist or tilt ends following
   // at once (it used to come back 1.5 s after a pinch or a twist), MapLibre keeps the centre on the ground itself (at the end of a
   // gesture it moves the centre, not the camera; the jump to the ground's height after a drag is gone), and there is no glide.
+  // V140 fix: MapLibre kept the centre's height frozen during a gesture and, with centerClampedToGround on, set it to the ground
+  // when the fingers lifted, keeping the camera: zoom and centre jumped (0.08 zoom after a pinch) and styles drawn by zoom changed.
+  // Now the centre goes onto the ground (queryTerrainElevation, Dead End 27) when a finger or the wheel starts, camera kept, and
+  // nothing is re-read when the gesture ends (D36).
   function navFree() {
     var m = NAV.map; if (!m) return;
     if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; }
-    m.setCenterClampedToGround(true);
+    m.setCenterClampedToGround(false);
     if (NAV.follow) { NAV.follow = false; navBtns(); }
+  }
+  function navGround() {   // before a gesture: the centre onto the ground under it, the camera where it is
+    var m = NAV.map; if (!m || !NAV.ready || m.isMoving() || NAV.orb || !m.queryTerrainElevation) return;
+    m.setCenterClampedToGround(false);
+    var tr = m.transform, p = m.unproject(tr.centerPoint), e = m.queryTerrainElevation(p);
+    if (e == null || Math.abs(e - tr.elevation) < 0.5) return;
+    var c = tr.getCameraLngLat(), a = tr.getCameraAltitude();
+    tr.setElevation(e); var o = m.calculateCameraOptionsFromCameraLngLatAltRotation(c, a, m.getBearing(), m.getPitch());   // the point on the camera's own line at that height
+    m.jumpTo({ center: o.center, elevation: e, zoom: o.zoom });
   }
   // V140 (Shainy 2026-12-21 14:35: 「依照當下視角圍繞十字箭頭 360 旋轉」): 環繞 turns the camera once round the crosshair (the middle
   // of the map), keeping its tilt and zoom, and stops facing the way it began. A touch on the map or 環繞 again stops it where it is
@@ -8305,14 +8330,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     m.setCenterClampedToGround(false); m.stop(true);   // the view stays as it is: MapLibre does not re-read the centre's height from the ground (Dead End 27)
     var p = m.unproject([b.clientWidth / 2, b.clientHeight / 2]), e = m.queryTerrainElevation ? m.queryTerrainElevation(p) : null;
     m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); m.jumpTo({ center: p, elevation: e || 0 });   // the point under the crosshair becomes the centre the map turns round
-    NAV.orb.b = m.getBearing(); NAV.orb.t = performance.now();
+    NAV.orb.b = m.getBearing(); NAV.orb.e = m.transform.elevation; NAV.orb.t = performance.now();
     $('navOrb').setAttribute('aria-pressed', 'true');
     NAV.orb.raf = requestAnimationFrame(navOrbStep);
   }
   function navOrbStep() {
     var o = NAV.orb, m = NAV.map; if (!o || !m) return;
     var k = Math.min(1, (performance.now() - o.t) / NAV_ORB);
-    m.jumpTo({ bearing: o.b + 360 * k });
+    m.jumpTo({ bearing: o.b + 360 * k, elevation: o.e });   // V140 fix: without it MapLibre re-reads the centre's height each frame (Dead End 27)
     if (k < 1) o.raf = requestAnimationFrame(navOrbStep); else navOrbEnd(true);
   }
   function navOrbEnd(full) {   // full: the turn is done, back where it began (and to following you, if it was); otherwise it stays where it is
@@ -8324,7 +8349,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navAll() {   // the whole route from above, north up; you stop being followed
     var m = NAV.map; if (!m || !NAV.d) return;
-    navFree();
+    navFree(); m.setCenterClampedToGround(true);   // the overview settles on the ground as before
     m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
     m.fitBounds(navBox(NAV.d), { padding: { top: 20 + roseSize(m.getContainer().clientWidth), bottom: 28, left: 28, right: 28 }, bearing: 0, pitch: 0, duration: 500 });
   }
@@ -8366,32 +8391,52 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // sees a finger that lands on a pin or a label. Here two fingers both moving the same way up or down, more up-down than sideways,
   // tilt the map by 0.5° a px from where they touched (as MapLibre); nothing else moves until every finger is up, and there is no
   // glide. Any other two-finger move (pinch, twist) goes to MapLibre as before.
+  // V140 fix: MapLibre only sees fingers on its canvas, so a pinch or a twist with one finger on a pin or a label panned or did
+  // nothing. That one is done here, as MapLibre does it (zoom by the spread, turn past 10°, the spot under the fingers stays under
+  // them), the centre's height kept; the pin does not open or move.
   var NAV_TILT = 8;   // [Unverified] px the two fingers move together, mostly up or down, before the map tilts
   function navTiltBind(box) {   // on #navMap (kept between maps), in the capture phase, so it runs before MapLibre's canvas listeners
     var G = null;
     function at(e, id) { for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === id) return e.touches[i]; return null; }
     box.addEventListener('touchstart', function (e) {
       var t = [].filter.call(e.touches, function (q) { return box.contains(q.target); }), m = NAV.map;
-      if (G && G.mode === 'p') return;   // tilting: a third finger changes nothing
-      G = t.length === 2 && m && NAV.ready && !NAV.drag && !(NR.g && NR.g.armed) ? { mode: '', id: [t[0].identifier, t[1].identifier], s: [[t[0].clientX, t[0].clientY], [t[1].clientX, t[1].clientY]], p: m.getPitch() } : null;
+      if (G && (G.mode === 'p' || G.mode === 'z')) return;   // tilting (or pinching here): a third finger changes nothing
+      G = t.length === 2 && m && NAV.ready && !NAV.drag && !(NR.g && NR.g.armed) ? { mode: '', id: [t[0].identifier, t[1].identifier], s: [[t[0].clientX, t[0].clientY], [t[1].clientX, t[1].clientY]], p: m.getPitch(), e: m.transform.elevation,
+        own: t.some(function (q) { return !m.getCanvasContainer().contains(q.target); }) } : null;
+      if (G) NAV.two = performance.now();   // a pin under one of them stays put
     }, { capture: true, passive: true });
     box.addEventListener('touchmove', function (e) {
       if (!G || G.mode === 'x') return;
       var m = NAV.map, a = at(e, G.id[0]), b = at(e, G.id[1]);
-      if (G.mode === 'p') { e.preventDefault(); e.stopPropagation(); }
+      if (G.mode === 'p' || G.mode === 'z') { e.preventDefault(); e.stopPropagation(); }
       if (!a || !b) { if (!G.mode) G.mode = 'x'; return; }
+      if (G.mode === 'z') { navPinch(G, a, b); return; }
       var da = [a.clientX - G.s[0][0], a.clientY - G.s[0][1]], db = [b.clientX - G.s[1][0], b.clientY - G.s[1][1]], dy = (da[1] + db[1]) / 2;
       if (!G.mode) {
         var vert = function (v) { return Math.abs(v[0]) <= 2 || Math.abs(v[1]) > Math.abs(v[0]); };
-        if (da[1] * db[1] < -4 || !vert(da) || !vert(db) || Math.abs(Math.abs(da[1]) - Math.abs(db[1])) > 3 * NAV_TILT) { G.mode = 'x'; return; }   // a pinch, a twist or a pan: MapLibre's
+        if (da[1] * db[1] < -4 || !vert(da) || !vert(db) || Math.abs(Math.abs(da[1]) - Math.abs(db[1])) > 3 * NAV_TILT) { G.mode = G.own ? 'z' : 'x'; if (G.own) { e.preventDefault(); e.stopPropagation(); navPinch(G, a, b); } return; }   // a pinch, a twist or a pan: MapLibre's
         e.preventDefault(); e.stopPropagation();   // could still be a tilt: MapLibre waits
         if (Math.min(Math.abs(da[1]), Math.abs(db[1])) < NAV_TILT / 2 || Math.abs(dy) < NAV_TILT) return;
         G.mode = 'p'; navFree(); if (m) m.stop();
       }
-      if (m) m.setPitch(Math.max(m.getMinPitch(), Math.min(m.getMaxPitch(), G.p - dy * 0.5)));
+      if (m) m.jumpTo({ pitch: Math.max(m.getMinPitch(), Math.min(m.getMaxPitch(), G.p - dy * 0.5)), elevation: G.e });   // the centre's height kept (Dead End 27)
     }, { capture: true, passive: false });
     var end = function (e) { if (!G) return; if (!e.touches.length) G = null; else if (!G.mode) G.mode = 'x'; };
     box.addEventListener('touchend', end, { capture: true, passive: true }); box.addEventListener('touchcancel', end, { capture: true, passive: true });
+  }
+  function navPinch(G, a, b) {   // V140 fix: two fingers, one on a pin or a label: zoom, turn and move as MapLibre would
+    var m = NAV.map; if (!m) return;
+    var r = m.getContainer().getBoundingClientRect(), Pt = m.project(m.getCenter()).constructor;
+    var P = new Pt((a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top), v = [b.clientX - a.clientX, b.clientY - a.clientY], d = Math.max(1, Math.hypot(v[0], v[1]));
+    if (!G.z) {   // from where the fingers touched (nothing moved while it waited to see a tilt)
+      var s0 = G.s[0], s1 = G.s[1], v0 = [s1[0] - s0[0], s1[1] - s0[1]];
+      navFree(); m.stop(); G.z = { z: m.getZoom(), b: m.getBearing(), e: m.transform.elevation, d: Math.max(1, Math.hypot(v0[0], v0[1])), v: v0, L: m.transform.screenPointToLocation(new Pt((s0[0] + s1[0]) / 2 - r.left, (s0[1] + s1[1]) / 2 - r.top)), r: 0 };
+    }
+    var Z = G.z, ang = Math.atan2(Z.v[0] * v[1] - Z.v[1] * v[0], Z.v[0] * v[0] + Z.v[1] * v[1]) * 180 / Math.PI;
+    if (!Z.r && Math.abs(ang) > 10) Z.r = ang;   // [Unverified] degrees before a twist turns the map
+    var tr = m.transform.clone();
+    tr.setZoom(Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), Z.z + Math.log2(d / Z.d)))); tr.setBearing(Z.b - (Z.r ? ang - Z.r : 0));   // turned with the fingers, as MapLibre's twist tr.setElevation(Z.e); tr.setLocationAtPoint(Z.L, P);
+    m.jumpTo({ center: tr.center, zoom: tr.zoom, bearing: tr.bearing, elevation: Z.e });
   }
   function navBuild() {   // the map: made on the first open, made again for a new route; the same route keeps it
     var d = navData(); NAV.merr = ''; if (!d) { NAV.d = null; navInfo(); return; }
@@ -8424,7 +8469,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       map.once('load', go);
       map.on('render', navPlace);
       map.getCanvasContainer().addEventListener('pointerdown', navRtDown);   // V136: holding the crosshair or the route
-      ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function () { navOrbEnd(false); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is
+      ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function () { navOrbEnd(false); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is
       ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
       ['dragend', 'zoomend', 'rotateend', 'pitchend'].forEach(function (ev) {   // the glide MapLibre starts right after these is stopped at once
         map.on(ev, function (e) { if (e.originalEvent) Promise.resolve().then(function () { if (NAV.map === map && !NAV.follow) map.stop(true); }); });
