@@ -7444,6 +7444,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       return false;
     }
     [].forEach.call(box.querySelectorAll('.navmb'), function (b) { if (!b.hidden) used.push([b.offsetLeft - 3, b.offsetTop - 3, b.offsetLeft + b.offsetWidth + 3, b.offsetTop + b.offsetHeight + 3]); });   // V144: no label under the map's buttons
+    var nmb = used.length;   // (left out of the hidden-mark read below, so it stays as small as before)
     var S = roseSize(W), rose = lay.querySelector('.navrose'), c = m.getCenter(), zc = m.queryTerrainElevation ? m.queryTerrainElevation(c) || 0 : 0;
     var o = topoXY(c.lng, c.lat, zc, m, 1), u = topoXY(c.lng, c.lat + 0.0015, zc, m, 1), ang = o.ok && u.ok ? Math.atan2(u.x - o.x, o.y - u.y) : -m.getBearing() * Math.PI / 180, rx = W / 2, ry = 8 + S / 2;
     rose.style.width = rose.style.height = S + 'px';
@@ -7491,7 +7492,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
     rose.classList.toggle('tight', used.some(function (b) { return b[0] < rx + S * 0.45 && b[2] > rx - S * 0.45 && b[1] < ry + S * 0.45 && b[3] > ry - S * 0.45; }));   // see-through over a pin, a label or you
     NAV.shown = shown;   // read by the tests
-    var sig = used.map(function (b) { return b.map(function (v) { return Math.round(v / 4); }).join(','); }).join(';');
+    used = used.slice(nmb); var sig = used.map(function (b) { return b.map(function (v) { return Math.round(v / 4); }).join(','); }).join(';');
     NAV.used = used; if (sig !== NAV.usig && !NAV.blkT && (NAV.blk || NAV.mk.length)) NAV.blkT = setTimeout(navBlk, 200);   // V142: the same read tells which pins a ridge hides
   }
   // V139 (Shainy 2026-12-18 17:40/17:44): the Rudy Map's own labels on the navigation map: places, rivers and streams, peaks with
