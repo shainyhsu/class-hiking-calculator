@@ -365,8 +365,13 @@ td .del{min-width:28px}
 .navkey>span{display:inline-flex;align-items:center;gap:5px}.navkey svg{width:24px;height:8px;flex:none}
 .navbtns{display:flex;flex-wrap:wrap;gap:6px}.navbtns .btn{flex:1 1 auto;min-height:44px}
 @media (max-width:560px){.navbot{position:relative}.navbot>.navkey{padding-right:36px}.navbot>.navbtns{gap:5px}.navbot>.navbtns .btn{padding-left:.25rem;padding-right:.25rem;gap:.2rem}.navbot>.navbtns>.hinfo{position:absolute;top:6px;right:10px}html:lang(en) .navbot>.navbtns .btn{font-size:.78rem;padding-left:.2rem;padding-right:.2rem;gap:.15rem}html:lang(en) .navbot>.navbtns .btn svg{width:13px;height:13px}}   /* V142: 擷取座標 fits the two rows of a phone; the (i) beside the key; V143: tighter still for 全螢幕; the English labels a little smaller so a 360 px phone keeps 3 rows */
-.navdlg.fs>.navbot:not(.edit){display:none}.navdlg.fs .navlay .navsay{bottom:96px}   /* V143 全螢幕: the map, the top line, the compass and the crosshair; a point's editor still opens */
-.navfsx{position:absolute;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 36px);z-index:3;min-height:44px;box-shadow:0 1px 6px rgba(0,0,0,.35)}.navfsx[hidden],.navbot.edit~.navfsx{display:none}
+.navdlg.fs>.navbot:not(.edit){display:none}   /* V143 全螢幕: the map, the top line, the compass and the crosshair; a point's editor still opens */
+/* V144 (Sean 2026-12-22): 回到我的位置 at the top right of the map, 環繞 and 全螢幕／縮小 at the bottom right, see-through, in both layouts; the map does not take their touches */
+.navmb{position:absolute;right:10px;z-index:3;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;border:1px solid rgba(17,24,39,.28);border-radius:50%;background:rgba(255,255,255,.7);color:#111827;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.navmb[hidden]{display:none}.navmb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.navmb:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#navOrb[aria-pressed=true]{background:rgba(21,101,192,.82);border-color:rgba(21,101,192,.9);color:#fff}.navmb .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+#navMe{top:10px}#navFs{bottom:46px}#navOrb{bottom:98px}.navdlg.fs #navFs{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 36px)}.navdlg.fs #navOrb{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 88px)}
+#navFs .fs0,.navdlg.fs #navFs .fs1{display:none}.navdlg.fs #navFs svg.fs0{display:block}.navdlg.fs #navFs span.fs0{display:inline}
 .navbtns .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
 .navoff summary{cursor:pointer;font-size:.9rem;color:var(--ink2);padding:2px 0}.navoff .actrow{margin-top:6px;padding-top:8px}
 .navlay .navme{position:absolute;left:0;top:0;width:48px;height:48px;will-change:transform}.navlay .navme svg{width:48px;height:48px;display:block;overflow:visible}
@@ -377,14 +382,14 @@ td .del{min-width:28px}
 /* V135: points on the navigation map: a crosshair in the middle for 新增點; a tap on a point or its label edits it; holding a point drags it along the route */
 .navlay .navcross{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;pointer-events:none;overflow:visible}
 .navlay .tpin,.navlay .tplab{pointer-events:auto;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.navlay .tpin,.navlay .tplab{touch-action:none}.navlay .tpin::after{content:'';position:absolute;inset:-12px -13px -6px}
-.navlay .tpin.occ:not(.grab) path{fill:rgba(255,255,255,.4);stroke:#d7261e;stroke-width:1.6;stroke-dasharray:2.6 1.9}.navlay .tpin.occ:not(.grab) circle{fill:#d7261e;opacity:.7}
-.navlay .tplab.occ:not(.grab){outline:1.5px dashed #d7261e;outline-offset:-1.5px;color:rgba(17,17,17,.75)}.navlay .tplab.occ:not(.grab):not(.next){background:rgba(255,255,255,.3);box-shadow:none}
+.tpins .tpin.occ:not(.grab) path{fill:rgba(255,255,255,.4);stroke:#d7261e;stroke-width:1.6;stroke-dasharray:2.6 1.9}.tpins .tpin.occ:not(.grab) circle{fill:#d7261e;opacity:.7}
+.tpins .tplab.occ:not(.grab){outline:1.5px dashed #d7261e;outline-offset:-1.5px;color:rgba(17,17,17,.75)}.tpins .tplab.occ:not(.grab):not(.next){background:rgba(255,255,255,.3);box-shadow:none}
 .navlay .tpin.grab{filter:drop-shadow(0 0 4px #1565c0) drop-shadow(0 0 2px #fff)}.navlay .tplab.grab{background:rgba(255,255,255,.95);box-shadow:0 0 0 2px #1565c0}
 .navbot.edit>.navkey,.navbot.edit>.navbtns,.navbot.edit>.navoff,.navbot.edit>#hpNav{display:none}
 .navpt{display:grid;gap:6px}.navpt[hidden]{display:none}.navhd{display:flex;align-items:center;gap:8px}.navhd .hinfo{margin-left:auto}.navpt .hint:empty{display:none}.navpt .navpth{margin:0;font-weight:700;font-size:.95rem}
 .navptrow{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:8px}.navptrow label{display:grid;gap:2px;font-size:.85rem;color:var(--ink2);min-width:0}.navptrow label[hidden],.navpt .btn[hidden]{display:none}
 .navptrow input{min-height:44px;padding:.4rem .6rem}.navpt .hint{font-size:.85rem;line-height:1.45;color:var(--ink2)}
-.navlay .navsay{position:absolute;left:10px;right:10px;bottom:30px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(17,24,39,.86);color:#fff;font-size:.88rem;line-height:1.45;text-align:center;pointer-events:none}.navlay .navsay[hidden]{display:none}
+.navlay .navsay{position:absolute;left:10px;right:64px;bottom:30px;margin:0;padding:6px 10px;border-radius:8px;background:rgba(17,24,39,.86);color:#fff;font-size:.88rem;line-height:1.45;text-align:center;pointer-events:none}.navlay .navsay[hidden]{display:none}
 /* V136: route planning on the navigation map (規劃新航線, 修改現存航線, 復原): its panel takes the place of the buttons, as a point's editor does */
 .navbot .navpt:not([hidden])~.navrt{display:none}.navrt .navbtns .btn{flex:1 1 30%}
 .tabbar .tabset{display:flex;flex:3 1 0;min-width:0}.tabbar .navgo{color:var(--accent);font-weight:700}
@@ -951,24 +956,21 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   </nav>
   <dialog class="navdlg" id="navDlg" aria-label="導航地圖">
     <div class="navtop" id="navTop"><p id="navL1">定位中…</p><p id="navL2" hidden></p><p id="navL3" hidden></p><p id="navL4" hidden></p></div>
-    <div class="navmap" id="navMap"></div>
+    <div class="navmap" id="navMap"><button class="navmb" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg><span class="vh">回到我的位置</span></button><button class="navmb" id="navOrb" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1"/><path d="M12.25 1.5v2.75H9.5"/><path d="M8 6.25v3.5M6.25 8h3.5"/></svg><span class="vh">環繞</span></button><button class="navmb" id="navFs" type="button" aria-pressed="false"><svg class="fs1" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 6V2.25H6M2.25 2.25l3.5 3.5M10 2.25h3.75V6M13.75 2.25l-3.5 3.5M13.75 10v3.75H10M13.75 13.75l-3.5-3.5M6 13.75H2.25V10M2.25 13.75l3.5-3.5"/></svg><svg class="fs0" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.25V6H2.25M2.25 2.25 6 6M10 2.25V6h3.75M13.75 2.25 10 6M13.75 10H10v3.75M13.75 13.75 10 10M2.25 10H6v3.75M2.25 13.75 6 10"/></svg><span class="vh fs1">全螢幕</span><span class="vh fs0">縮小</span></button></div>
     <div class="navbot" id="navBot">
       <p class="navkey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#facc15" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 2.25h22" stroke="#facc15" stroke-width="3.5"/><path d="M1 5.75h22" stroke="#111827" stroke-width="3.5"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#fff" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#9b1c1c" stroke-width="4"/></svg>地形遮蔽無日照</span><span id="navSun"></span></p>
       <div class="navbtns">
-        <button class="btn sm" id="navNorth" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 11.25 9h-6.5z"/><path d="M4.75 9 8 14.25 11.25 9"/></svg>北方朝上</button>
-        <button class="btn sm" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg>回到我的位置</button>
+        <button class="btn sm" id="navNorth" type="button" aria-pressed="false" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 11.25 9h-6.5z"/><path d="M4.75 9 8 14.25 11.25 9"/></svg>北方朝上</button>
         <button class="btn sm" id="navAll" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 5.5V2.25H5.5M10.5 2.25h3.25V5.5M13.75 10.5v3.25H10.5M5.5 13.75H2.25V10.5"/></svg>路線全覽</button>
-        <button class="btn sm" id="navOrb" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1"/><path d="M12.25 1.5v2.75H9.5"/><path d="M8 6.25v3.5M6.25 8h3.5"/></svg>環繞</button>
         <button class="btn sm" id="navXY" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/><path d="M10.75 5.25v-2a1 1 0 0 0-1-1h-6.5a1 1 0 0 0-1 1v6.5a1 1 0 0 0 1 1h2"/></svg>擷取座標</button>
         <button class="btn sm" id="navAdd" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新增點</button>
         <button class="btn sm" id="navRtBtn" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="3.5" cy="12.5" r="1.75"/><circle cx="12.5" cy="3.5" r="1.75"/><path d="M5 11.5c3-1 1-5 4-6.5l2-.75"/></svg>規劃路線</button>
         <button class="btn sm" id="navUndo" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5 2.5 6.5l3 3"/><path d="M2.75 6.5h6.5a4 4 0 0 1 0 8H7"/></svg>復原</button>
         <button class="btn sm" id="navShare" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2.25"/><path d="M5 5.25 8 2.25l3 3"/><path d="M4.5 7.75H3.25v6h9.5v-6H11.5"/></svg>分享</button>
-        <button class="btn sm" id="navFs" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 6V2.25H6M2.25 2.25l3.5 3.5M10 2.25h3.75V6M13.75 2.25l-3.5 3.5M13.75 10v3.75H10M13.75 13.75l-3.5-3.5M6 13.75H2.25V10M2.25 13.75l3.5-3.5"/></svg>全螢幕</button>
         <button class="btn sm primary" id="navClose" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/></svg>關閉</button>
         <button type="button" class="hinfo" data-help="hpNav" aria-expanded="false" aria-controls="hpNav" aria-label="說明" title="說明">i</button>
       </div>
-      <div class="helppanel" id="hpNav" hidden><div class="hp-sec"><p class="hint">按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。</p><p class="hint">地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。</p><p class="hint">「分享」只送出一條連結，打開就直接進導航頁、在這一天（多日行程帶全部天數），地圖和按鈕都能照常操作；手機與平板交給訊息 App，電腦則複製連結。</p><p class="hint">「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近轉一整圈，轉完停在原來的方向；轉的時候碰一下地圖或再按「環繞」就停在當下。跟著我的位置時，轉完一圈再回到跟隨。</p><p class="hint">「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。</p><p class="hint">被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。</p><p class="hint">「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤與十字游標；按右下「縮小」、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。</p></div></div>
+      <div class="helppanel" id="hpNav" hidden><div class="hp-sec"><p class="hint">按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。</p><p class="hint">地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。</p><p class="hint">「分享」只送出一條短連結，不帶標題或其他文字；手機與平板交給訊息 App，電腦則複製連結。打開連結就直接進導航頁、在這一天（多日行程帶全部天數），以全螢幕顯示路線全覽並開始環繞；碰一下地圖或按「環繞」停下，按右下「縮小」回到一般畫面。</p><p class="hint">地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。</p><p class="hint">「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。</p><p class="hint">被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。</p><p class="hint">地圖右下最下面的「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤、十字游標與地圖上的按鈕；同一顆按鈕變成「縮小」，按它、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。地圖右上的「回到我的位置」在沒有跟著你時出現，按了就回到跟隨。</p></div></div>
       <form class="navpt" id="navPt" hidden>
         <div class="navhd"><p class="navpth" id="navPtH"></p><button type="button" class="hinfo" data-help="hpNavPt" aria-expanded="false" aria-controls="hpNavPt" aria-label="說明" title="說明">i</button></div>
         <div class="navptrow"><label>名稱<input id="navPtName" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label><label id="navPtStopL">大休（分）<input id="navPtStop" type="number" min="0" step="5" inputmode="numeric"></label></div>
@@ -990,7 +992,6 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         </div>
       </details>
     </div>
-    <button class="btn sm navfsx" id="navFsX" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.25V6H2.25M2.25 2.25 6 6M10 2.25V6h3.75M13.75 2.25 10 6M13.75 10H10v3.75M13.75 13.75 10 10M2.25 10H6v3.75M2.25 13.75 6 10"/></svg>縮小</button>
   </dialog>
 </main>
 
@@ -1051,11 +1052,11 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"規劃路線": "Plan route", "復原": "Undo", "規劃新航線": "Plan a new route", "修改現存航線": "Edit this route", "加航點": "Add waypoint", "放棄": "Discard", "這裡沒有魯地圖的步道資料，用直線連接。": "There is no Rudy Map trail data here; joined with a straight line.", "兩點太遠，用直線連接；中間多加幾個航點，線就會沿步道走。": "The two points are too far apart, so they are joined with a straight line; add waypoints in between and the line follows the trails.", "60 m 內沒有步道或道路，用直線連接。": "No trail or road within 60 m; joined with a straight line.", "兩點之間沿步道接不起來，用直線連接。": "No way along the trails joins the two points; joined with a straight line.", "已復原上一個航點。": "Last waypoint undone.", "沒有可以復原的步驟。": "There is nothing to undo.", "已復原：{0}。規劃分頁的時間表一起改回來了。": "Undone: {0}. The timetable on the Plan tab is back as it was.", "規劃新航線：從十字游標一點一點加航點，線沿步道走。修改現存航線：按住路線拖到別的岔路。改錯了按「復原」。": "Plan a new route: add waypoints one by one at the crosshair, and the line follows the trails. Edit this route: hold the route and drag it onto another fork. Press Undo to take back a change.", "這張地圖沒有魯地圖的步道資料，航點之間會用直線連接。": "This map has no Rudy Map trail data, so waypoints are joined with straight lines.", "按住路線 0.5 秒，拖到要走的岔路再放開：前後的點位之間會沿步道重新接上，時間表跟著改。要延伸路線：按住起點或終點拖出去，或用十字游標按「加航點」，從較近的一端接過去。按住其他點位仍是沿路線拖動點位。": "Hold the route for half a second, drag it onto the fork you want and let go: the stretch between the points on either side is joined again along the trails, and the timetable follows. To extend the route, hold the start or the end and drag it out, or aim the crosshair and press Add waypoint: the route grows from the nearer end. Holding any other point still drags the point along the route.", "拖動地圖讓十字游標對準起點，按「加航點」；再對準下一處按「加航點」，線會沿步道與道路走。按住十字游標 0.5 秒再拖，畫一段直線。": "Move the map until the crosshair is on the start and press Add waypoint; put it on the next spot and press Add waypoint again, and the line follows the trails and roads. Hold the crosshair for half a second and drag to draw a straight leg.", "{0} 個航點，{1} km（沿步道 {2} km、依地形 {3} km、直線 {4} km）。": "{0} waypoints, {1} km ({2} km along trails, {3} km over the ground, {4} km straight). ", "再加一個航點。": "Add one more waypoint.", "畫好按「完成」，這條路線就成為計畫。": "Press Done when it is drawn, and this route becomes the plan.", "這裡已經是航點：拖動地圖到下一處再按「加航點」。": "There is a waypoint here already: move the map to the next spot, then press Add waypoint.", "正在找路…": "Finding the way…", "找路沒有成功，請再按一次。": "The way could not be found. Press it again.", "再按一次「放棄」，丟掉這條還沒完成的路線。": "Press Discard again to throw away this unfinished route.", "已放棄新航線，計畫沒有改。": "New route discarded; the plan is unchanged.", "航點太少：至少要兩個航點才能完成。": "Too few waypoints: a route needs at least two.", "路線太短：至少要 50 m。": "The route is too short: it needs at least 50 m.", "正在讀地形高度…": "Reading the ground heights…", "讀不到這一帶的地形高度，路線沒有建立。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not made. Connect to a network, or download the offline map first.", "新路線 {0}": "New route {0}", "新路線已成為計畫：{0} km，規劃分頁的時間表已重算。": "The new route is now the plan: {0} km; the timetable on the Plan tab is worked out again.", "路線已改：{0} km 到 {1} km 這段重新接上，規劃分頁的時間表一起改了。": "Route changed: km {0} to {1} joined again; the timetable on the Plan tab changed with it.", "讀不到這一帶的地形高度，路線沒有改。請連上網路，或先下載離線地圖。": "The ground heights here could not be read, so the route was not changed. Connect to a network, or download the offline map first.", "找路沒有成功，路線沒有改。": "The way could not be found; the route was not changed.", "修改路線": "route edit", "修改點位": "point edit", "刪除點位": "point deleted", "移動點位": "point moved", "畫直線：拖到要去的地方，放開就定位。": "Straight line: drag to where it should go and let go.", "拖到要走的岔路，放開就重新接上。": "Drag onto the fork you want; let go to join it up."});   // V136
   Object.assign(EN, {"這裡沒有魯地圖的步道資料，依地形畫線：": "There is no Rudy Map trail data here, so the line follows the ground: ", "60 m 內沒有步道或道路，依地形畫線：": "No trail or road within 60 m, so the line follows the ground: ", "兩點之間沿步道接不起來，依地形畫線：": "No way along the trails joins the two points, so the line follows the ground: ", "盡量沿等高線走，陡處畫之字形，坡度不超過 25%。": "it keeps to the contours and zigzags up steep slopes, no steeper than 25%.", "這裡太陡，畫不出 25% 以內的路：最陡一步不超過 40%。": "the ground here is too steep for a way within 25%, so no step is steeper than 40%.", "這裡已經是路線的端點：拖動地圖到要延伸去的地方再按「加航點」。": "This is already the end of the route: move the map to where it should reach, then press Add waypoint.", "路線已從終點延伸 {0} km，規劃分頁的時間表一起改了。": "Route extended {0} km past the end; the timetable on the Plan tab changed with it.", "路線已從起點延伸 {0} km，規劃分頁的時間表一起改了。": "Route extended {0} km before the start; the timetable on the Plan tab changed with it.", "延伸路線": "route extension", "十字游標在路線上：要延伸路線，對準起點或終點外面的地方再按「加航點」；要改走別的岔路，按住路線拖動。": "The crosshair is on the route. To extend the route, aim beyond the start or the end and press Add waypoint; to take another fork, hold the route and drag.", "拖到要延伸去的地方，放開就接上。": "Drag to where the route should reach; let go to join it on."});   // V137
   Object.assign(EN, {"多日行程": "Multi-day trip", "行程的每一天": "Days of the trip", "＋ 加一天（GPX）": "+ Add a day (GPX)", "複製": "Copy", "單日輸出／多日輸出：行程有兩天以上時出現。單日輸出只輸出選取的這一天，和以前一樣；多日輸出的 PDF 與圖片先放一頁總覽（各天日期、距離、爬升、出發、抵達、地圖與剖面），再放每一天原本的頁面，連結與檔案帶全部天數。": "One day / All days: shown when the trip has two or more days. One day exports only the selected day, as before; All days puts one overview page first in the PDF and pictures (each day's date, distance, gain, start, arrival, map and profile), then each day's own pages, and the link and file carry every day.", "刪除這天": "Delete this day", "輸出範圍": "Output range", "單日輸出": "One day", "多日輸出": "All days", "加為新的一天": "Add as a new day", "取代這一天": "Replace this day", "{0}/{1}（{2}）": "{0}/{1} ({2})", "第 {0} 天": "Day {0}", "合計 {0} 天": "Total, {0} days", "天": "Day", "日期": "Date", "先按「回到原本的路線」（校準用紀錄載入中），再切換或調整行程的天。": "A calibration record is loaded: press Back to the original route first, then switch or change the trip's days.", "已複製為第 {0} 天（{1}）。": "Copied as day {0} ({1}).", "「複製」把選取的這天加在最後：日期是最後一天的隔天，出發時間相同。": " Copy adds the selected day after the last one: the next date, the same start time.", "已刪除第 {0} 天。": "Day {0} deleted.", "已加為第 {0} 天（{1}），出發時間與前一天相同；日期、時間在「行程設定」改。": "Added as day {0} ({1}), starting at the same time as the day before; change the date and time under Trip settings.", "一天一條路線。按「＋ 加一天（GPX）」載入下一天的路線，或在導航圖「規劃路線 → 規劃新航線」畫好後按「加為新的一天」。": "One route is one day. Press + Add a day (GPX) to load the next day's route, or draw one on the navigation map (Plan route, then Plan a new route) and press Add as a new day.", "點一天切換。日期、出發時間在「行程設定」改，只改選取的這一天。": "Tap a day to switch to it. Its date and start time are set under Trip settings and change only the selected day.", "＊這天是用之前的設定算的，點那天會重算。": " * Worked out with earlier settings; tap that day to work it out again.", "多日行程｜{0} 天": "Multi-day trip | {0} days", "共 {0} km，爬升 +{1} m": "{0} km in all, gain +{1} m", "＊用之前的設定算的": "* worked out with earlier settings", "多日總覽": "Trip overview", "_多日總覽": "_trip_overview", "_多日": "_trip", "｜{0} 天行程": " | {0}-day trip", "畫好按「加為新的一天」加進行程，或按「取代這一天」換掉這天的路線。": "When it is drawn, press Add as a new day to add it to the trip, or Replace this day to swap out this day's route.", "已加為第 {0} 天（{1}）：{2} km，規劃分頁的時間表已重算。": "Added as day {0} ({1}): {2} km; the timetable on the Plan tab is worked out."});   // V138: multi-day trip
-  Object.assign(EN, {"按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。": "Hold a point on the map (its pin or its name) for about half a second to drag it along the route; it stays where you let go and the timetable's times are worked out again. Undo takes it back. This works the same while planning a route (new or changing one) and on any day of the trip.", "地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。": "The names of places, rivers and streams, peaks with their height, trails and roads come from Rudy Map and give way to the points and their labels. The letters are kept on this device once seen, and stored with the offline map when you download it.", "「分享」只送出一條連結，打開就直接進導航頁、在這一天（多日行程帶全部天數），地圖和按鈕都能照常操作；手機與平板交給訊息 App，電腦則複製連結。": "Share sends only a link that opens straight into this navigation map on this day (a multi-day trip carries every day), with the map and every button working as usual. On phones and tablets it goes to your messaging apps; on a computer the link is copied.", "正在準備分享…": "Getting the share ready…", "已複製導航連結。打開連結就直接進導航頁、在這一天。": "Navigation link copied. It opens straight into the navigation map on this day.", "已分享導航連結。": "Navigation link shared.", "連結好了，再按一次「分享」。": "The link is ready. Tap Share again."});   // V139
-  Object.assign(EN, {"環繞": "Orbit", "「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近轉一整圈，轉完停在原來的方向；轉的時候碰一下地圖或再按「環繞」就停在當下。跟著我的位置時，轉完一圈再回到跟隨。": "Orbit turns the view once all the way round the crosshair, keeping the tilt and zoom you have now, and stops facing the way it started. Touch the map or tap Orbit again while it turns and it stops right there. If it was following your position, it goes back to following after a full turn."});   // V140
+  Object.assign(EN, {"按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。": "Hold a point on the map (its pin or its name) for about half a second to drag it along the route; it stays where you let go and the timetable's times are worked out again. Undo takes it back. This works the same while planning a route (new or changing one) and on any day of the trip.", "地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。": "The names of places, rivers and streams, peaks with their height, trails and roads come from Rudy Map and give way to the points and their labels. The letters are kept on this device once seen, and stored with the offline map when you download it.", "「分享」只送出一條短連結，不帶標題或其他文字；手機與平板交給訊息 App，電腦則複製連結。打開連結就直接進導航頁、在這一天（多日行程帶全部天數），以全螢幕顯示路線全覽並開始環繞；碰一下地圖或按「環繞」停下，按右下「縮小」回到一般畫面。": "Share sends only the short link, with no title or other text. On phones and tablets it goes to your messaging apps; on a computer the link is copied. Opening the link goes straight to this navigation map on this day (a multi-day trip carries every day), full screen, showing the whole route and orbiting; touch the map or tap Orbit to stop it, and Exit full screen at the bottom right brings back the usual view.", "正在準備分享…": "Getting the share ready…", "已複製導航連結。打開連結就直接進導航頁、在這一天。": "Navigation link copied. It opens straight into the navigation map on this day.", "已分享導航連結。": "Navigation link shared.", "連結好了，再按一次「分享」。": "The link is ready. Tap Share again."});   // V139
+  Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
-  Object.assign(EN, {"全螢幕": "Full screen", "縮小": "Exit full screen", "「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤與十字游標；按右下「縮小」、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。": "Full screen gives the whole screen to the map, keeping only the line at the top, the compass and the crosshair; Exit full screen at the bottom right, the phone's back key or Esc brings the rest back, with the map's angle and place unchanged."});   // V143
+  Object.assign(EN, {"全螢幕": "Full screen", "縮小": "Exit full screen", "地圖右下最下面的「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤、十字游標與地圖上的按鈕；同一顆按鈕變成「縮小」，按它、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。地圖右上的「回到我的位置」在沒有跟著你時出現，按了就回到跟隨。": "Full screen, the lowest button at the bottom right of the map, gives the whole screen to the map, keeping only the line at the top, the compass, the crosshair and the buttons on the map; the same button becomes Exit full screen, and it, the phone's back key or Esc brings the rest back, with the map's angle and place unchanged. Back to me, at the top right of the map, shows when the map is not following you and goes back to following."});   // V143
   var NAMES = {"航點":"Waypoint","起點":"Start","終點":"End","最高點":"Highest point","折返點":"Turnaround","最高點／折返":"Highest point / turnaround","四季公墓→巨木登山口後 239 m 營地":"Siji cemetery → camp 239 m past the giant-tree trailhead","四季公墓（停車處）":"Siji cemetery (parking)","新柵門":"New gate","紅柵欄（舊柵門）":"Red gate (old gate)","途中午餐":"Lunch on the way","廢棄護管所":"Abandoned ranger post","加納富溪":"Jianafu Creek","巨木登山口":"Giant-tree trailhead","營地":"Camp","大同鄉 健行":"Datong hike","戒茂斯-溪邊營地":"Jiemaosi – creekside camp","戒茂斯登山口（拉繩排隊）":"Jiemaosi trailhead (rope queue)","戒茂斯山前峰":"Jiemaosi fore-peak","碎石坡":"Scree slope","戒茂斯山三叉路口":"Jiemaosi junction","新武呂溪溪底":"Xinwulu Creek bed","溪邊營地":"Creekside camp","武陵山莊停車場":"Wuling Lodge car park","廢棄工寮":"Abandoned work hut","桃山指示牌":"Taoshan signpost","木橋":"Wooden bridge","小空地與指示牌":"Small clearing and signpost","小平台":"Small platform","2K 手機可通訊處":"2K phone signal","大平台與兩張長椅休息處":"Big platform with two benches","兩張長椅休息處(二)":"Two-bench rest stop (2)","黑水塘":"Heishui Pond","停機坪":"Helipad","瞭望小平台":"Lookout platform","4K手機可通訊點":"4K phone signal","桃山":"Taoshan"};
   var L = null, q = new URLSearchParams(location.search).getAll('lang').filter(function (v) { return v === 'zh' || v === 'en'; });
   if (q.length) L = q[0];
@@ -7158,6 +7159,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         map.once('idle', start); setTimeout(start, 8000);
       }, poll = setInterval(go, 300);
       map.once('load', go);
+      map.on('render', topoOccSoon);   // V144: points behind a ridge dashed
     }).catch(function (e) {
       $('topoPlay').disabled = false;
       msg.textContent = e && e.message === 'webgl' ? _t('這個瀏覽器無法顯示 3D 地圖。') : _t('目前無法載入 3D 地圖，請確認網路後再試一次。');
@@ -7378,7 +7380,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navBtns() {
     $('navNorth').setAttribute('aria-pressed', NAV.north ? 'true' : 'false');
-    $('navMe').hidden = NAV.follow || !NAV.fix || !!(NAV.orb && NAV.orb.fol);   // V140: following only paused while 環繞 turns (the bar keeps its height)
+    $('navMe').hidden = NAV.follow || !NAV.fix;   // V144: on the map (top right), so showing it no longer changes the bar's height (Dead End 40)
+    $('navFs').setAttribute('aria-pressed', $('navDlg').classList.contains('fs') ? 'true' : 'false');
     if ($('navUndo')) $('navUndo').hidden = !(NAV.undo && NAV.undo.length);   // V136
     var r = NAV.lay && NAV.lay.querySelector('.navrose'); if (r) r.setAttribute('aria-label', _t(NAV.north ? '跟著朝向轉' : '北方朝上'));
   }
@@ -7440,6 +7443,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       for (var i = 0; i < used.length; i++) { var u = used[i]; if (b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]) return true; }
       return false;
     }
+    [].forEach.call(box.querySelectorAll('.navmb'), function (b) { if (!b.hidden) used.push([b.offsetLeft - 3, b.offsetTop - 3, b.offsetLeft + b.offsetWidth + 3, b.offsetTop + b.offsetHeight + 3]); });   // V144: no label under the map's buttons
     var S = roseSize(W), rose = lay.querySelector('.navrose'), c = m.getCenter(), zc = m.queryTerrainElevation ? m.queryTerrainElevation(c) || 0 : 0;
     var o = topoXY(c.lng, c.lat, zc, m, 1), u = topoXY(c.lng, c.lat + 0.0015, zc, m, 1), ang = o.ok && u.ok ? Math.atan2(u.x - o.x, o.y - u.y) : -m.getBearing() * Math.PI / 180, rx = W / 2, ry = 8 + S / 2;
     rose.style.width = rose.style.height = S + 'px';
@@ -7543,13 +7547,39 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // distance), something is in front of it. A pin changes only after two reads agree, and a hidden one shows again only once the gap
   // is under half the threshold, so it does not flicker while the map turns. [Unverified]
   var NAV_OCC = [40, 0.04], NAV_OCC_Y = [3, 9];   // [Unverified] metres or share of the distance; px above the tip that are read
+  function occGap(at, c, p, x, y) {   // V144: navOcc's rule, also for the 3D view: how much nearer the ground read above the tip is, and the threshold
+    var dp = navM(c, [p.lon, p.lat]), g = Infinity, n = 0;
+    NAV_OCC_Y.forEach(function (dy) { var q = at(x, y - dy); if (q && isFinite(q[0]) && isFinite(q[1])) { g = Math.min(g, dp - navM(c, q)); n++; } });
+    return n ? { g: g, lim: Math.max(NAV_OCC[0], NAV_OCC[1] * dp) } : null;
+  }
+  // V144 (Sean 2026-12-22): on the 3D view of the 匯出 tab a point a ridge hides is dashed too, by the same rule (occGap), from one
+  // async navGrab read of that map; no two-read hysteresis. Read again at most every TOPO_OCC ms while it draws, and once after. [Unverified]
+  var TOPO_OCC = 250;
+  function topoOccSoon() { if (TOPO.occQ) return; TOPO.occQ = setTimeout(function () { TOPO.occQ = 0; topoOcc(); }, Math.max(0, TOPO_OCC - (performance.now() - (TOPO.occT || 0)))); }
+  function topoOcc() {
+    var m = TOPO.map; if (!m || !TOPO.mk.length) return;
+    if (TOPO.occP) { TOPO.occA = true; return; }   // a read is on its way: once more after it
+    var tr = m.transform, cam = tr && tr.getCameraLngLat ? tr.getCameraLngLat() : null, pins = [], r = [1e9, 1e9, -1e9, -1e9]; if (!cam) return;
+    TOPO.mk.forEach(function (k) {
+      if (k.el.style.display === 'none') return;
+      var s = topoXY(k.p.lon, k.p.lat, k.p.zz); if (!s.ok) return;
+      pins.push([k, s.x, s.y]); r = [Math.min(r[0], s.x - 1), Math.min(r[1], s.y - NAV_OCC_Y[1] - 1), Math.max(r[2], s.x + 1), Math.max(r[3], s.y + 1)];
+    });
+    if (!pins.length) return;
+    TOPO.occP = true; TOPO.occT = performance.now();
+    var c = [cam.lng, cam.lat];
+    if (!navGrab(m, r[0], r[1], r[2], r[3], function (at) {
+      TOPO.occP = false; if (TOPO.map !== m) return;
+      if (at) pins.forEach(function (o) { var k = o[0], q = occGap(at, c, k.p, o[1], o[2]); if (!q) return; var w = q.g > q.lim; k.occ = w; k.el.classList.toggle('occ', w); k.lb.classList.toggle('occ', w); });
+      if (TOPO.occA || !at) { TOPO.occA = false; topoOccSoon(); }
+    })) TOPO.occP = false;   // no such internals: drawn as before (no read per pin, Dead End 46)
+  }
   function navOcc(pins, at, cam) {
     var c = [cam.lng, cam.lat], again = false;
     pins.forEach(function (o) {
-      var k = o[0], dp = navM(c, [k.p.lon, k.p.lat]), g = Infinity, n = 0;
-      NAV_OCC_Y.forEach(function (dy) { var q = at(o[1], o[2] - dy); if (q && isFinite(q[0]) && isFinite(q[1])) { g = Math.min(g, dp - navM(c, q)); n++; } });
-      if (!n) { k.oq = 0; return; }   // the sky or off the read: as it was
-      var lim = Math.max(NAV_OCC[0], NAV_OCC[1] * dp), want = k.occ ? g > lim / 2 : g > lim;
+      var k = o[0], q = occGap(at, c, k.p, o[1], o[2]);
+      if (!q) { k.oq = 0; return; }   // the sky or off the read: as it was
+      var g = q.g, lim = q.lim, want = k.occ ? g > lim / 2 : g > lim;
       if (want === !!k.occ) { k.oq = 0; return; }
       if (++k.oq < 2) { again = true; return; }
       k.oq = 0; k.occ = want; k.el.classList.toggle('occ', want); k.lb.classList.toggle('occ', want);
@@ -8403,14 +8433,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navStop() {
     navPtClose(); NAV.drag = null;   // V135: an open point editor closes with the map
     navRtClose();   // V136: a route not finished is dropped
-    navOrbEnd(false);   // V140
+    navOrbEnd();   // V140
     navFs(false);   // V143: closing the map leaves full screen
     navOri(false); clearInterval(NAV.tick); clearTimeout(NAV.cam); NAV.cam = 0;
     if (NAV.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(NAV.watch);
     NAV.watch = null;
   }
   function navNorth() {
-    navOrbEnd(false); NAV.north = !NAV.north; navBtns(); navInfo();
+    navOrbEnd(); NAV.north = !NAV.north; navBtns(); navInfo();
     if (NAV.follow && NAV.fix) navCam(); else if (NAV.map && NAV.north) NAV.map.easeTo({ bearing: 0, duration: 400 });
   }
   // V133 fix (Shainy 2026-12-17: 「手指放開，畫面又會跑掉，不是停在手指放掉想停的位置」): a drag, pinch, twist or tilt ends following
@@ -8435,12 +8465,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     tr.setElevation(e); var o = m.calculateCameraOptionsFromCameraLngLatAltRotation(c, a, m.getBearing(), m.getPitch());   // the point on the camera's own line at that height
     m.jumpTo({ center: o.center, elevation: e, zoom: o.zoom });
   }
-  // V140 (Shainy 2026-12-21 14:35: 「依照當下視角圍繞十字箭頭 360 旋轉」): 環繞 turns the camera once round the crosshair (the middle
-  // of the map), keeping its tilt and zoom, and stops facing the way it began. A touch on the map or 環繞 again stops it where it is
-  // (no glide); following you pauses for the turn and comes back after a full one. [Unverified]
+  // V140 (Shainy 2026-12-21 14:35: 「依照當下視角圍繞十字箭頭 360 旋轉」): 環繞 turns the camera round the crosshair (the middle
+  // of the map), keeping its tilt and zoom. A touch on the map or 環繞 again stops it where it is (no glide). [Unverified]
+  // V144 (Sean 2026-12-22): it keeps turning, a turn every NAV_ORB, until stopped; following you stops with it (回到我的位置 shows).
   var NAV_ORB = 40000;   // [Unverified] ms for one turn (V142, Shainy 2026-12-21: 16 s was too fast)
   function navOrb() {
-    var m = NAV.map; if (NAV.orb) { navOrbEnd(false); return; }
+    var m = NAV.map; if (NAV.orb) { navOrbEnd(); return; }
     if (!m || !NAV.ready) return;
     var fol = NAV.follow, b = m.getContainer();
     if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; }
@@ -8459,15 +8489,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navOrbStep() {
     var o = NAV.orb, m = NAV.map; if (!o || !m) return;
-    var k = Math.min(1, (performance.now() - o.t) / NAV_ORB);
-    m.jumpTo({ bearing: o.b + 360 * k, pitch: o.p, elevation: o.e });   // V141: the pitch too: at a steep tilt MapLibre lowers it to keep the camera above a ridge, and it comes back after   // V140 fix: without it MapLibre re-reads the centre's height each frame (Dead End 27)
-    if (k < 1) o.raf = requestAnimationFrame(navOrbStep); else navOrbEnd(true);
+    var k = (performance.now() - o.t) / NAV_ORB;
+    m.jumpTo({ bearing: (o.b + 360 * k) % 360, pitch: o.p, elevation: o.e });   // V141: the pitch too: at a steep tilt MapLibre lowers it to keep the camera above a ridge, and it comes back after   // V140 fix: without it MapLibre re-reads the centre's height each frame (Dead End 27)
+    o.raf = requestAnimationFrame(navOrbStep);   // V144: until a touch or 環繞 stops it
   }
-  function navOrbEnd(full) {   // full: the turn is done, back where it began (and to following you, if it was); otherwise it stays where it is
+  function navOrbEnd() {   // it stays where it is
     var o = NAV.orb; if (!o) return;
     NAV.orb = null; cancelAnimationFrame(o.raf);
     if ($('navOrb')) $('navOrb').setAttribute('aria-pressed', 'false');
-    if (full && o.fol && NAV.map && NAV.fix) { NAV.follow = true; navCam(); }
     navBtns();
   }
   function navAll() {   // the whole route from above, north up; you stop being followed
@@ -8488,7 +8517,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var key = NAV.key + '|' + TRIP.cur + '|' + TRIP.days.length, o = NAV.shr && NAV.shr.k === key ? NAV.shr : null;   // made by an earlier press that could not share
     navSay(_t('正在準備分享…'));
     (o ? Promise.resolve(o) : sk.linkNav().then(function (u) { return { k: key, u: u }; })).then(function (o) {
-      var title = _t('步程試算｜') + routeTitle(), data = { url: o.u, title: title, text: title }, can = false;
+      var data = { url: o.u }, can = false;   // V144 (Sean 2026-12-22): the short link only, no title or text
       function copy() {   // computers: the link copied
         var done = function () { navSay(_t('已複製導航連結。打開連結就直接進導航頁、在這一天。')); };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(o.u).then(done, function () { prompt(_t('複製這條連結：'), o.u); done(); });
@@ -8504,9 +8533,21 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }, function () { navSay(_t('目前無法產生連結。')); });
   }
   function navAuto() {   // V139: opened from a navigation link
-    if (!/^#nav$/.test(location.hash)) return;
+    var h = /^#nav(&fs)?$/.exec(location.hash); if (!h) return;
     history.replaceState(null, '', location.pathname + location.search);
-    if (T.track) setTimeout(navOpen, 60);
+    if (T.track) setTimeout(function () { navOpen(); if (h[1]) navShow(); }, 60);
+  }
+  // V144 (Sean 2026-12-22): a link from 分享 (…&nav&fs) opens the map in the page's full-screen layout (no tap, so not the browser's),
+  // shows the whole route (路線全覽) and starts 環繞 round its middle; 縮小 or a touch as usual. An older …&nav link opens as before.
+  function navShow() {
+    var t0 = performance.now(), st = 0;
+    (function wait() {
+      var m = NAV.map, dlg = $('navDlg'); if (!dlg || !dlg.open || performance.now() - t0 > 30000) return;
+      if (!m || !NAV.ready) { setTimeout(wait, 200); return; }
+      if (!st) { st = 1; navFs(true, true); navAll(); setTimeout(wait, 700); return; }
+      if (m.isMoving() || !m.areTilesLoaded()) { setTimeout(wait, 200); return; }
+      if (!NAV.orb && !NAV.follow) navOrb();   // not when a touch already moved it or 回到我的位置 was pressed
+    })();
   }
   // V139 fix (Shainy 2026-12-18 20:23: two fingers sliding up or down to tilt took several tries): MapLibre's own two-finger tilt
   // decides once, on the first 2 px either finger moves (one sideways jiggle or fingers placed one above the other and it is off for
@@ -8518,11 +8559,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // nothing. That one is done here, as MapLibre does it (zoom by the spread, turn past 10°, the spot under the fingers stays under
   // them), the centre's height kept; the pin does not open or move.
   var NAV_TILT = 8;   // [Unverified] px the two fingers move together, mostly up or down, before the map tilts
+  function navMbAt(t) { return !!(t && t.closest && t.closest('.navmb')); }   // V144: 回到我的位置, 環繞, 全螢幕／縮小 on the map
   function navTiltBind(box) {   // on #navMap (kept between maps), in the capture phase, so it runs before MapLibre's canvas listeners
     var G = null;
     function at(e, id) { for (var i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === id) return e.touches[i]; return null; }
     box.addEventListener('touchstart', function (e) {
-      var t = [].filter.call(e.touches, function (q) { return box.contains(q.target); }), m = NAV.map;
+      var t = [].filter.call(e.touches, function (q) { return box.contains(q.target) && !navMbAt(q.target); }), m = NAV.map;   // V144: not a finger on the map's buttons
       if (G && (G.mode === 'p' || G.mode === 'z')) return;   // tilting (or pinching here): a third finger changes nothing
       G = t.length === 2 && m && NAV.ready && !NAV.drag && !(NR.g && NR.g.armed) ? { mode: '', id: [t[0].identifier, t[1].identifier], s: [[t[0].clientX, t[0].clientY], [t[1].clientX, t[1].clientY]], p: m.getPitch(), e: m.transform.elevation,
         own: t.some(function (q) { return !m.getCanvasContainer().contains(q.target); }) } : null;
@@ -8564,7 +8606,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navBuild() {   // the map: made on the first open, made again for a new route; the same route keeps it
     var d = navData(); NAV.merr = ''; if (!d) { NAV.d = null; navInfo(); return; }
     var k = navKey(d), P = NAV.d, same = NAV.map && P && (NAV.keep || (d.line.length === P.line.length && String(d.line[0]) === String(P.line[0]) && String(d.line[d.line.length - 1]) === String(P.line[P.line.length - 1])));   // V136: a route changed on this map keeps the map where it is
-    navOrbEnd(false);   // V140: another day or route: the turn stops
+    navOrbEnd();   // V140: another day or route: the turn stops
     if (NAV.map && k === NAV.key) { NAV.map.resize(); navMatch(); navInfo(); navPlace(); return; }
     NAV.d = d; NAV.key = k; NAV.prev = null; NAV.oh = []; navMatch(); navInfo();
     if (same && NAV.ready) { NAV.map.resize(); NAV.map.getSource('trk').setData(d.fc); if (NAV.map.getSource('trip')) NAV.map.getSource('trip').setData(navTripFc()); navPins(); navMe(); navPlace(); return; }
@@ -8593,7 +8635,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       map.on('render', navPlace);
       map.on('sourcedata', function (e) { if (e.sourceId === 'dem' && e.tile && NAV.map === map) NAV.usig = null; });   // V142: finer terrain moves the ground under the marks too (at a steep tilt by up to km), so they are made again
       map.getCanvasContainer().addEventListener('pointerdown', navRtDown);   // V136: holding the crosshair or the route
-      ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function () { navOrbEnd(false); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is
+      ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function (e) { if (navMbAt(e.target)) return; navOrbEnd(); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is; V144: not one on the map's buttons
       ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
       ['dragend', 'zoomend', 'rotateend', 'pitchend'].forEach(function (ev) {   // the glide MapLibre starts right after these is stopped at once
         map.on(ev, function (e) { if (e.originalEvent) Promise.resolve().then(function () { if (NAV.map === map && !NAV.follow) map.stop(true); }); });
@@ -8619,13 +8661,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // V143 (Sean 2026-12-21 22:53): 全螢幕. The page's own layout (iOS Safari has no Fullscreen API), and the browser's full screen where it has one;
   // leaving it by the browser (back, Esc, a system gesture) brings the layout back. The camera stays: resize keeps centre, zoom, bearing, pitch, elevation.
   function navFsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
-  function navFs(on) {
+  function navFs(on, page) {   // V144: page: the page's layout only (no tap to allow the browser's, as when opened from a shared link)
     var dlg = $('navDlg'); if (!dlg) return; on = !!on && dlg.open;
     var de = document.documentElement, rq = de.requestFullscreen || de.webkitRequestFullscreen, ex = document.exitFullscreen || document.webkitExitFullscreen;
-    if (on && !navFsEl() && rq) { NAV.fsApi = true; try { var r = rq.call(de, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { NAV.fsApi = false; }); } catch (e) { NAV.fsApi = false; } }   // first, while the tap still counts
+    if (on && !page && !navFsEl() && rq) { NAV.fsApi = true; try { var r = rq.call(de, { navigationUI: 'hide' }); if (r && r.catch) r.catch(function () { NAV.fsApi = false; }); } catch (e) { NAV.fsApi = false; } }   // first, while the tap still counts
     else if (!on && NAV.fsApi) { NAV.fsApi = false; if (navFsEl() && ex) { try { var x = ex.call(document); if (x && x.catch) x.catch(function () {}); } catch (e) {} } }
     if (dlg.classList.contains('fs') !== on) {
-      dlg.classList.toggle('fs', on); $('navFsX').hidden = !on;
+      dlg.classList.toggle('fs', on); navBtns();   // V144: one button, 全螢幕 or 縮小
       if (NAV.map) { NAV.map.resize(); NAV.usig = null; navPlaceSoon(); if (NAV.follow) navCamSoon(); }   // marks and the hidden-point read follow the new size
     }
   }
@@ -8636,13 +8678,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navClose').addEventListener('click', function () { dlg.close(); });
     dlg.addEventListener('close', navStop);
     $('navNorth').addEventListener('click', navNorth);
-    $('navAll').addEventListener('click', function () { navOrbEnd(false); navAll(); });
+    $('navAll').addEventListener('click', function () { navOrbEnd(); navAll(); });
     $('navOrb').addEventListener('click', navOrb);   // V140
-    $('navMe').addEventListener('click', function () { navOrbEnd(false); NAV.follow = true; navBtns(); navCam(); });
+    $('navMe').addEventListener('click', function () { navOrbEnd(); NAV.follow = true; navBtns(); navCam(); });
     $('navAdd').addEventListener('click', navAdd);   // V135
     $('navShare').addEventListener('click', navShare);   // V139
     $('navXY').addEventListener('click', navCopyXY);   // V142
-    $('navFs').addEventListener('click', function () { navFs(true); }); $('navFsX').addEventListener('click', function () { navFs(false); });   // V143
+    $('navFs').addEventListener('click', function () { navFs(!$('navDlg').classList.contains('fs')); });   // V143; V144: one button on the map
     document.addEventListener('fullscreenchange', navFsChange); document.addEventListener('webkitfullscreenchange', navFsChange);
     navTiltBind($('navMap'));   // V139 fix
     $('navPt').addEventListener('submit', navPtSave);
@@ -8910,7 +8952,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (had && !confirm(T('載入會取代這台裝置上目前的資料，確定嗎？', 'Loading replaces the current data on this device. Continue?'))) return false;
     PUT = true; if (H.hold) H.hold();   // V127: the route on screen must not be saved over the one just loaded
     try { localStorage.setItem(H.key, JSON.stringify(grow(w.data))); setCase(cs ? { id: cs.id, key: cs.key, v: cs.v || 1, t: cs.t || w.saved || '', h: 'p' } : null); } catch (e) { PUT = false; if (H.hold) H.hold(false); alert(T('這個瀏覽器存不下，無法載入。', 'This browser has no room to store it, so it could not be loaded.')); return false; }
-    history.replaceState(null, '', home() + (/[#&]3d(?:&|$)/.test(location.hash) ? '#3d' : /[#&]nav(?:&|$)/.test(location.hash) ? '#nav' : '')); location.reload();   // V124: a 3D video link plays after the reload; V139: a navigation link opens the navigation map
+    history.replaceState(null, '', home() + (/[#&]3d(?:&|$)/.test(location.hash) ? '#3d' : /[#&]nav&fs(?:&|$)/.test(location.hash) ? '#nav&fs' : /[#&]nav(?:&|$)/.test(location.hash) ? '#nav' : '')); location.reload();   // V124: a 3D video link plays after the reload; V139: a navigation link opens the navigation map
     return true;
   }
   // a save link opened: store it, then reload the page without the link part
@@ -9032,7 +9074,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     return link(null).catch(function (er) { if (er && er.message === 'ask') return link('upd'); throw er; }).then(function (u) { return u + '&3d'; });
   };
   window.__savekit.linkNav = function () {   // V139: the same link, opening the navigation map on the day open now (分享 on the navigation map)
-    return window.__savekit.link3d().then(function (u) { return u.replace(/&3d$/, '&nav'); });
+    return window.__savekit.link3d().then(function (u) { return u.replace(/&3d$/, '&nav&fs'); });   // V144: &fs: full screen, overview, 環繞 (an older page reads it as &nav)
   };
   function longNote(u) { var w = walkOff && walkOff.u === u ? walkOff : null;   // V131: the walk record left out of this full link
     var f = longOnly && /#s=/.test(u) && !(w && w.big) ? '\n' + T('暫時無法產生短連結，先給完整連結。', 'A short link could not be made right now, so this is the full link.') : ''; longOnly = false;
