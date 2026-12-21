@@ -7605,7 +7605,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     e.preventDefault(); e.stopPropagation();
     var el = e.currentTarget || k.el, cp = navCp(k.p.id), x0 = e.clientX, y0 = e.clientY, fixed = !cp || cp.kind === 'start' || cp.kind === 'end';
     if (fixed && cp && NR.on === 'edit') { navRtDown(e, cp.id); return; }   // V137: held in 修改, the start or the end pin grows the route
-    var g = { k: k, pid: e.pointerId, armed: false, held: false, gone: false, d: k.p.d, zs: null, ox: 0, oy: 0, t0: performance.now() };
+    var g = { k: k, pid: e.pointerId, armed: false, held: false, gone: false, d: k.p.d, zs: null, ox: 0, oy: 0, t0: performance.now(), x0: x0, y0: y0 };
     var pq = /translate\(([-\d.]+)px,\s*([-\d.]+)px\)/.exec(k.el.style.transform || ''), rb = NAV.map.getContainer().getBoundingClientRect();
     if (pq) { g.ox = +pq[1] + 9 - (x0 - rb.left); g.oy = +pq[2] + 24 - (y0 - rb.top); }   // V139: held by its label, the pin keeps its place beside the finger
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* old browsers */ }
@@ -7619,7 +7619,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }, 450);
     function move(ev) {
       if (ev.pointerId !== g.pid) return;
-      if (!g.armed) { if (g.timer && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) { clearTimeout(g.timer); g.timer = 0; g.gone = true; } return; }
+      if (!g.armed) {
+        if (g.timer && Math.abs(ev.clientX - x0) + Math.abs(ev.clientY - y0) > 10) { clearTimeout(g.timer); g.timer = 0; g.gone = true; }
+        if (g.gone && !(NAV.two >= g.t0)) navPan(g, ev);   // V140 fix: a drag that starts on a pin or a label moves the map
+        return;
+      }
       var r = NAV.map.getContainer().getBoundingClientRect(), s = navSnap(ev.clientX - r.left + g.ox, ev.clientY - r.top + g.oy, g.zs);
       if (!s) return;
       g.d = Math.max(C.STEP, Math.min(T.track.total - C.STEP, s.d));
@@ -7637,6 +7641,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (!g.held && !g.gone && !(NAV.two >= g.t0)) navPtOpen(k.p.id);
     }
     el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  }
+  function navPan(g, ev) {   // V140 fix: MapLibre does not see a finger on a pin or a label, so its one-finger pan is done here; no glide
+    var m = NAV.map; if (!m) return;
+    var r = m.getContainer().getBoundingClientRect(), Pt = m.project(m.getCenter()).constructor;
+    if (!g.pan) { navFree(); m.stop(); g.pan = { L: m.transform.screenPointToLocation(new Pt(g.x0 - r.left, g.y0 - r.top)), e: m.transform.elevation }; }
+    var tr = m.transform.clone(); tr.setElevation(g.pan.e); tr.setLocationAtPoint(g.pan.L, new Pt(ev.clientX - r.left, ev.clientY - r.top));
+    m.jumpTo({ center: tr.center, elevation: g.pan.e });
   }
   // V136 (Shainy 2026-12-17 18:13): 規劃新航線 and 修改現存航線 on the navigation map, and 復原. 加航點 puts a waypoint under the
   // crosshair; between waypoints the line follows the Rudy Map trails and roads the map draws (its vector tiles: transportation
