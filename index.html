@@ -364,7 +364,7 @@ td .del{min-width:28px}
 .navkey{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:.85rem;color:var(--ink2)}
 .navkey>span{display:inline-flex;align-items:center;gap:5px}.navkey svg{width:24px;height:8px;flex:none}
 .navbtns{display:flex;flex-wrap:wrap;gap:6px}.navbtns .btn{flex:1 1 auto;min-height:44px}
-@media (max-width:560px){.navbot{position:relative}.navbot>.navkey{padding-right:36px}.navbot>.navbtns{gap:5px}.navbot>.navbtns .btn{padding-left:.25rem;padding-right:.25rem;gap:.2rem}.navbot>.navbtns>.hinfo{position:absolute;top:6px;right:10px}}   /* V142: 擷取座標 fits the two rows of a phone; the (i) beside the key; V143: tighter still for 全螢幕 */
+@media (max-width:560px){.navbot{position:relative}.navbot>.navkey{padding-right:36px}.navbot>.navbtns{gap:5px}.navbot>.navbtns .btn{padding-left:.25rem;padding-right:.25rem;gap:.2rem}.navbot>.navbtns>.hinfo{position:absolute;top:6px;right:10px}html:lang(en) .navbot>.navbtns .btn{font-size:.78rem;padding-left:.2rem;padding-right:.2rem;gap:.15rem}html:lang(en) .navbot>.navbtns .btn svg{width:13px;height:13px}}   /* V142: 擷取座標 fits the two rows of a phone; the (i) beside the key; V143: tighter still for 全螢幕; the English labels a little smaller so a 360 px phone keeps 3 rows */
 .navdlg.fs>.navbot:not(.edit){display:none}.navdlg.fs .navlay .navsay{bottom:96px}   /* V143 全螢幕: the map, the top line, the compass and the crosshair; a point's editor still opens */
 .navfsx{position:absolute;right:10px;bottom:calc(max(10px,env(safe-area-inset-bottom)) + 36px);z-index:3;min-height:44px;box-shadow:0 1px 6px rgba(0,0,0,.35)}.navfsx[hidden],.navbot.edit~.navfsx{display:none}
 .navbtns .btn[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
@@ -7138,7 +7138,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (ml.supported && !ml.supported()) throw new Error('webgl');
       TOPO.d = d; TOPO.c = d.c; TOPO.key = topoKey(d);
       var map;
-      try { map = new ml.Map({ container: 'topoMap', style: topoStyle(d), center: d.c, zoom: 12, pitch: TOPO.pitch, maxPitch: 85, interactive: false, attributionControl: { compact: true }, fadeDuration: 0 }); }
+      var tst = topoStyle(d); tst.sky = NAV_SKY;   // V143: the same day sky as the navigation map above the horizon at 75° (no grey band)
+      try { map = new ml.Map({ container: 'topoMap', style: tst, center: d.c, zoom: 12, pitch: TOPO.pitch, maxPitch: 85, interactive: false, attributionControl: { compact: true }, fadeDuration: 0 }); }
       catch (e) { throw new Error('webgl'); }
       TOPO.map = map;
       var ready = false, go = function () {   // 'load' can be missed when the first frame is skipped, so the style state is also polled
