@@ -8380,6 +8380,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navCam() {   // follow you: heading up (or north up), you at about 70 % of the height, the way ahead above
     NAV.cam = 0; NAV.camT = performance.now();
     var m = NAV.map, f = NAV.fix; if (!m || !NAV.ready || !NAV.follow || !f) return;
+    if (NAV.mg) { if (m.isMoving()) return; NAV.mg = false; }   // V145: MapLibre's own zoom or tilt (double tap and drag) runs: the camera waits for its end
     m.setCenterClampedToGround(false);   // following: the camera is aimed at the ground under you frame by frame (navFly)
     NAV.tgt = { lon: f.lon, lat: f.lat, e: NAV.me ? NAV.me.z : 0, b: NAV.north || NAV.head === null ? 0 : NAV.head, z: NAV.zoom, p: NAV.pitch };
     if (!NAV.fly) { NAV.flyT = performance.now() - 16; NAV.fly = requestAnimationFrame(navFly); }
@@ -8389,12 +8390,17 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // in steep ground was hundreds of metres off the terrain it draws (queryTerrainElevation), and it did so on every frame.
   function navFly() {
     NAV.fly = 0;
-    var m = NAV.map, T = NAV.tgt; if (!m || !T || !NAV.follow || !NAV.ready) return;
+    var m = NAV.map, T = NAV.tgt; if (!m || !T || !NAV.follow || !NAV.ready || NAV.mg) return;
     var c = m.getCenter(), b0 = m.getBearing(), z0 = m.getZoom(), p0 = m.getPitch(), db = navAng(T.b - b0), now = performance.now(), dt = Math.min(600, now - NAV.flyT);
+    if (NAV.pn === 1 || (!NAV.pn && NAV.pm === 1 && now - NAV.pu < 500)) { NAV.flyT = now; NAV.fly = requestAnimationFrame(navFly); return; }   // V145: one finger down or a tap just now: MapLibre's pan or double tap is not reset
     var done = Math.abs(T.lon - c.lng) < 1e-7 && Math.abs(T.lat - c.lat) < 1e-7 && Math.abs(db) < 0.1 && Math.abs(T.z - z0) < 0.005 && Math.abs(T.p - p0) < 0.1, q = done ? 1 : 1 - Math.exp(-dt / 180);   // about 0.5 s to get there at any frame rate (a slow frame takes a bigger step)
     NAV.flyT = now;
+    var pad = Math.round(m.getContainer().clientHeight * 0.4);
+    if (done && Math.abs(m.getPadding().top - pad) < 1 && Math.abs(m.transform.elevation - T.e) < 0.5) return;   // V145: already there: no jumpTo (each one resets MapLibre's gestures, and a fix comes every second)
     m.jumpTo({ center: [c.lng + (T.lon - c.lng) * q, c.lat + (T.lat - c.lat) * q], elevation: T.e, bearing: b0 + db * q, zoom: z0 + (T.z - z0) * q, pitch: p0 + (T.p - p0) * q,
-      padding: { top: Math.round(m.getContainer().clientHeight * 0.4), bottom: 0, left: 0, right: 0 } });
+      padding: { top: pad, bottom: 0, left: 0, right: 0 } });
+    var zw = z0 + (T.z - z0) * q, pw = p0 + (T.p - p0) * q;   // V145: MapLibre lowered the tilt or zoom to keep the camera above a ridge: that is the
+    if (Math.abs(m.getZoom() - zw) > 0.002) T.z = m.getZoom(); if (Math.abs(m.getPitch() - pw) > 0.05) T.p = m.getPitch();   // target now, so the camera rests
     if (!done) NAV.fly = requestAnimationFrame(navFly);
   }
   function navHead(h, src) {   // compass readings are smoothed (unit vectors); the GPS course only when no compass spoke for 3 s
@@ -8454,11 +8460,18 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navFree() {
     var m = NAV.map; if (!m) return;
     if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; }
-    m.setCenterClampedToGround(false);
+    m.setCenterClampedToGround(false); NAV.mg = false;
     if (NAV.follow) { NAV.follow = false; navBtns(); }
   }
+  // V145 (Sean 2026-12-22: zoom or tilt no longer ends 上為航向): while following you, a pinch, the wheel, a double tap or click and a
+  // two-finger tilt change only the zoom or the tilt the follow camera keeps (NAV.zoom, NAV.pitch); the zoom goes round you, not the
+  // fingers, and the compass or course keeps turning the map. A one-finger pan or a twist still ends following (navFree). [Unverified]
+  function navFol() { return !!(NAV.follow && NAV.fix && NAV.ready && NAV.map); }
+  function navZoomTo(z) {   // following: the follow camera glides to this zoom (navFly), round you
+    var m = NAV.map; NAV.zoom = Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), z)); NAV.pu = -1e9; navCam();
+  }
   function navGround() {   // before a gesture: the centre onto the ground under it, the camera where it is
-    var m = NAV.map; if (!m || !NAV.ready || m.isMoving() || NAV.orb || !m.queryTerrainElevation) return;
+    var m = NAV.map; if (!m || !NAV.ready || m.isMoving() || NAV.orb || !m.queryTerrainElevation || navFol()) return;   // V145: following, the centre is already on the ground under you (navZ), and a jumpTo here reset a double tap
     m.setCenterClampedToGround(false);
     var tr = m.transform, p = m.unproject(tr.centerPoint), e = m.queryTerrainElevation(p);
     if (e == null || Math.abs(e - tr.elevation) < 0.5) return;
@@ -8586,15 +8599,32 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var da = [a.clientX - G.s[0][0], a.clientY - G.s[0][1]], db = [b.clientX - G.s[1][0], b.clientY - G.s[1][1]], dy = (da[1] + db[1]) / 2;
       if (!G.mode) {
         var vert = function (v) { return Math.abs(v[0]) <= 2 || Math.abs(v[1]) > Math.abs(v[0]); };
-        if (da[1] * db[1] < -4 || !vert(da) || !vert(db) || Math.abs(Math.abs(da[1]) - Math.abs(db[1])) > 3 * NAV_TILT) { G.mode = G.own ? 'z' : 'x'; if (G.own) { e.preventDefault(); e.stopPropagation(); navPinch(G, a, b); } return; }   // a pinch, a twist or a pan: MapLibre's
+        if (da[1] * db[1] < -4 || !vert(da) || !vert(db) || Math.abs(Math.abs(da[1]) - Math.abs(db[1])) > 3 * NAV_TILT) { G.mode = G.own || navFol() ? 'z' : 'x'; if (G.mode === 'z') { e.preventDefault(); e.stopPropagation(); navPinch(G, a, b); } return; }   // a pinch, a twist or a pan: MapLibre's
         e.preventDefault(); e.stopPropagation();   // could still be a tilt: MapLibre waits
         if (Math.min(Math.abs(da[1]), Math.abs(db[1])) < NAV_TILT / 2 || Math.abs(dy) < NAV_TILT) return;
-        G.mode = 'p'; navFree(); if (m) m.stop();
+        G.mode = 'p'; G.f = navFol(); if (!G.f) navFree(); if (m) m.stop();   // V145: following, a tilt keeps following
       }
-      if (m) m.jumpTo({ pitch: Math.max(m.getMinPitch(), Math.min(m.getMaxPitch(), G.p - dy * 0.5)), elevation: G.e });   // the centre's height kept (Dead End 27)
+      if (!m) return;
+      var pt = Math.max(m.getMinPitch(), Math.min(m.getMaxPitch(), G.p - dy * 0.5));
+      if (G.f && NAV.follow) { NAV.pitch = pt; if (NAV.tgt) NAV.tgt.p = pt; m.jumpTo({ pitch: pt, elevation: m.transform.elevation }); return; }   // the follow camera keeps this tilt; the compass still turns it
+      m.jumpTo({ pitch: pt, elevation: G.e });   // the centre's height kept (Dead End 27)
     }, { capture: true, passive: false });
     var end = function (e) { if (!G) return; if (!e.touches.length) G = null; else if (!G.mode) G.mode = 'x'; };
     box.addEventListener('touchend', end, { capture: true, passive: true }); box.addEventListener('touchcancel', end, { capture: true, passive: true });
+  }
+  function navMapBind(box) {   // V145: once, on #navMap (kept between maps; navBuild added these again for every new map)
+    ['pointerdown', 'wheel'].forEach(function (ev) { box.addEventListener(ev, function (e) { if (navMbAt(e.target)) return; navOrbEnd(); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is; V144: not one on the map's buttons
+    box.addEventListener('wheel', function (e) {   // V145: following, the wheel zooms round you and following goes on
+      if (navMbAt(e.target) || !navFol()) return;
+      e.preventDefault(); e.stopPropagation();
+      var k = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? 800 : 1;
+      navZoomTo(NAV.zoom - Math.max(-1, Math.min(1, e.deltaY * k / 450)));   // [Unverified] about MapLibre's rate
+    }, { capture: true, passive: false });
+    // Every jumpTo of the follow camera resets MapLibre's gestures, so while one finger (or the mouse) is down, and for 0.5 s after it lifts
+    // (a double tap's second tap), navFly holds still; two fingers are handled here (navTiltBind), so the camera goes on turning then.
+    NAV.ps = {}; NAV.pn = 0; NAV.pm = 0; NAV.pu = -1e9;
+    box.addEventListener('pointerdown', function (e) { if (navMbAt(e.target) || NAV.ps[e.pointerId]) return; if (!NAV.pn) NAV.pm = 0; NAV.ps[e.pointerId] = 1; NAV.pn++; NAV.pm = Math.max(NAV.pm, NAV.pn); }, { capture: true, passive: true });
+    ['pointerup', 'pointercancel'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (!NAV.ps[e.pointerId]) return; delete NAV.ps[e.pointerId]; NAV.pn--; NAV.pu = performance.now(); }, true); });
   }
   function navPinch(G, a, b) {   // V140 fix: two fingers, one on a pin or a label: zoom, turn and move as MapLibre would
     var m = NAV.map; if (!m) return;
@@ -8602,9 +8632,18 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var P = new Pt((a.clientX + b.clientX) / 2 - r.left, (a.clientY + b.clientY) / 2 - r.top), v = [b.clientX - a.clientX, b.clientY - a.clientY], d = Math.max(1, Math.hypot(v[0], v[1]));
     if (!G.z) {   // from where the fingers touched (nothing moved while it waited to see a tilt)
       var s0 = G.s[0], s1 = G.s[1], v0 = [s1[0] - s0[0], s1[1] - s0[1]];
-      navFree(); m.stop(); G.z = { z: m.getZoom(), b: m.getBearing(), e: m.transform.elevation, d: Math.max(1, Math.hypot(v0[0], v0[1])), v: v0, L: m.transform.screenPointToLocation(new Pt((s0[0] + s1[0]) / 2 - r.left, (s0[1] + s1[1]) / 2 - r.top)), r: 0 };
+      var fol = navFol(); if (!fol) { navFree(); m.stop(); }   // V145: following, a pinch keeps following
+      G.z = { z: m.getZoom(), b: m.getBearing(), e: m.transform.elevation, d: Math.max(1, Math.hypot(v0[0], v0[1])), v: v0, L: m.transform.screenPointToLocation(new Pt((s0[0] + s1[0]) / 2 - r.left, (s0[1] + s1[1]) / 2 - r.top)), r: 0, f: fol };
     }
     var Z = G.z, ang = Math.atan2(Z.v[0] * v[1] - Z.v[1] * v[0], Z.v[0] * v[0] + Z.v[1] * v[1]) * 180 / Math.PI;
+    if (Z.f && NAV.follow) {
+      if (Math.abs(ang) <= 10) {   // V145: zoom only, round you (the centre); the compass keeps turning the map
+        var zz = Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), Z.z + Math.log2(d / Z.d)));
+        NAV.zoom = zz; if (NAV.tgt) NAV.tgt.z = zz; m.jumpTo({ zoom: zz, elevation: m.transform.elevation }); return;
+      }
+      navFree(); m.stop();   // a twist ends following; from here on the usual pinch, starting where the fingers are now
+      Z.f = false; Z.z = m.getZoom(); Z.b = m.getBearing(); Z.e = m.transform.elevation; Z.d = d; Z.v = v; Z.L = m.transform.screenPointToLocation(P); Z.r = 1e-6; ang = 0;
+    }
     if (!Z.r && Math.abs(ang) > 10) Z.r = ang;   // [Unverified] degrees before a twist turns the map
     var tr = m.transform.clone();
     tr.setZoom(Math.max(m.getMinZoom(), Math.min(m.getMaxZoom(), Z.z + Math.log2(d / Z.d)))); tr.setBearing(Z.b - (Z.r ? ang - Z.r : 0));   // turned with the fingers, as MapLibre's twist tr.setElevation(Z.e); tr.setLocationAtPoint(Z.L, P);
@@ -8630,6 +8669,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       try { map = new ml.Map({ container: 'navMap', style: navStyle(d, rm), bounds: navBox(d), fitBoundsOptions: { padding: 40 }, maxPitch: 85, attributionControl: { compact: true }, fadeDuration: 0, centerClampedToGround: false, localIdeographFontFamily: false }); }   // V139: Chinese from our glyphs too, the same on every device
       catch (e) { throw new Error('webgl'); }
       NAV.map = map; map.touchPitch.disable();   // V139 fix: navTiltBind tilts
+      var ease = map.easeTo;
+      map.easeTo = function (o, x) {   // V145: MapLibre's double tap, double click and two-finger tap zoom round the finger with easeTo
+        var ev = x && x.originalEvent;
+        if (ev && o && o.around && navFol() && typeof o.zoom === 'number') { navZoomTo(o.zoom); return this; }   // following: the same zoom, round you
+        return ease.call(this, o, x);
+      };
       var go = function () {   // 'load' can be missed when the first frame is skipped, so the style state is also polled
         if (NAV.ready || NAV.map !== map || !map.isStyleLoaded()) return;
         NAV.ready = true; clearInterval(poll);
@@ -8642,8 +8687,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       map.on('render', navPlace);
       map.on('sourcedata', function (e) { if (e.sourceId === 'dem' && e.tile && NAV.map === map) NAV.usig = null; });   // V142: finer terrain moves the ground under the marks too (at a steep tilt by up to km), so they are made again
       map.getCanvasContainer().addEventListener('pointerdown', navRtDown);   // V136: holding the crosshair or the route
-      ['pointerdown', 'wheel'].forEach(function (ev) { map.getContainer().addEventListener(ev, function (e) { if (navMbAt(e.target)) return; navOrbEnd(); navGround(); }, { capture: true, passive: true }); });   // V140: a touch stops 環繞 where it is; V144: not one on the map's buttons
-      ['dragstart', 'zoomstart', 'rotatestart', 'pitchstart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
+      ['dragstart', 'rotatestart', 'wheel'].forEach(function (ev) { map.on(ev, function (e) { if (e.originalEvent) navFree(); }); });   // a wheel's zoomstart comes without its event
+      ['zoomstart', 'pitchstart'].forEach(function (ev) {   // V145: following, MapLibre's own zoom or tilt (double tap and drag, ctrl drag) keeps following
+        map.on(ev, function (e) { if (!e.originalEvent) return; if (!navFol()) { navFree(); return; } NAV.mg = true; if (NAV.fly) { cancelAnimationFrame(NAV.fly); NAV.fly = 0; } });
+      });
+      ['zoomend', 'pitchend'].forEach(function (ev) {
+        map.on(ev, function () { if (NAV.mg) Promise.resolve().then(function () { if (!NAV.mg || NAV.map !== map) return; NAV.mg = false; if (NAV.follow) { map.stop(true); NAV.zoom = map.getZoom(); NAV.pitch = map.getPitch(); navCam(); } }); });
+      });
       ['dragend', 'zoomend', 'rotateend', 'pitchend'].forEach(function (ev) {   // the glide MapLibre starts right after these is stopped at once
         map.on(ev, function (e) { if (e.originalEvent) Promise.resolve().then(function () { if (NAV.map === map && !NAV.follow) map.stop(true); }); });
       });
@@ -8694,6 +8744,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navFs').addEventListener('click', function () { navFs(!$('navDlg').classList.contains('fs')); });   // V143; V144: one button on the map
     document.addEventListener('fullscreenchange', navFsChange); document.addEventListener('webkitfullscreenchange', navFsChange);
     navTiltBind($('navMap'));   // V139 fix
+    navMapBind($('navMap'));   // V145
     $('navPt').addEventListener('submit', navPtSave);
     $('navPtNo').addEventListener('click', navPtClose);
     $('navPtDel').addEventListener('click', navPtDel);
