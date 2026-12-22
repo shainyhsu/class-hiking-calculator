@@ -8609,8 +8609,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (G.f && NAV.follow) { NAV.pitch = pt; if (NAV.tgt) NAV.tgt.p = pt; m.jumpTo({ pitch: pt, elevation: m.transform.elevation }); return; }   // the follow camera keeps this tilt; the compass still turns it
       m.jumpTo({ pitch: pt, elevation: G.e });   // the centre's height kept (Dead End 27)
     }, { capture: true, passive: false });
-    var end = function (e) { if (!G) return; if (G.mode === 'p' || G.mode === 'z') NAV.twoEv = e;   // V145: this lift is not MapLibre's two-finger tap (zoom out)
-      if (!e.touches.length) G = null; else if (!G.mode) G.mode = 'x'; };
+    var end = function (e) { if (!G) return; if (!e.touches.length) G = null; else if (!G.mode) G.mode = 'x'; };
     box.addEventListener('touchend', end, { capture: true, passive: true }); box.addEventListener('touchcancel', end, { capture: true, passive: true });
   }
   function navMapBind(box) {   // V145: once, on #navMap (kept between maps; navBuild added these again for every new map)
@@ -8673,10 +8672,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var ease = map.easeTo;
       map.easeTo = function (o, x) {   // V145: MapLibre's double tap, double click and two-finger tap zoom round the finger with easeTo
         var ev = x && x.originalEvent;
-        if (ev && o && o.around) {
-          if (ev === NAV.twoEv) return this;   // the lift of a quick tilt or pinch done in navTiltBind, not a two-finger tap: no zoom out
-          if (navFol() && typeof o.zoom === 'number') { navZoomTo(o.zoom); return this; }   // following: the same zoom, round you
-        }
+        if (ev && o && o.around && navFol() && typeof o.zoom === 'number') { navZoomTo(o.zoom); return this; }   // following: the same zoom, round you
         return ease.call(this, o, x);
       };
       var go = function () {   // 'load' can be missed when the first frame is skipped, so the style state is also polled
