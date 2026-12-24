@@ -1033,6 +1033,17 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     '下載分段時間': 'Download segment times',
     '分段時間（JSON）：路線每 20 m 一段，附路況、路況係數 η 與預計移動分鐘；載入實走紀錄時另附實際移動分鐘。給路線剖面比較的負荷卡算步速與熱量。': 'Segment times (JSON): the route in 20 m steps, each with its terrain, terrain factor η and planned moving minutes; with a walk record loaded, its own moving minutes too. For the load card of Multi-Route Profile Comparison, which works out pace and energy from them.'
   });
+  Object.assign(EN, {   // V147: 盲點二 2a in the 實走分析圖
+    '未經過（最近 {0} m）｜{1} km': 'Not passed (nearest {0} m) | {1} km',
+    '偏離計畫路線 {0}–{1}': 'Off the planned route {0}–{1}',
+    '走 {0} km，最遠 {1} m': 'Walked {0} km, farthest {1} m',
+    '經過 {0}': 'Passed {0}',
+    '{0}（{1} m）': '{0} ({1} m)',
+    '大休｜偏離計畫路線時': 'Long break | off the planned route',
+    '小休 {0} 次共 {1}（{2}–{3} 之間，偏離計畫路線時）': '{0} short breaks, {1} in all (within {2}–{3}, off the planned route)',
+    '小休 {0}（{1}，偏離計畫路線時）': 'Short break {0} ({1}, off the planned route)',
+    '小休 {0}–{1}（{2}，偏離計畫路線時）': 'Short break {0}–{1} ({2}, off the planned route)'
+  });
   Object.assign(EN, {"停 {0} 分，{1} 出發":"Stop {0} min, leave {1}","／全雨移動":" / Rain moving","輕裝 {0} kg／重裝路段":"Light pack {0} kg / Heavy-pack sections","重裝（全段）":"Heavy pack (entire route)","輕裝 {0} kg（全段）":"Light pack {0} kg (entire route)","勞侖茲函數：{0}":"Lorentz function: {0}","{0}｜終點：全晴 {1}／全雨 {2}":"{0} | finish: dry {1} / rain {2}","若全程都：輕裝＋晴天 {0}／重裝＋雨天 {1}／晴天＋跑 {2}（路跑 {3} km／小時計算）":"If the whole route is: light + dry {0} / heavy + rain {1} / dry + running {2} (running at {3} km/h)","最快與最慢情境僅供模型對照，非行程保證，請自行評估風險。":"The fastest and slowest scenarios are for model comparison only, not a guarantee of the itinerary; assess the risks yourself.","各點大休已計入，未計入10%的餘裕時間":"Long breaks at each point are included; the 10% time margin is not included","各點大休已計入，10%的餘裕時間亦已計入":"Long breaks at each point are included; the 10% time margin is also included","小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Short breaks: uphill & flat {0} min/hour, downhill {1} min/hour" ,"{0}（{1}）{2} 出發，{3} 抵達，{4}":"{0} ({1}) {2} start, {3} arrive, {4}","紀錄中斷：{0} 次共 {1}，不算移動或停下。":"Recording gaps: {0} totaling {1}; excluded from moving and stopping." ,"{0} km｜爬升 {1} m｜下降 {2} m｜移動 {3}":"{0} km | ascent {1} m | descent {2} m | moving {3}","有":"yes","無":"no","已套用":"applied","未套用":"not applied"});
   Object.assign(EN, {"圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。":"Image (A4 JPG): export an A4 image, with a preview below. Portrait is suited to reading on a phone; landscape shows a wider route profile. After walk analysis is complete, use “Save image” to save it directly to this computer.","複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。":"Copy all text: copy the plain-text timetable for trip registration and sharing in messaging apps.","GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。":"GPX: the exported GPX contains the route track, planned hourly passage points, landmarks and their expected times. Import it into another hiking app to show the route and time points. Waypoints with the same name and icon within 30 m are merged. When the same place is passed more than once, its name includes the time, e.g. “Left 09:44” and “Right 13:14”.","載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。":"Load walk record: load a GPX recorded by a phone or watch; it must contain enough time information. Loading it does not change the current planned route. If the walk record matches the planned route, the analysis keeps the route’s edited timetable points and markers such as full-hour and kilometre points. If there is no planned route, or the record cannot be matched to it, the analysis uses the record’s own track and waypoints. When the route itself is a recorded track, there is no need to load it again; the walk analysis uses it directly.","紀錄保存：實走紀錄和計畫一起存在這台瀏覽器，重新整理後仍在；「儲存」的短連結和檔案也會帶著它。做不出短連結時（例如沒有網路）改給完整連結；放進紀錄會超過 4,800 字時就不帶紀錄，儲存視窗會說明。":"Record storage: the walk record is kept with the plan in this browser and is still there after reloading; save short links and files carry it too. When a short link can’t be made (offline, for example), the full link leaves the record out if it would pass 4,800 characters, and the save panel says so.","實走分析圖：":"Walk analysis:","1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。":"1. This chart compares the actual track with the planned route and breaks down how the time of the whole trip was spent. When the track matches the planned route, the chart automatically marks the checkpoints you set, the full hours and every kilometre.","2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。":"2. Any single stop, or the stops added up at a checkpoint, of 10 minutes or more has a light-green background, so the long breaks are easy to find.","3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。":"3. Stops under 10 minutes are worked out for “uphill & flat” and “downhill” apart, as the average short-break minutes in each hour, to compare with the short breaks in the plan. GPS signal gaps are still marked on the shared image, so a break in the record is not mistaken for normal walking or a stop."});
   Object.assign(EN, {"上坡與平路移動 {0}、小休 {1}；下坡移動 {2}、小休 {3}":"Uphill & flat moving {0}, short breaks {1}; downhill moving {2}, short breaks {3}","小休 {0} 次共 {1}（{2}–{3} 之間，{4} km）":"{0} short breaks, {1} in all (within {2}–{3}, {4} km)","最初照到陽光是地形遮蔽日出，最後一道光結束則是地形遮蔽日落。出發前看起點位置有無日光，途中按照預計時間的位置，抵達後按照終點位置":"the first sunlight is the terrain sunrise, and the end of the last light is the terrain sunset. Before departure, check whether there is sunlight at the start; along the route, use the position at the expected time; after arrival, use the end position","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{6}；和目前的路線對不上（偏離中位數 {5} m），位置改用紀錄本身的軌跡和航點；要對到路線的檢查點，請確認是同一條路線，走的方向相反時先按「反轉方向」。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {6}; it does not match the current route (median offset {5} m), so places come from the record’s own track and waypoints. To use the route’s checkpoints, check that it is the same route; if you walked it the other way, tap “Reverse direction” first.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{5}；目前沒有路線，位置用紀錄本身的軌跡和航點。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {5}; there is no route, so places come from the record’s own track and waypoints.","實走紀錄「{0}」：{1} {2} 出發、{3} 抵達，休息 {4} 次，{8}；對到路線 {5}–{6} km，偏離中位數 {7} m。":"Walk record “{0}”: {1}, left {2}, arrived {3}, {4} stops, {8}; matched to {5}–{6} km of the route, median offset {7} m.","目前的路線本身是有時間的紀錄，「實走分析圖」直接用它；{0}。":"The current route is itself a timed record; “Walk analysis” uses it directly; {0}.","計畫小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Planned short breaks: uphill & flat {0} min/hour, downhill {1} min/hour","／全雨移動 ":" / rain moving ","上坡與平路 {0} 分／小時":"uphill & flat {0} min/hour","下坡 {0} 分／小時":"downhill {0} min/hour","上坡與平路 {0} 分":"uphill & flat {0} min","下坡 {0} 分":"downhill {0} min","上坡與平路移動不到 15 分鐘":"uphill & flat under 15 min of moving","下坡移動不到 15 分鐘":"downhill under 15 min of moving","小休每小時{0}、{1}（計畫：上坡與平路 {2} 分、下坡 {3} 分）":"short breaks per hour {0}, {1} (plan: uphill & flat {2} min, downhill {3} min)","實走小休：{0}、{1}（不到 10 分鐘的 {2} 次共 {3}）":"Short breaks walked: {0}, {1} ({2} stops under 10 min, {3} in all)","＋小休 ":" + short breaks "});   // V94, V95
@@ -2472,6 +2483,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   var DEFER = false, DEFER_DUE = false;   // V123: on open, the plan paints first; the calibration and the walk analysis follow a frame later
   var LAST = null, PM = null;   // PM: model parameters with the team speed (v27)
   var ACT = null, ACT_R = 60, ACT_END = 15, ACT_TOL = 100;   // V77 實走分析圖: a stop within 60 m (route distance) of a named point is that point's stop (15 m at the start and the end); points up to 100 m past the record's ends count as walked
+  var ACT_SEEN = 150, ACT_DEV = 100, ACT_FAR = 200;   // V147 盲點二 2a [Unverified, from 12/09 alone]: a point is passed within 150 m; a stretch 100 m or more off the route all along and over 200 m at most is listed
   var PMODE = 'cp', BDS = [], DRAG = null, SUPPRESS = false, PZ = 1, PDRAG = null;   // V54: PZ = 1 / pinch zoom (the point circles keep their size), PDRAG = a point being moved   // v31: profile click mode, section boundaries on screen, boundary drag
 
   // ---------- helpers ----------
@@ -4425,7 +4437,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     var stops = runs(function (k) { return G.stop[k] && !G.gap[k]; }), gaps = runs(function (k) { return G.gap[k]; });
     function over(list, a, b) { var s = 0; list.forEach(function (o) { s += Math.max(0, Math.min(b, o.b) - Math.max(a, o.a)); }); return s; }
-    var base = cps.filter(function (p) { return p.kind !== 'hour' && p.d >= d0 - ACT_TOL && p.d <= d1 + ACT_TOL; });   // the route's points on the part walked (V82: or the record's own)
+    function hourKept(p) { return p.kind === 'user' && p.id >= 100000 && p.id < 200000 && /^\d\d:00( 整點)?$/.test(p.name || ''); }   // V147: an hour point turned fixed, still under its hour name
+    var base = cps.filter(function (p) { return p.kind !== 'hour' && !hourKept(p) && p.d >= d0 - ACT_TOL && p.d <= d1 + ACT_TOL; });   // the route's points on the part walked (V82: or the record's own); V147: such hour points left out (the plan picture keeps them)
     if (!base.length || base[0].d > d0 + ACT_TOL) base.unshift({ d: d0, name: _t('紀錄開始'), kind: 'start', id: -1 });
     if (base[base.length - 1].d < d1 - ACT_TOL) base.push({ d: d1, name: _t('紀錄結束'), kind: 'end', id: -2 });
     var lastI = base.length - 1;
@@ -4444,6 +4457,56 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       else { arr = tAt(p.d); dep = arr; if (at.length) { arr = Math.min(arr, at[0].a); dep = Math.max(arr, at[at.length - 1].b); } }
       return { cp: p, arr: arr, dep: dep, at: at, list: [] };
     });
+    // V147 盲點二 2a (Shainy 2026-12-16 Q1, Q2) [Unverified]: a planned point counts as passed only when the record came within ACT_SEEN of it
+    // between the times its neighbours were reached; else it is printed 未經過 (nearest N m) and its stops become stops on the way. A stretch
+    // ACT_DEV or more off the route all along (the nearest distance to the whole route: the match's own offset can be to a spot pushed along,
+    // Dead End 8) and over ACT_FAR somewhere is listed with its times, the distance walked, the farthest and the file's waypoints passed
+    // within ACT_DEV in it. The profile draws nothing new: no slanted line until a flat map shows the way walked.
+    var notes = [], devs = [];
+    if (!X && G.la && mt.off) {
+      var R0 = tr.raw[0], kx0 = Math.cos(R0.lat * Math.PI / 180) * 111320, ky0 = 110574;
+      var gk = function (ts) { return Math.max(0, Math.min(n - 1, Math.round((ts - G.t[0]) / G.step))); };
+      var dTo = function (k, q) { return Math.hypot((G.lo[k] - q.lon) * kx0, (G.la[k] - q.lat) * ky0); };
+      rows = rows.filter(function (r, j) {
+        if (j === 0 || j === lastI || r.cp.id < 0) return true;
+        var q = ptAt(tr, r.cp.d), k0 = gk(tAt(base[j - 1].d)), k1 = gk(tAt(base[j + 1].d)), near = Infinity;
+        for (var k = k0; k <= k1; k++) if (!G.gap[k]) near = Math.min(near, dTo(k, q));
+        if (near <= ACT_SEEN || near === Infinity) return true;   // no position in the window: left as it was
+        r.at.forEach(function (sp) { sp.at = -1; });
+        notes.push({ type: 'miss', t: tAt(r.cp.d), cp: r.cp, near: Math.round(near) });
+        return false;
+      });
+      lastI = rows.length - 1;
+      var SX = [], SY = [], wps = (T.parsed && T.parsed.wpts) || [];
+      tr.raw.forEach(function (p) { SX.push((p.lon - R0.lon) * kx0); SY.push((p.lat - R0.lat) * ky0); });
+      var offAt = function (k) {
+        if (!(mt.off[k] >= ACT_DEV)) return mt.off[k];   // nearer than that to the matched spot: nearer to the route too
+        var x = (G.lo[k] - R0.lon) * kx0, y = (G.la[k] - R0.lat) * ky0, b = Infinity;
+        for (var s = 1; s < SX.length; s++) {
+          var ax = SX[s - 1], ay = SY[s - 1], bx = SX[s] - ax, by = SY[s] - ay, L2 = bx * bx + by * by, u = L2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * bx + (y - ay) * by) / L2)) : 0, ex = x - ax - u * bx, ey = y - ay - u * by;
+          if (ex * ex + ey * ey < b) b = ex * ex + ey * ey;
+        }
+        return Math.sqrt(b);
+      };
+      var run = null;
+      for (var k = 0; k <= n; k++) {
+        if (k < n && G.gap[k]) continue;   // a gap goes on with the stretch it is in
+        var dk = k < n ? offAt(k) : 0;
+        if (dk >= ACT_DEV) { if (!run) run = { k0: k, k1: k, far: 0 }; run.k1 = k; run.far = Math.max(run.far, dk); }
+        else if (run) { if (run.far > ACT_FAR) devs.push(run); run = null; }
+      }
+      devs.forEach(function (o) {
+        var wp = [];
+        wps.forEach(function (w) {
+          var best = Infinity, bt = 0;
+          for (var k = o.k0; k <= o.k1; k++) if (!G.gap[k]) { var dd = dTo(k, w); if (dd < best) { best = dd; bt = G.t[k]; } }
+          if (best <= ACT_DEV) wp.push({ name: w.name || '', near: Math.round(best), t: bt });
+        });
+        wp.sort(function (p, q) { return p.t - q.t; });
+        o.a = G.t[o.k0]; o.b = G.t[o.k1]; o.walk = G.d[o.k1] - G.d[o.k0]; o.wp = wp;
+        notes.push({ type: 'dev', t: o.a, a: o.a, b: o.b, walk: o.walk, far: Math.round(o.far), wp: wp });
+      });
+    }
     for (i = rows.length - 1; i > 0; i--) { if (rows[i - 1].dep > rows[i].arr) rows[i - 1].dep = rows[i].arr; if (rows[i - 1].arr > rows[i - 1].dep) rows[i - 1].arr = rows[i - 1].dep; }   // a point inside the next point's stop area: reached at that stop
     stops.forEach(function (sp) {   // V94: a stop going on past the departure from the start is the start's: the departure is its end
       if (sp.at < 0 && sp.a < rows[0].dep && sp.b > rows[0].dep && (lastI < 1 || sp.b <= rows[1].arr)) { sp.at = 0; rows[0].at.push(sp); rows[0].dep = sp.b; }
@@ -4455,6 +4518,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var th = day0 + h * 3600, dh = dAt(th);
       if (rows.some(function (r) { return r.at.length && th >= r.arr && th <= r.dep; })) continue;   // inside the stop at a point: see that point
       if (stops.some(function (sp) { return th > sp.a && th < sp.b; })) continue;   // V94: inside a stop on the way: see that stop
+      if (devs.some(function (o) { return th > o.a && th < o.b; })) continue;   // V147: off the route then: see that stretch (its route position means nothing)
       if (base.some(function (p) { return Math.abs(p.d - dh) < 40; })) continue;
       rows.push({ cp: { d: dh, name: pad(((h % 24) + 24) % 24) + _t(':00 整點'), kind: 'hour', stop: 0, id: 100000 + h }, arr: th, dep: th, at: [], list: [] });
     }
@@ -4485,6 +4549,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
               mv: (arrN - dep0 - stopIn - gapIn) / 60, n: stops.filter(function (o) { return o.b > dep0 && o.a < arrN; }).length, gapN: gaps.filter(function (o) { return o.b > dep0 && o.a < arrN; }).length,
               rec: [mn(G.t[0]), mn(G.t[n - 1])], gaps: gaps.map(function (o) { return { a: mn(o.a), b: mn(o.b) }; }), day0: day0 };
     var cA = { act: true, A: A, date: ds, tr: tr, st: c.st, m: c.m, buf: c.buf, rows: out, sun: sunA, startMin: mn(dep0) };
+    cA.notes = notes.map(function (o) {   // V147: in the picture between the rows, by time (a point not passed: when the record was at its route distance)
+      var e = { type: o.type, k: mn(o.t) };
+      if (o.type === 'miss') { e.cp = o.cp; e.near = o.near; }
+      else { e.a = mn(o.a); e.b = mn(o.b); e.walk = o.walk; e.far = o.far; e.wp = o.wp.map(function (w) { return { name: w.name, near: w.near, t: mn(w.t) }; }); }
+      return e;
+    }).sort(function (p, q) { return p.k - q.k || (p.type === 'dev' ? -1 : 1) - (q.type === 'dev' ? -1 : 1); });
     if (X) { cA.alone = true; cA.secs = X.secs; cA.secsFull = X.secsFull; cA.range = null; cA.cps = X.cps; cA.name = X.name; A.alone = true; A.miss = miss; }   // V82
     cA.clocks = tr.x.map(function (x) { return mn(Math.min(arrN, Math.max(dep0, tAt(Math.min(Math.max(x, d0), d1))))); });
     cA.lit = sunA && sunA.terr === 'ok' ? sunBand(cA, cA.clocks) : null;
@@ -4712,8 +4782,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     // V83: keep the route points, but insert each on-the-way stop as its own timed row. V94: right before the point it led to, short ones within 300 m as one
     var rows = [];
     pointRows.forEach(function (r, idx) {
-      if (act) V.rows[idx].ents.forEach(function (e) { rows.push({ type: 'stop', e: e }); });
-      rows.push({ type: 'point', data: r, index: idx });
+      if (act) V.rows[idx].ents.forEach(function (e) { rows.push({ type: 'stop', e: e, k: e.a }); });
+      rows.push({ type: 'point', data: r, index: idx, k: idx ? r.arr : r.dep });
+    });
+    if (act && c.notes) c.notes.forEach(function (o) {   // V147 盲點二 2a: points not passed and stretches off the route, in time order after the departure
+      for (var i = 1; i < rows.length && rows[i].k <= o.k; i++);
+      rows.splice(i, 0, { type: o.type, o: o, k: o.k });
     });
     var title = act ? ((T.act && T.act.title) || enRecordName((c.alone ? c.name : (T.name || T.fileName)) || _t('路線')) + _t('（實際行程）')) : (T.title || enRecordName(T.name || T.fileName || _t('路線')));   // V99: typed titles   // V82: a record on its own: its name
     var headerGap = 16, titleY = y, day = act ? A.ds : (S.date || todayStr()), dp = day.split('-').map(Number), dd = new Date(dp[0], dp[1] - 1, dp[2]);
@@ -4808,6 +4882,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     function rule(yy) { ops.push(function (g) { g.fillStyle = col['--ink']; g.fillRect(X, yy, CW, 1.2); }); }
     function drawRow(item, i, X0, CW0, y1, sep) {   // V57: one row of the timetable at X0, CW0 wide, from y1; returns where the next one starts
       if (item.type === 'stop') return drawStopRow(item, X0, CW0, y1, sep);
+      if (item.type === 'miss' || item.type === 'dev') return drawNoteRow(item, X0, CW0, y1, sep);
       var r = item.data, pointIndex = item.index, cp = r.cp, first = pointIndex === 0, isLast = pointIndex === pointRows.length - 1, kd = cp.kind, top = y1 + 10;
       var cx = X0 + 11, cy = top + 11;
       ops.push(function (g) {
@@ -4891,6 +4966,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var e = item.e, top = y1 + 10, nx = X0 + 30, right = X0 + CW0, avail = Math.max(24, right - nx);
       var yEnd = top + 16, f = '700 15px ' + fu, lf = '400 12px ' + fu;
       var start = hm(e.a), end = hm(e.b), k0 = km(R(e.d0)), k1 = km(R(e.d1)), kmT = k0 === k1 ? k0 : k0 + '–' + k1;
+      var offR = act && c.notes && c.notes.some(function (o) { return o.type === 'dev' && e.a >= o.a - 0.5 && e.b <= o.b + 0.5; });   // V147: inside a stretch off the route its route km means nothing
       ops.push(function (g) {
         g.beginPath(); g.arc(X0 + 11, top + 11, 4.2, 0, Math.PI * 2);
         g.fillStyle = '#ffffff'; g.fill(); g.strokeStyle = e.long ? col['--stopb-ink'] : col['--ink2']; g.lineWidth = 1.5; g.stroke();
@@ -4908,14 +4984,34 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
           g.textBaseline = 'alphabetic';
         });
         yEnd = top + bh + 16;
-        text(_f('大休｜{0} km', kmT), nx, yEnd, lf, col['--ink2']);
+        text(offR ? _t('大休｜偏離計畫路線時') : _f('大休｜{0} km', kmT), nx, yEnd, lf, col['--ink2']);
         yEnd += 9;
       } else {
-        var desc = e.k > 1 ? _f('小休 {0} 次共 {1}（{2}–{3} 之間，{4} km）', e.k, minTxt(e.min), start, end, kmT)
+        var desc = offR ? (e.k > 1 ? _f('小休 {0} 次共 {1}（{2}–{3} 之間，偏離計畫路線時）', e.k, minTxt(e.min), start, end)
+          : (e.min < 1 ? _f('小休 {0}（{1}，偏離計畫路線時）', start, minTxt(e.min)) : _f('小休 {0}–{1}（{2}，偏離計畫路線時）', start, end, minTxt(e.min))))
+          : e.k > 1 ? _f('小休 {0} 次共 {1}（{2}–{3} 之間，{4} km）', e.k, minTxt(e.min), start, end, kmT)
           : (e.min < 1 ? _f('小休 {0}（{1}，{2} km）', start, minTxt(e.min), kmT) : _f('小休 {0}–{1}（{2}，{3} km）', start, end, minTxt(e.min), kmT));
         wrap(desc, lf, avail).forEach(function (ln) { text(ln, nx, yEnd, lf, col['--ink2']); yEnd += 17; });
       }
       var yb = yEnd + 4;
+      if (sep) ops.push(function (g) { g.fillStyle = col['--line']; g.fillRect(nx, yb, right - nx, 1); });
+      return yb + 1;
+    }
+    function drawNoteRow(item, X0, CW0, y1, sep) {   // V147 盲點二 2a: a planned point not passed (dashed ring), or a stretch off the route (red ring)
+      var o = item.o, dev = item.type === 'dev', top = y1 + 10, nx = X0 + 30, right = X0 + CW0, avail = Math.max(24, right - nx);
+      var f = '700 15px ' + fu, lf = '400 12px ' + fu, ink = col['--ink2'], yEnd = top + 16;
+      ops.push(function (g) {
+        g.beginPath(); g.arc(X0 + 11, top + 11, 5, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
+        g.strokeStyle = dev ? col['--crit'] : ink; g.lineWidth = 1.5; if (!dev) g.setLineDash([2, 2]); g.stroke(); g.setLineDash([]);
+      });
+      var head = dev ? _f('偏離計畫路線 {0}–{1}', hm(o.a), hm(o.b)) : (o.cp.name || ''), lines = [];
+      if (dev) {
+        lines.push(_f('走 {0} km，最遠 {1} m', km(o.walk), nf(o.far)));
+        if (o.wp.length) lines.push(_f('經過 {0}', o.wp.map(function (w) { return hm(w.t) + ' ' + _f('{0}（{1} m）', w.name, nf(w.near)); }).join(_t('、'))));
+      } else lines.push(_f('未經過（最近 {0} m）｜{1} km', nf(o.near), km(R(o.cp.d))));
+      text(fit(head, f, avail), nx, yEnd, f, dev ? col['--crit'] : col['--ink']);
+      lines.forEach(function (l) { wrap(l, lf, avail).forEach(function (ln) { yEnd += 17; text(ln, nx, yEnd, lf, ink); }); });
+      var yb = yEnd + 10;
       if (sep) ops.push(function (g) { g.fillStyle = col['--line']; g.fillRect(nx, yb, right - nx, 1); });
       return yb + 1;
     }
