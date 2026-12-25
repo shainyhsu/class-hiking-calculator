@@ -46,4 +46,13 @@ const w = C.toTrailJSON(tr, secs, m, rows, (i) => (tr.x[i] <= 3000 ? { mv: 0.25,
 const walked = w.segments.filter(q => 'walkMinutes' in q);
 ok(walked.length > 0 && walked.every(q => q.fromKm < 3) && Math.abs(w.summary.walkMovingMinutes - walked.length * 0.25) < 0.06, 'a walk: its own minutes on the steps walked only');
 ok(JSON.stringify(o).length < 10 * 1024 * L / 1000, `size: ${(JSON.stringify(o).length / 1024 / (L / 1000)).toFixed(1)} KB per km (under 10)`);
+// V148: 柏油路面 (paved) walks with every 林道 factor (heavy, light, rain) and has η 1.0
+const swap = (t) => C.normSections(L, [
+  { a: 0, b: 1000, real: null, terr: t, heavy: true, rain: false, run: false },
+  { a: 1000, b: 3000, real: null, terr: t, heavy: false, rain: true, run: false },
+  { a: 3000, b: L, real: null, terr: t, heavy: false, rain: false, run: false }]);
+const mR = C.applyBuffer(C.runModelV3(tr, swap('road'), 'sun', C.DEFAULTS), buf), mP = C.applyBuffer(C.runModelV3(tr, swap('paved'), 'sun', C.DEFAULTS), buf);
+ok(mP.total > 0 && Math.abs(mR.total - mP.total) < 1e-12, `柏油路面 = 林道 time: ${(mP.total * 60).toFixed(3)} vs ${(mR.total * 60).toFixed(3)} min`);
+const oP = C.toTrailJSON(tr, swap('paved'), mP, C.scheduleV3(cps, mP, buf, 450), null);
+ok(oP.segments.every(q => q.terrain === 'paved' && q.terrainFactor === 1.0), '柏油路面 → η 1.0');
 console.log(`${pass} passed`);
