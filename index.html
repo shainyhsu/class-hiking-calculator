@@ -129,6 +129,8 @@ h2{font-size:1.02rem}
 .btn.ghost{background:transparent;box-shadow:none;color:var(--ink2);border-color:var(--line);font-weight:500}
 .btn.ghost:hover{color:var(--accent);border-color:var(--accent)}
 .btn.add{width:100%;min-height:46px;background:var(--accent-soft);color:var(--accent);border-color:var(--accent-line);box-shadow:none}
+.secbtns{display:flex;flex-wrap:wrap;gap:8px}.secbtns .btn.add{flex:1 1 11.5rem;width:auto;white-space:nowrap}   /* V149: 新增路段 and 依魯地圖標地形 side by side */
+.secsrc{margin:4px 2px 0;font-size:.74rem;color:var(--ink2)}
 .btn.add:hover{border-color:var(--accent);color:var(--accent)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .tools .hint{margin:0;color:var(--ink);font-size:1.08rem;line-height:1.7;opacity:1;font-weight:500}
@@ -508,6 +510,7 @@ details.disc>summary .dsub{font-size:.85rem}
 .secgrid label{font-size:.9rem;gap:4px}
 .secgrid input{min-height:var(--ctl-h);font-size:19px;padding:.4rem .6rem}
 .secspd{font-size:.92rem}
+.secsrc{font-size:.88rem}
 .pgrid{gap:12px 14px}
 .pgrid label{font-size:.95rem}
 .pgrid input{min-height:var(--ctl-h);font-size:19px}
@@ -868,9 +871,9 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   <details class="card fold" id="secCard">
     <summary><h2 id="hSec">路段與地形</h2><span class="fsub" id="secSub"></span><button type="button" class="hinfo" data-help="hpSec" aria-expanded="false" aria-controls="hpSec" aria-label="說明" title="說明">i</button></summary>
     <div class="foldbody">
-    <div class="helppanel" id="hpSec" hidden><div class="hp-sec"><p class="lead">地形後面的數字是該段的平均水平速度（km/h）：坡度、海拔、隊伍速度（跑的路段用跑步速度）和餘裕（有勾時）都已算進去；只算移動、不含小休、大休；點一下就換地形。各段時間加起來等於時間表的移動時間。<br><br>勾「重裝」＝揹 13 kg 大背包，不勾＝輕裝。<br><br>勾「雨天」＝下雨或起霧、路濕，不勾＝晴天。<br><br>勾「跑」＝這段用跑的，速度改用跑步算：平地跑速預設每小時 8 km（在「公式參數」改），約 −9% 的下坡最快，更陡或上坡都會變慢；地形、雨天、海拔跟走路一樣打折，最後乘「進階」裡的「跑步速度」倍數（有路段勾「跑」才會出現）。跑速不看隊伍速度和背包重量，勾了會自動取消「重裝」。<br><br>分界直接在上面的高度剖面拖拉；要多切一段，在剖面選「切路段」再點要切的位置。<br><br>要保存分好的路段：到「匯出」按「下載 GPX」。下次用步程試算載入這個 GPX，路段、檢查點、大休和出發日期時間都會恢復。</p></div><div class="hp-sec"><p class="hint">「新增路段」把最後一段從中間切成兩段；「刪除」把這段併入前一段（第 1 段併入第 2 段）。<br><br>GPX 常把小彎拉直，距離偏短；有實際里程就填，時間會照實際長度算。<br><br>地圖規劃的路線也可能走錯稜線、高度不準。<br><br>知道某段終點的實測海拔（GPS 紀錄、登山口標示）就填，中間的高度會按比例修正；空白就用 GPX 的值（灰字）。<br><br>坡度由 GPX 計算，每種地形都會照坡度放慢；選地形看路面，不看陡不陡。路面平順的陡坡選一般步道：10/29 桃山停機坪以下坡度多在 20% 以上，上下山合計用一般步道算比實走少 12–17%，用樹根岩塊算多估 32–39%（都不含餘裕）。<br><br>「樹根岩塊」用在樹根、岩塊、碎石多，要看腳下或手扶的路面，例如桃山停機坪以上、新武呂溪溪床。<br><br>「泥濘草徑」用在泥濘的草坡路。<br><br>這兩種會限制每小時能爬升與下降的高度，雨天再降。<br><br>拉繩、過溪的時間多花在排隊：在那一點的「大休」填分鐘，地形照路面選。<br><br>「林道」用在林道路面，例如四季林道。<br><br>「柏油路面」用在柏油、水泥等鋪面道路；還沒有柏油路面的實走紀錄，時間先用林道的係數算。<br><br>不勾「重裝」用在行李另外運送的路段，例如行李上菜車；速度會換算得比揹 13 kg 快，林道再快一些。<br><br>勾「雨天」代表整段持續下雨或起霧、路濕，每種地形都會變慢：一般步道時間約多 11%、林道與柏油路面約多 5%、樹根岩塊與泥濘草徑多 17–30%，都是推估。<br><br>沒設定的部分當一般步道、重裝、晴天。</p></div></div>
+    <div class="helppanel" id="hpSec" hidden><div class="hp-sec"><p class="lead">地形後面的數字是該段的平均水平速度（km/h）：坡度、海拔、隊伍速度（跑的路段用跑步速度）和餘裕（有勾時）都已算進去；只算移動、不含小休、大休；點一下就換地形。各段時間加起來等於時間表的移動時間。<br><br>勾「重裝」＝揹 13 kg 大背包，不勾＝輕裝。<br><br>勾「雨天」＝下雨或起霧、路濕，不勾＝晴天。<br><br>勾「跑」＝這段用跑的，速度改用跑步算：平地跑速預設每小時 8 km（在「公式參數」改），約 −9% 的下坡最快，更陡或上坡都會變慢；地形、雨天、海拔跟走路一樣打折，最後乘「進階」裡的「跑步速度」倍數（有路段勾「跑」才會出現）。跑速不看隊伍速度和背包重量，勾了會自動取消「重裝」。<br><br>分界直接在上面的高度剖面拖拉；要多切一段，在剖面選「切路段」再點要切的位置。<br><br>要保存分好的路段：到「匯出」按「下載 GPX」。下次用步程試算載入這個 GPX，路段、檢查點、大休和出發日期時間都會恢復。</p></div><div class="hp-sec"><p class="hint">「新增路段」把最後一段從中間切成兩段；「刪除」把這段併入前一段（第 1 段併入第 2 段）。<br><br>GPX 常把小彎拉直，距離偏短；有實際里程就填，時間會照實際長度算。<br><br>地圖規劃的路線也可能走錯稜線、高度不準。<br><br>知道某段終點的實測海拔（GPS 紀錄、登山口標示）就填，中間的高度會按比例修正；空白就用 GPX 的值（灰字）。<br><br>坡度由 GPX 計算，每種地形都會照坡度放慢；選地形看路面，不看陡不陡。路面平順的陡坡選一般步道：10/29 桃山停機坪以下坡度多在 20% 以上，上下山合計用一般步道算比實走少 12–17%，用樹根岩塊算多估 32–39%（都不含餘裕）。<br><br>「樹根岩塊」用在樹根、岩塊、碎石多，要看腳下或手扶的路面，例如桃山停機坪以上、新武呂溪溪床。<br><br>「泥濘草徑」用在泥濘的草坡路。<br><br>這兩種會限制每小時能爬升與下降的高度，雨天再降。<br><br>拉繩、過溪的時間多花在排隊：在那一點的「大休」填分鐘，地形照路面選。<br><br>「林道」用在林道路面，例如四季林道。<br><br>「柏油路面」用在柏油、水泥等鋪面道路；還沒有柏油路面的實走紀錄，時間先用林道的係數算。<br><br>「依魯地圖標地形」照魯地圖的道路分類替各段填地形：公路、人行步道和標了鋪面的林道填柏油路面，其他林道填林道，步道填一般步道；離魯地圖的路線超過 25 m 的部分、樹根岩塊、泥濘草徑和搭車的段落不動，不到 100 m 的變化併入前後。每段下方寫地形是魯地圖給的還是手動選的；標錯了按「復原」。<br><br>不勾「重裝」用在行李另外運送的路段，例如行李上菜車；速度會換算得比揹 13 kg 快，林道再快一些。<br><br>勾「雨天」代表整段持續下雨或起霧、路濕，每種地形都會變慢：一般步道時間約多 11%、林道與柏油路面約多 5%、樹根岩塊與泥濘草徑多 17–30%，都是推估。<br><br>沒設定的部分當一般步道、重裝、晴天。</p></div></div>
     <div class="seclist" id="secBody"></div>
-    <button class="btn add" id="btnAddSec" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新增路段</button>
+    <div class="secbtns"><button class="btn add" id="btnAddSec" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>新增路段</button><button class="btn add" id="btnRudyTerr" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4.2 6 2.75l4 1.5 3.5-1.5v9.05L10 13.25l-4-1.5-3.5 1.5z"/><path d="M6 2.75v9M10 4.25v9"/></svg>依魯地圖標地形</button></div>
     <p class="profmsg" id="secMsg" aria-live="polite"></p>
     <details class="spdref disc" id="spdBox"><summary>各坡度的水平速度（參考）<span class="dsub">平路、±15%、±30%</span></summary><div id="spdRef"></div></details>
     <div class="inline" style="margin-top:8px"><label for="zStart">起點實測海拔（選填）</label><input type="number" id="zStart" step="1" inputmode="numeric" style="width:5.2rem"> m</div>
@@ -1048,6 +1051,20 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     '柏油路面': 'Paved road', '林道、柏油路面': 'Forest road, paved road',
     '<span><i class="sw" style="background:var(--t-paved)"></i>柏油路面</span>': '<span><i class="sw" style="background:var(--t-paved)"></i>Paved road</span>',
     '「柏油路面」用在柏油、水泥等鋪面道路；還沒有柏油路面的實走紀錄，時間先用林道的係數算。': '“Paved road” is for asphalt, concrete and other paved roads; with no walked records on paved roads yet, its time uses the forest-road factors.'
+  });
+  Object.assign(EN, {   // V149: 依魯地圖標地形
+    '依魯地圖標地形': 'Terrain from Rudy Map', '正在讀魯地圖…': 'Reading Rudy Map…', '先載入路線。': 'Load a route first.',
+    '這條路線不在魯地圖的範圍內。': 'This route is outside Rudy Map.',
+    '讀不到魯地圖：沒有網路，這條路線一帶也沒有下載離線地圖。': 'Rudy Map cannot be read: there is no network and no offline map of this area.',
+    '魯地圖讀取失敗，稍後再試一次。': 'Rudy Map could not be read; try again later.',
+    '這條路線 25 m 內沒有魯地圖的路線，地形沒有改動。': 'No Rudy Map line lies within 25 m of this route; the terrain is unchanged.',
+    '這條路線大多離魯地圖的路線 25 m 以上，地形沒有改動。': 'Most of this route lies more than 25 m from Rudy Map’s lines; the terrain is unchanged.',
+    '已依魯地圖標地形：{0}。': 'Terrain set from Rudy Map: {0}.',
+    '{0} km 離魯地圖的路線超過 25 m，保留原地形。': ' {0} km lies more than 25 m from a Rudy Map line and keeps its terrain.',
+    '樹根岩塊、泥濘草徑、搭車的 {0} 段沒動。': ' {0} roots & rocks, muddy grass path or ride sections are unchanged.',
+    '地形：手動選': 'Terrain: chosen by hand', '地形：魯地圖 {0}': 'Terrain: Rudy Map {0}',
+    '「依魯地圖標地形」照魯地圖的道路分類替各段填地形：公路、人行步道和標了鋪面的林道填柏油路面，其他林道填林道，步道填一般步道；離魯地圖的路線超過 25 m 的部分、樹根岩塊、泥濘草徑和搭車的段落不動，不到 100 m 的變化併入前後。每段下方寫地形是魯地圖給的還是手動選的；標錯了按「復原」。':
+      '“Terrain from Rudy Map” fills in each section’s terrain from Rudy Map’s road classes: roads, footways and forest roads marked paved become paved road, other forest roads forest road, and paths trail. Parts more than 25 m from a Rudy Map line, and roots & rocks, muddy grass path and ride sections, stay as they are; changes under 100 m join their neighbours. Under each section it says whether its terrain came from Rudy Map or was chosen by hand; press “Undo” to go back.'
   });
   Object.assign(EN, {"停 {0} 分，{1} 出發":"Stop {0} min, leave {1}","／全雨移動":" / Rain moving","輕裝 {0} kg／重裝路段":"Light pack {0} kg / Heavy-pack sections","重裝（全段）":"Heavy pack (entire route)","輕裝 {0} kg（全段）":"Light pack {0} kg (entire route)","勞侖茲函數：{0}":"Lorentz function: {0}","{0}｜終點：全晴 {1}／全雨 {2}":"{0} | finish: dry {1} / rain {2}","若全程都：輕裝＋晴天 {0}／重裝＋雨天 {1}／晴天＋跑 {2}（路跑 {3} km／小時計算）":"If the whole route is: light + dry {0} / heavy + rain {1} / dry + running {2} (running at {3} km/h)","最快與最慢情境僅供模型對照，非行程保證，請自行評估風險。":"The fastest and slowest scenarios are for model comparison only, not a guarantee of the itinerary; assess the risks yourself.","各點大休已計入，未計入10%的餘裕時間":"Long breaks at each point are included; the 10% time margin is not included","各點大休已計入，10%的餘裕時間亦已計入":"Long breaks at each point are included; the 10% time margin is also included","小休：上坡與平路 {0} 分／小時、下坡 {1} 分／小時":"Short breaks: uphill & flat {0} min/hour, downhill {1} min/hour" ,"{0}（{1}）{2} 出發，{3} 抵達，{4}":"{0} ({1}) {2} start, {3} arrive, {4}","紀錄中斷：{0} 次共 {1}，不算移動或停下。":"Recording gaps: {0} totaling {1}; excluded from moving and stopping." ,"{0} km｜爬升 {1} m｜下降 {2} m｜移動 {3}":"{0} km | ascent {1} m | descent {2} m | moving {3}","有":"yes","無":"no","已套用":"applied","未套用":"not applied"});
   Object.assign(EN, {"圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。":"Image (A4 JPG): export an A4 image, with a preview below. Portrait is suited to reading on a phone; landscape shows a wider route profile. After walk analysis is complete, use “Save image” to save it directly to this computer.","複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。":"Copy all text: copy the plain-text timetable for trip registration and sharing in messaging apps.","GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。":"GPX: the exported GPX contains the route track, planned hourly passage points, landmarks and their expected times. Import it into another hiking app to show the route and time points. Waypoints with the same name and icon within 30 m are merged. When the same place is passed more than once, its name includes the time, e.g. “Left 09:44” and “Right 13:14”.","載入實走紀錄：載入手機或手錶記錄的 GPX，檔案須包含足夠的時間資訊。載入不會改變目前規劃的路線。若實走紀錄能與規劃路線對應，分析圖會沿用規劃路線中已編輯的點位表，以及整點、每公里等標示點位。若沒有規劃路線，或實走紀錄無法與路線對應，分析圖就改用紀錄本身的軌跡與航點。路線本身是錄下來的軌跡時，不必另外載入，實走分析圖直接用它。":"Load walk record: load a GPX recorded by a phone or watch; it must contain enough time information. Loading it does not change the current planned route. If the walk record matches the planned route, the analysis keeps the route’s edited timetable points and markers such as full-hour and kilometre points. If there is no planned route, or the record cannot be matched to it, the analysis uses the record’s own track and waypoints. When the route itself is a recorded track, there is no need to load it again; the walk analysis uses it directly.","紀錄保存：實走紀錄和計畫一起存在這台瀏覽器，重新整理後仍在；「儲存」的短連結和檔案也會帶著它。做不出短連結時（例如沒有網路）改給完整連結；放進紀錄會超過 4,800 字時就不帶紀錄，儲存視窗會說明。":"Record storage: the walk record is kept with the plan in this browser and is still there after reloading; save short links and files carry it too. When a short link can’t be made (offline, for example), the full link leaves the record out if it would pass 4,800 characters, and the save panel says so.","實走分析圖：":"Walk analysis:","1. 這份圖表將「實際軌跡」與「規劃路線」對照，拆解整趟行程的時間分配。若軌跡能與規劃路線對應，圖上會自動標出已設定的檢查點、整點時刻與每公里里程。":"1. This chart compares the actual track with the planned route and breaks down how the time of the whole trip was spent. When the track matches the planned route, the chart automatically marks the checkpoints you set, the full hours and every kilometre.","2. 凡是單次或檢查點累計休息達 10 分鐘以上，一律以淺綠底色標註，方便辨識大休的位置。":"2. Any single stop, or the stops added up at a checkpoint, of 10 minutes or more has a light-green background, so the long breaks are easy to find.","3. 未滿 10 分鐘的休息，會按照「上坡與平路」／「下坡」兩組數據分開計算為每小時之中的平均小休時間，供對照原定計畫的小休比對。GPS 斷訊仍會在分享圖上標示，避免將紀錄中斷誤認為正常行走或停下。":"3. Stops under 10 minutes are worked out for “uphill & flat” and “downhill” apart, as the average short-break minutes in each hour, to compare with the short breaks in the plan. GPS signal gaps are still marked on the shared image, so a break in the record is not mistaken for normal walking or a stop."});
@@ -2747,13 +2764,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     (T.secsFull || []).forEach(function (q) {
       var a = Math.max(q.a, r0), b = Math.min(q.b, r1);
       if (b - a <= 1) return;
-      sec.push({ a: a - r0, b: b - r0, real: q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true,
+      sec.push({ a: a - r0, b: b - r0, real: q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, src: q.src,
                  zEnd: q.b <= r1 + 1 && isNum(q.zEnd) ? +q.zEnd : null });
     });
     var zS = r0 < 1 && isNum(T.zStart) ? +T.zStart : null;
     var back = sec.slice().reverse().map(function (q) {   // the way back: same settings; its end is where the way out began that section
       var prev = sec.filter(function (p) { return Math.abs(p.b - q.a) < 1; })[0];
-      return { a: 2 * L - q.b, b: 2 * L - q.a, real: q.real, terr: q.terr, heavy: q.heavy, rain: q.rain, run: q.run, ride: q.ride, zEnd: q.a < 1 ? zS : (prev ? prev.zEnd : null) };
+      return { a: 2 * L - q.b, b: 2 * L - q.a, real: q.real, terr: q.terr, heavy: q.heavy, rain: q.rain, run: q.run, ride: q.ride, src: q.src, zEnd: q.a < 1 ? zS : (prev ? prev.zEnd : null) };
     });
     var keep = keptCps('折返點'), s0 = endSym('start');
     T.preMirror = snapRoute();
@@ -2763,7 +2780,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     T.reversed = false; T.range = null; T.suggest = null; T.mirrored = true;
     var sL = sec[sec.length - 1], bF = back[0];   // V78: the turnaround is no boundary: the last section out and its copy back are one (same surface); kept when it holds a measured end altitude
     if (sL && bF && Math.abs(sL.b - L) < 1 && Math.abs(bF.a - L) < 1 && !isNum(sL.zEnd)) {
-      sec[sec.length - 1] = { a: sL.a, b: bF.b, real: sL.real > 0 && bF.real > 0 ? sL.real + bF.real : null, terr: sL.terr, heavy: sL.heavy, rain: sL.rain, run: sL.run, ride: sL.ride, zEnd: bF.zEnd };
+      sec[sec.length - 1] = { a: sL.a, b: bF.b, real: sL.real > 0 && bF.real > 0 ? sL.real + bF.real : null, terr: sL.terr, heavy: sL.heavy, rain: sL.rain, run: sL.run, ride: sL.ride, src: sL.src, zEnd: bF.zEnd };
       back = back.slice(1);
     }
     T.secsFull = sec.concat(back); T.zStart = zS;
@@ -2844,7 +2861,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var knots = [];
     (T.secsFull || []).forEach(function (q) { if (isNum(q.zEnd)) knots.push([q.b, +q.zEnd]); });
     if (isNum(T.zStart)) knots.push([0, +T.zStart]);
-    T.secsFull = (T.secsFull || []).map(function (q) { return { a: Math.max(0, total - q.b), b: Math.min(total, total - q.a), real: q.real, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, zEnd: null }; })
+    T.secsFull = (T.secsFull || []).map(function (q) { return { a: Math.max(0, total - q.b), b: Math.min(total, total - q.a), real: q.real, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, src: q.src, zEnd: null }; })
       .sort(function (p, q) { return p.a - q.a; });
     T.zStart = null;
     knots.forEach(function (k) {
@@ -3499,6 +3516,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var h = q.ride === true ? 0 : C.stretchHours(f, a, b, sc, terr, heavy, rain ? 'rain' : 'sun', PM || MP(), run, cumH0), k = (b - a) * sc / 1000;   // V118: a ride section takes no walking time
     return { h: h, km: k, kmh: h > 0 ? k / h : 0 };
   }
+  function srcTxt(v) { return v === 'hand' ? _t('地形：手動選') : /^rudy:/.test(v || '') ? _f('地形：魯地圖 {0}', v.slice(5)) : ''; }   // V149
   function secModel(q) {   // v40: this section's share of the timetable (v58: with the margin, as the timetable)
     var c = LAST;
     if (!c || !c.m || !T.track) return null;
@@ -3530,7 +3548,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       html.push('<div class="secrow" id="secrow-' + i + '">' +
         _t('<div class="sectop"><span class="secno">第 ') + n + _t(' 段</span><span class="secrange">GPX ') + (Math.max(0, q.a) / 1000).toFixed(2) + '–' + (q.b / 1000).toFixed(2) + ' km</span>' +
         '<button class="btn ghost sm danger" type="button" data-sdel="' + i + _t('" aria-label="刪除第 ') + n + _t(' 段（併入') + (i ? _t('前一段') : _t('下一段')) + _t('）"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.75 4.25h10.5"/><path d="M6.25 4.25V2.9a.65.65 0 0 1 .65-.65h2.2a.65.65 0 0 1 .65.65v1.35"/><path d="M4 4.25l.6 8.6a1.25 1.25 0 0 0 1.25 1.15h4.3a1.25 1.25 0 0 0 1.25-1.15l.6-8.6"/><path d="M6.75 7v4.25M9.25 7v4.25"/></svg>刪除</button></div>') +
-        _t('<fieldset class="terrs"><legend class="sr">第 ') + n + _t(' 段地形（後面是本段平均水平速度）</legend>') + chips + '</fieldset>' +
+        _t('<fieldset class="terrs"><legend class="sr">第 ') + n + _t(' 段地形（後面是本段平均水平速度）</legend>') + chips + '</fieldset>' + (srcTxt(q.src) ? '<p class="secsrc">' + esc(srcTxt(q.src)) + '</p>' : '') +
         '<div class="conds"><span class="packseg" role="radiogroup" aria-label="' + _t('背包') + '"><label class="hv" for="sxh-' + i + '-on"><input type="radio" name="sxh-' + i + '" id="sxh-' + i + '-on" value="1"' + (heavy ? ' checked' : '') + '><span>' + _t('重裝') + ' ' + f2(numOr(PP.calKg, 13)) + ' kg</span></label><label class="hv" for="sxh-' + i + '-off"><input type="radio" name="sxh-' + i + '" id="sxh-' + i + '-off" value="0"' + (!heavy && !run ? ' checked' : '') + '><span>' + _t('輕裝') + ' ' + f2(numOr(PP.lightKg, 2)) + ' kg</span></label></span>' +
         '<label class="hv" for="sxw-' + i + '"><input type="checkbox" id="sxw-' + i + '"' + (rain ? ' checked' : '') + _t('>雨天</label>') +
         '<label class="hv" for="sxu-' + i + '"><input type="checkbox" id="sxu-' + i + '"' + (run ? ' checked' : '') + _t('>跑</label>') +
@@ -5202,7 +5220,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var a = Math.max(0, q.a - r0), b = Math.min(tl, q.b - r0);
       if (b - a <= 1) return;
       secs.push({ a: Math.round(a * 10) / 10, b: Math.round(b * 10) / 10, real: q.real > 0 && q.b > q.a ? Math.round(q.real * (b - a) / (q.b - q.a)) : null,
-                  terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, zEnd: isNum(q.zEnd) && q.b - r0 <= tl + 1 ? +q.zEnd : null });
+                  terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, src: q.src, zEnd: isNum(q.zEnd) && q.b - r0 <= tl + 1 ? +q.zEnd : null });
     });
     return { app: 'class-hiking-calculator', v: 1, saved: new Date().toISOString(), total: Math.round(tl * 10) / 10, smooth: T.recorded ? 3 : (T.smooth > 1 ? T.smooth : 1),
              secs: secs, seq: T.seq, zStart: r0 > 0 ? null : T.zStart, mirrored: !!T.mirrored && !T.range, title: T.title || '',
@@ -5221,6 +5239,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var n = newSec(Math.max(0, +q.a), Math.min(tl, +q.b));
       n.real = isNum(q.real) && +q.real > 0 ? +q.real : null; n.terr = C.TERRAIN_KEYS.indexOf(q.terr) >= 0 ? q.terr : 'trail';
       n.heavy = q.heavy !== false; n.rain = q.rain === true; n.run = q.run === true; n.ride = q.ride === true; n.zEnd = isNum(q.zEnd) ? +q.zEnd : null;
+      if (/^(hand|rudy:[a-z_]{1,32})$/.test(q.src || '')) n.src = q.src;   // V149: where the terrain came from
       if (n.run) n.heavy = false;
       return n;
     });
@@ -5899,6 +5918,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (b - a < 200) { say('secMsg', _t('最後一段太短，不能再切；在上面的剖面選「切路段」，點要切的位置。')); return; }
       splitAt((a + b) / 2, 'secMsg');
     });
+    $('btnRudyTerr').addEventListener('click', function () {   // V149: terrain from Rudy Map's lines, undone with 復原
+      var bt = $('btnRudyTerr');
+      if (!T.full) { say('secMsg', _t('先載入路線。')); return; }
+      bt.disabled = true; say('secMsg', _t('正在讀魯地圖…'));
+      rudyTerr().then(function (res) {
+        if (typeof res === 'string') { say('secMsg', res); return; }
+        snapUndo(); T.secsFull = res.secs; sortSecs(); refreshSecs(); render(); undoMsg(res.msg, 'secMsg');
+      }).catch(function () { say('secMsg', _t('魯地圖讀取失敗，稍後再試一次。')); }).then(function () { bt.disabled = false; });
+    });
     $('packBar').addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('[data-pack]') : null; if (!b || !T.full) return;
       var v = b.getAttribute('data-pack');
@@ -5924,7 +5952,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       else if (m[1] === 'w') q.rain = !!e.target.checked;
       else if (m[1] === 'u') { q.run = !!e.target.checked; if (q.run) q.heavy = false; }
       else if (m[1] === 'c') q.ride = !!e.target.checked;   // V118
-      else q.terr = v;
+      else { q.terr = v; q.src = 'hand'; }   // V149
       if (q.b < q.a) { var t = q.a; q.a = q.b; q.b = t; }
       T.secsFull.sort(function (p, r) { return p.a - r.a; });
       refreshSecs(); render();
@@ -5942,13 +5970,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
     var UNDO = null, ICON_UNDO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.9 8a5.1 5.1 0 1 0 1.5-3.6"/><path d="M2.75 2.5v3.1h3.1"/></svg>';
     function snapUndo() { UNDO = { cps: clone(T.cps), secs: clone(T.secsFull), skip: (S.hourSkip || []).slice(), hp: !!S.hourPts, cskip: (S.cutSkip || []).slice(), cp: S.cutPts !== false }; }
-    function undoMsg(txt) {   // v33: every removal on the profile can be undone once
-      var el = $('profMsg');
-      el.innerHTML = esc(txt) + '<button class="btn ghost sm" type="button" id="btnUndo">' + ICON_UNDO + _t('復原</button>');
-      $('btnUndo').onclick = function () {
+    function undoMsg(txt, at) {   // v33: every removal on the profile can be undone once; V149 at: another message line (the terrain labels: secMsg)
+      var el = $(at || 'profMsg'), bid = 'btnUndo' + (at || '');
+      el.innerHTML = esc(txt) + '<button class="btn ghost sm" type="button" id="' + bid + '">' + ICON_UNDO + _t('復原</button>');
+      $(bid).onclick = function () {
         if (!UNDO) return;
         T.cps = UNDO.cps; T.secsFull = UNDO.secs; S.hourSkip = UNDO.skip; S.hourPts = UNDO.hp; S.cutSkip = UNDO.cskip; S.cutPts = UNDO.cp; UNDO = null;
-        refreshSecs(); render(); say('profMsg', _t('已復原。'));
+        refreshSecs(); render(); say(at || 'profMsg', _t('已復原。'));
       };
     }
     $('kmTog').addEventListener('change', function () {
@@ -6640,11 +6668,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (!pmP) pmP = new Promise(function (ok, no) {
       var s = document.createElement('script'); s.src = PM_URL;
       s.integrity = 'sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn'; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
-      s.onload = function () { if (!window.pmtiles) { pmP = null; no(new Error('pm')); return; } RM.pp = new window.pmtiles.Protocol(); ml.addProtocol('pmtiles', RM.pp.tile); ok(); };
+      s.onload = function () { if (!window.pmtiles) { pmP = null; no(new Error('pm')); return; } RM.pp = new window.pmtiles.Protocol(); ok(); };
       s.onerror = function () { pmP = null; no(new Error('pm')); };
       document.head.appendChild(s);
     });
-    return pmP;
+    return ml ? pmP.then(function () { if (RM.ml !== ml) { ml.addProtocol('pmtiles', RM.pp.tile); RM.ml = ml; } }) : pmP;   // V149: without ml (the terrain labels need only the reader) MapLibre gets the protocol when it comes
   }
   function rmJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error('rm'); return r.json(); }); }
   function rmFind(man, d) {   // the region whose fit box holds every track point
@@ -7900,7 +7928,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   var NAV_NOWAY = { railway: 1, rail: 1, transit: 1, ferry: 1, aerialway: 1, motorway: 1, motorway_link: 1, raceway: 1, construction: 1, services: 1 };   // transportation classes not walked
   var NR = { on: '', wp: [], legs: [], busy: false, g: null, no: 0, tl: {}, pm: null };   // on: '' | 'new' | 'edit'; wp: [lon, lat]; legs[i] joins wp[i] and wp[i + 1]: { pts, auto }
   window.__nr = NR;   // read by the tests
-  function mvtSegs(buf, tx, ty) {   // [Unverified] a small Mapbox Vector Tile reader: the segments of the walkable lines, cut at the tile's edge, in world units (4096 a tile)
+  function mvtSegs(buf, tx, ty, tg) {   // [Unverified] a small Mapbox Vector Tile reader: the segments of the walkable lines, cut at the tile's edge, in world units (4096 a tile); V149 tg: transportation only, each segment with its class, surface and tracktype
     var b = new Uint8Array(buf), p = 0, out = [], td = new TextDecoder();
     function vi() { var v = 0, s = 1, c; do { c = b[p++]; v += (c & 127) * s; s *= 128; } while (c & 128 && p < b.length); return v; }
     function skip(w) { if (w === 0) vi(); else if (w === 1) p += 8; else if (w === 2) { var n = vi(); p += n; } else if (w === 5) p += 4; else p = b.length; }
@@ -7933,18 +7961,20 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         } else skip(w);
       }
       p = le;
-      if (name !== 'transportation' && name !== 'hiking_route') continue;
-      var ck = keys.indexOf('class'), sc = 4096 / ext;
+      if (name !== 'transportation' && (tg || name !== 'hiking_route')) continue;
+      var ck = keys.indexOf('class'), sk = keys.indexOf('surface'), tk = keys.indexOf('tracktype'), sc = 4096 / ext;
       fs.forEach(function (ft) {
         if (ft.type !== 2) return;
-        for (var i = 0; ck >= 0 && i + 1 < ft.tags.length; i += 2) if (ft.tags[i] === ck && NAV_NOWAY[vals[ft.tags[i + 1]]]) return;
+        var cl = null, su = null, tt = null;
+        for (var i = 0; i + 1 < ft.tags.length; i += 2) { var tv = vals[ft.tags[i + 1]]; if (ft.tags[i] === ck) cl = tv; else if (ft.tags[i] === sk) su = tv; else if (ft.tags[i] === tk) tt = tv; }
+        if (cl !== null && NAV_NOWAY[cl]) return;
         var g = ft.g, x = 0, y = 0, j = 0;
         while (j < g.length) {
           var cmd = g[j] & 7, cnt = g[j] >>> 3; j++;
           for (var c = 0; c < cnt && j + 1 < g.length; c++) {
             if (cmd === 7) break;
             var nx = x + ((g[j] >>> 1) ^ -(g[j] & 1)), ny = y + ((g[j + 1] >>> 1) ^ -(g[j + 1] & 1)); j += 2;
-            if (cmd === 2) { var q = clip(x, y, nx, ny, ext); if (q && (q[0] !== q[2] || q[1] !== q[3])) out.push([tx * 4096 + q[0] * sc, ty * 4096 + q[1] * sc, tx * 4096 + q[2] * sc, ty * 4096 + q[3] * sc]); }
+            if (cmd === 2) { var q = clip(x, y, nx, ny, ext); if (q && (q[0] !== q[2] || q[1] !== q[3])) { var sg = [tx * 4096 + q[0] * sc, ty * 4096 + q[1] * sc, tx * 4096 + q[2] * sc, ty * 4096 + q[3] * sc]; if (tg) sg.push(cl, su, tt); out.push(sg); } }
             x = nx; y = ny;
           }
         }
@@ -7977,6 +8007,138 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       jobs.push(NR.tl[k]);
     })(x, y);
     return Promise.all(jobs).then(function (l) { return l.every(function (v) { return v === null; }) ? null : [].concat.apply([], l.filter(Boolean)); });   // none read: as no Rudy Map here
+  }
+  // V149 (Shainy 2026-12-25 chose 「魯地圖預標地形」): 依魯地圖標地形 fills the sections' terrain from Rudy Map's own lines
+  // (z14 transportation: class, surface, tracktype), read through the same files as the navigation map (region, stored route
+  // map, or the published file by byte range). Boundaries are kept and new ones go where the map's terrain changes; 樹根岩塊,
+  // 泥濘草徑 and 搭車 sections stay (sac_scale is on only 3–8 % of the paths, 12-24). [Unverified]: a line within RT_TOL m labels
+  // the route, pieces under RT_MIN m join a neighbour, a change within RT_SNAP m of a boundary goes to it, and rtTerr()'s table.
+  var RT_TOL = 25, RT_MIN = 100, RT_SNAP = 50, RT = { tl: {}, pm: null };
+  var RT_ROAD = /^(trunk|primary|secondary|tertiary|unclassified|residential|service|living_street|road|busway)(_link)?$/;
+  function rtTerr(c, su, tt) {   // Rudy Map's class, surface (its own values: smooth_paved = paved, concrete…; raw = ground, dirt…) and tracktype → terrain, or null
+    var paved = su === 'asphalt' || su === 'smooth_paved', loose = /^(raw|unpaved|gravel|compacted|rough_paved|winter)$/.test(su || '');
+    if (c === 'steps') return 'trail';
+    if (c === 'path' || c === 'bridleway') return paved ? 'paved' : 'trail';
+    if (c === 'track') return paved || tt === 'grade1' ? 'paved' : 'road';
+    if (c === 'footway' || c === 'pedestrian' || c === 'cycleway') return loose ? 'trail' : 'paved';   // a footway with no surface: paved, as Shainy set 新寮's (林道 before V148)
+    if (RT_ROAD.test(c || '')) return loose ? 'road' : 'paved';
+    return null;
+  }
+  function rtTile(pm, u, x, y) {   // the tagged segments of one z14 tile, or null when it could not be read
+    var k = u + '|' + x + '/' + y;
+    if (!RT.tl[k]) RT.tl[k] = pm.getZxy(NAV_RZ, x, y).then(function (r) {
+      if (!r || !r.data) return [];
+      var u8 = new Uint8Array(r.data);
+      if (u8[0] === 31 && u8[1] === 139 && window.DecompressionStream) return new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer().then(function (d) { return mvtSegs(d, x, y, true); });
+      return mvtSegs(r.data, x, y, true);
+    }).catch(function () { delete RT.tl[k]; return null; });
+    return RT.tl[k];
+  }
+  function rudyTerr() {   // resolves to { secs, msg }, or to a sentence saying why not
+    var F = T.full, r0 = T.range ? T.range[0] : 0, r1 = T.range ? T.range[1] : F.total, smp = [], k = 0, url = '';
+    for (var d = r0; d <= r1 + 1e-6; d += 20) {   // the model's 20 m steps
+      while (k < F.cum.length - 2 && F.cum[k + 1] < d) k++;
+      var p = F.raw[k], q = F.raw[k + 1] || p, f = Math.max(0, Math.min(1, (d - F.cum[k]) / ((F.cum[k + 1] - F.cum[k]) || 1)));
+      smp.push({ d: d, la: p.lat + f * (q.lat - p.lat), lo: p.lon + f * (q.lon - p.lon), t: null, c: null });
+    }
+    var dl = { line: smp.map(function (s) { return [s.lo, s.la]; }) };
+    return rmPick(dl, null).then(function (a) { return a.r || twMan().then(function (tw) { return tw ? twRoute(tw, dl) || 'out' : null; }); }).then(function (r) {
+      if (r === 'out') return _t('這條路線不在魯地圖的範圍內。');
+      if (!r) return _t('讀不到魯地圖：沒有網路，這條路線一帶也沒有下載離線地圖。');
+      return loadPM().then(function () { return rmMem(r); }).then(function () {
+        url = rmURL(r);
+        var pm = RM.pp.tiles.get(url) || (RT.pm && RT.pm.u === url ? RT.pm : (RT.pm = { u: url, p: new window.pmtiles.PMTiles(url) })).p, want = {};
+        smp.forEach(function (s) {
+          s.w = navW(s.lo, s.la); s.tu = RT_TOL / (40075016.686 * Math.cos(s.la * Math.PI / 180) / (4096 * Math.pow(2, NAV_RZ)));   // RT_TOL in world units
+          [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sy) { want[Math.floor((s.w[0] + sx * s.tu) / 4096) + '/' + Math.floor((s.w[1] + sy * s.tu) / 4096)] = 1; }); });
+        });
+        return Promise.all(Object.keys(want).map(function (t) { var xy = t.split('/'); return rtTile(pm, url, +xy[0], +xy[1]); }));
+      }).then(function (l) {
+        if (l.some(function (v) { return v === null; })) return _t('魯地圖讀取失敗，稍後再試一次。');
+        var G = {}, CELL = 256, hit = 0;
+        [].concat.apply([], l).forEach(function (g) {
+          for (var cx = Math.floor(Math.min(g[0], g[2]) / CELL); cx <= Math.floor(Math.max(g[0], g[2]) / CELL); cx++)
+            for (var cy = Math.floor(Math.min(g[1], g[3]) / CELL); cy <= Math.floor(Math.max(g[1], g[3]) / CELL); cy++) (G[cx + '/' + cy] = G[cx + '/' + cy] || []).push(g);
+        });
+        smp.forEach(function (s) {   // the nearest line within RT_TOL
+          var best = Infinity, bg = null, x = s.w[0], y = s.w[1];
+          for (var cx = Math.floor((x - s.tu) / CELL); cx <= Math.floor((x + s.tu) / CELL); cx++)
+            for (var cy = Math.floor((y - s.tu) / CELL); cy <= Math.floor((y + s.tu) / CELL); cy++) (G[cx + '/' + cy] || []).forEach(function (g) {
+              var vx = g[2] - g[0], vy = g[3] - g[1], ww = vx * vx + vy * vy, t = ww ? Math.max(0, Math.min(1, ((x - g[0]) * vx + (y - g[1]) * vy) / ww)) : 0, dd = Math.hypot(g[0] + t * vx - x, g[1] + t * vy - y);
+              if (dd < best) { best = dd; bg = g; }
+            });
+          if (bg && best <= s.tu) { s.t = rtTerr(bg[4], bg[5], bg[6]); s.c = s.t ? bg[4] : null; if (s.t) hit++; }
+        });
+        if (!hit) return _t('這條路線 25 m 內沒有魯地圖的路線，地形沒有改動。');
+        return rtSecs(smp, r0, r1);
+      });
+    });
+  }
+  function rtSecs(smp, r0, r1) {   // the sections with the map's terrain, or kept where it has none
+    function addC(o, p, w) { Object.keys(p).forEach(function (c) { o[c] = (o[c] || 0) + p[c] * (w === undefined ? 1 : w); }); }
+    function top(o) { var b = null; Object.keys(o).forEach(function (c) { if (b === null || o[c] > o[b]) b = c; }); return b; }
+    var runs = [];
+    smp.forEach(function (s) {
+      var a = Math.max(r0, s.d - 10), b = Math.min(r1, s.d + 10), last = runs[runs.length - 1];
+      if (b <= a) return;
+      if (last && last.t === s.t) last.b = b; else runs.push(last = { t: s.t, a: a, b: b, c: {} });
+      if (s.c) last.c[s.c] = (last.c[s.c] || 0) + (b - a);
+    });
+    for (;;) {   // a run under RT_MIN joins a neighbour: both sides alike as one, else one with a terrain over a gap, else the longer
+      var k = -1;
+      runs.forEach(function (r, i) { if (runs.length > 1 && r.b - r.a < RT_MIN && (k < 0 || r.b - r.a < runs[k].b - runs[k].a)) k = i; });
+      if (k < 0) break;
+      var r = runs[k], L = runs[k - 1], R = runs[k + 1], to;
+      if (L && R && L.t === R.t) { L.b = R.b; addC(L.c, r.c); addC(L.c, R.c); runs.splice(k, 2); continue; }
+      to = !L ? R : !R ? L : (L.t === null) !== (R.t === null) ? (L.t !== null ? L : R) : (L.b - L.a >= R.b - R.a ? L : R);
+      if (to === L) L.b = r.b; else R.a = r.a;
+      addC(to.c, r.c); runs.splice(k, 1);
+    }
+    var out = [], st = { len: {}, gap: 0, kept: 0 };
+    (T.secsFull.length ? T.secsFull : [newSec(0, T.full.total)]).forEach(function (q) {
+      if (q.terr === 'root' || q.terr === 'mud' || q.ride === true) { out.push(q); st.kept++; return; }
+      var cut = [q.a], pcs = [];
+      runs.forEach(function (r) { if (r.a > q.a + RT_SNAP && r.a < q.b - RT_SNAP) cut.push(r.a); });
+      cut.push(q.b);
+      for (var i = 0; i + 1 < cut.length; i++) {
+        var a = cut[i], b = cut[i + 1], by = {}, cl = {}, nn = 0;
+        runs.forEach(function (r) {
+          var o = Math.min(b, r.b) - Math.max(a, r.a);
+          if (o <= 0 || r.t === null) return;
+          by[r.t] = (by[r.t] || 0) + o; nn += o; addC(cl, r.c, o / (r.b - r.a));
+        });
+        var inR = Math.max(0, Math.min(b, r1) - Math.max(a, r0));
+        if (nn >= (b - a) / 2) pcs.push({ a: a, b: b, t: top(by), src: 'rudy:' + top(cl), in: inR, map: 1 });
+        else { pcs.push({ a: a, b: b, t: q.terr, src: q.src, in: inR, map: 0 }); st.gap += inR; }
+      }
+      for (var j = pcs.length - 1; j > 0; j--) if (pcs[j].t === pcs[j - 1].t && pcs[j].map === pcs[j - 1].map) {   // alike neighbours as one
+        var w = pcs[j - 1].b - pcs[j - 1].a >= pcs[j].b - pcs[j].a ? pcs[j - 1] : pcs[j];
+        pcs[j - 1] = { a: pcs[j - 1].a, b: pcs[j].b, t: w.t, src: w.src, in: pcs[j - 1].in + pcs[j].in, map: w.map }; pcs.splice(j, 1);
+      }
+      for (;;) {   // a piece under RT_MIN (at a boundary) joins the longer neighbour in this section
+        var m = -1;
+        pcs.forEach(function (pc, i) { if (pcs.length > 1 && pc.b - pc.a < RT_MIN && (m < 0 || pc.b - pc.a < pcs[m].b - pcs[m].a)) m = i; });
+        if (m < 0) break;
+        var P0 = pcs[m - 1], P1 = pcs[m + 1], into = !P0 ? P1 : !P1 ? P0 : (P0.b - P0.a >= P1.b - P1.a ? P0 : P1);
+        if (!into.map && pcs[m].map) st.gap += pcs[m].in; else if (into.map && !pcs[m].map) st.gap -= pcs[m].in;
+        if (into === P0) P0.b = pcs[m].b; else P1.a = pcs[m].a;
+        into.in += pcs[m].in; pcs.splice(m, 1);
+      }
+      pcs.forEach(function (pc, i) {
+        var n = clone(q); n.a = pc.a; n.b = pc.b;
+        if (q.real > 0) n.real = q.real * (pc.b - pc.a) / (q.b - q.a);
+        if (i < pcs.length - 1) n.zEnd = null;
+        n.terr = pc.t; if (pc.src) n.src = pc.src; else delete n.src;
+        if (pc.map) st.len[pc.t] = (st.len[pc.t] || 0) + pc.in;
+        out.push(n);
+      });
+    });
+    var parts = ['paved', 'road', 'trail'].filter(function (t) { return st.len[t] >= 50; }).map(function (t) { return TERR_SHORT[t] + ' ' + km(st.len[t]) + ' km'; });
+    if (!parts.length) return _t('這條路線大多離魯地圖的路線 25 m 以上，地形沒有改動。');
+    var msg = _f('已依魯地圖標地形：{0}。', parts.join(_t('、')));
+    if (st.gap >= 50) msg += _f('{0} km 離魯地圖的路線超過 25 m，保留原地形。', km(st.gap));
+    if (st.kept) msg += _f('樹根岩塊、泥濘草徑、搭車的 {0} 段沒動。', st.kept);
+    return { secs: out, msg: msg };
   }
   function navGraph(segs) {   // [Unverified] nodes where segment ends meet within 1.5 units (about 0.8 m); a loose end within 4 m of another line joins it
     var X = [], Y = [], A = [], cell = {};
@@ -8208,7 +8370,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (b - a <= 1) return;
       a -= r0; b -= r0;
       var grow = at ? b >= old - 1 : a <= 1;
-      sec.push({ a: !at && grow ? 0 : f(a), b: at && grow ? total : f(b), real: !grow && q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true,
+      sec.push({ a: !at && grow ? 0 : f(a), b: at && grow ? total : f(b), real: !grow && q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, src: q.src,
                  zEnd: !(at && grow) && q.b <= r1 + 1 && isNum(q.zEnd) ? +q.zEnd : null });
     });
     var zS = at && r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), kd = at ? 'end' : 'start', nm = at ? '終點' : '起點';
@@ -8420,7 +8582,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (b - a <= 1) return;
       a -= r0; b -= r0;
       var hit = b > A && a < B;
-      sec.push({ a: f(a), b: f(b), real: !hit && q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true,
+      sec.push({ a: f(a), b: f(b), real: !hit && q.real > 0 ? q.real * (b - a) / (q.b - q.a) : null, terr: q.terr, heavy: q.heavy !== false, rain: q.rain === true, run: q.run === true, ride: q.ride === true, src: q.src,
                  zEnd: q.b <= r1 + 1 && isNum(q.zEnd) && !(b > A && b < B) ? +q.zEnd : null });
     });
     var zS = r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), total = nc[nc.length - 1];
