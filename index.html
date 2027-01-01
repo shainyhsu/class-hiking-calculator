@@ -1104,6 +1104,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"行進方向": "Direction"});   // V157
   Object.assign(EN, {"選擇經過的那一次": "Pick the pass", "第 {0} 次經過：刪 {1}–{2} km": "Pass {0}: delete km {1}–{2}", "第 {0} 次經過（{1} km）": "Pass {0} (km {1})", "這裡路線經過不只一次：看地圖上的箭頭與色點，選要哪一次。": "The route passes here more than once: look at the arrows and the coloured dots on the map, and pick the pass."});   // V158
   Object.assign(EN, {"已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted; the route is now {2} km. The points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted and its ends joined again with {2} km; the points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "｜離航線 {0} m": " | {0} m off the route", "「新增點」把點位加在十字游標下；十字游標不在航線上時，點位留在原處（點位編輯列顯示離航線幾公尺），時間依最近的航線位置估算。刪除或改走一段航線時，段內的點位也留在原處。": "Add point puts a point under the crosshair; off the route it stays where it is (the point's editor shows how far off the route it is) and is timed from the nearest spot of the route. Deleting or re-routing a stretch leaves its points where they are too."});   // V159
+  Object.assign(EN, {"地圖沒有畫出來（需要網路與 WebGL）；路線與時間見下方剖面與表格。": "The map could not be drawn (it needs the network and WebGL); see the profile and the table below for the route and times."});   // V160
   Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
@@ -3744,7 +3745,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   if (window.visualViewport) window.visualViewport.addEventListener('resize', pzApply);
   function renderProfile(c, pic) {
     var cSecs = c.secs || T.secs, cFull = c.secsFull || T.secsFull, cRange = c.secsFull ? (c.range || null) : cRange, cCps = c.cps || T.cps;   // V82: a record on its own
-    var box = $('profile'), W = widthOf(box), H = W < 520 ? 246 : 296;
+    var box = $('profile'), W = widthOf(box), H = c.picH || (W < 520 ? 246 : 296);   // V160: picH, one height for the overview's days side by side
     var L = 42, Rm = 12, Tp = 30, B = 38, pw = W - L - Rm, ph = H - Tp - B;
     var tr = c.tr, st = c.st, xr = c.m.xr, D = xr[xr.length - 1];
     var zs = niceStep(Math.max(50, st.zmax - st.zmin), 4);
@@ -5266,7 +5267,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       return chain.then(function () {
         if (my !== PREV_N || !docs.some(Boolean)) return;
         show(tripDocs(docs), box, info, tripMulti() ? 1 : 0);
-        if (tripMulti()) { tripPrev(wcss, kpx, land); tripDem().then(function () { if (my === PREV_N) tripPrev(wcss, kpx, land); }); }   // V156: the days' fresh sums, then the terrain shading
+        if (tripMulti()) { tripPrev(wcss, kpx, land); tripAssets(land, kpx).then(function (A) { if (my === PREV_N && A) tripPrev(wcss, kpx, land, A); }); }   // V160: the map and the joined profile when they are drawn
         return actPart();
       });
     }).catch(function () { /* preview only */ });
@@ -5494,6 +5495,136 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function tripMulti(act) { return !act && TRIP.days.length > 1 && tripSel().length > 1; }   // the overview page and several days
   function tripOut(act) { if (act || TRIP.days.length < 2) return false; var a = tripSel(); return a.length > 1 || a[0] !== TRIP.cur; }   // V154: anything but the day on screen alone
   function tripLines() { return TRIP.days.map(function (o, i) { return i === TRIP.cur ? dayLine() : ((o.ln && o.ln.pts) || dayLineOf(o)); }); }
+  var TA = { key: null, p: null };   // V160: the overview's map and charts, kept while nothing in them changes
+  function dayRun(i, fn) {   // V160: fn() with day i swapped in (T, LAST, PM, terrain sun, its S fields), as dayPicDoc; the day on screen runs as it is
+    if (i === TRIP.cur) return fn();
+    var o = TRIP.days[i], kp = { T: T, LAST: LAST, PM: PM, TS: TSUN, date: S.date, start: S.start, dl: S.deadline, hs: S.hourSkip, cs: S.cutSkip };
+    var d = { TS: DAYSUN.get(o) || { key: null, state: 'idle', res: null, promise: null, at: 0 } }, r;
+    T = { name: '', fileName: '', reversed: false, range: null, mirrored: false, preMirror: null, undoTurn: null, isSample: false, warn: '', suggest: null, recorded: false, smooth: null,
+          planNote: '', secsFull: [], zStart: null, cps: [], seq: 1, stash: null, preSample: null, title: '' };
+    TSUN = d.TS; S.date = (typeof o.date === 'string' && o.date) || S.date; S.start = (typeof o.start === 'string' && o.start) || S.start; S.deadline = typeof o.deadline === 'string' ? o.deadline : ''; S.hourSkip = []; S.cutSkip = [];
+    try { restoreRoute(o); LAST = planCtx(); o.sum = daySum(); r = fn(); }
+    finally {
+      d.TS = TSUN; DAYSUN.set(o, d.TS);
+      T = kp.T; LAST = kp.LAST; PM = kp.PM; TSUN = kp.TS; S.date = kp.date; S.start = kp.start; S.deadline = kp.dl; S.hourSkip = kp.hs; S.cutSkip = kp.cs;
+      if (LAST) { renderStrip(LAST); renderProfile(LAST); }
+    }
+    if (d.TS.state === 'busy' && d.TS.promise) d.TS.promise.then(function () { TA.key = null; schedulePreview(); });
+    return r;
+  }
+  function tripAssets(land, k) {   // V160 (Shainy 2027-01-02): the overview's 2D map as the navigation tab draws it, and the days' A4 profiles joined into one
+    var sel = tripSel(); if (sel.length < 2 || !LAST) return Promise.resolve(null);
+    var key = JSON.stringify([land, Math.round(k * 20), sel, tripKey(), sel.map(function (i) { return i === TRIP.cur ? [daySum(), LAST.rows.map(function (r) { return [r.cp.name, r.cp.d, r.cp.ll || 0, r.arr]; })] : TRIP.days[i] && TRIP.days[i].sum; })]);
+    if (TA.key === key && TA.p) return TA.p;
+    TA.key = key; TA.p = tripAssets0(land, k, sel).then(function (a) { if (TA.key === key) { TA.a = a; TA.done = key; } return a; }).catch(function (e) { TA.err = e && (e.stack || e.message); return null; });
+    return TA.p;
+  }
+  function tripAssets0(land, k, sel) {
+    var cw = land ? Math.round((PIC_WL - 32) / 2) : PIC_W - 32, PW = cw - 54 - 18 * (sel.length - 1);   // the charts' own layout width (axis 42 left, 12 right; each later day's axis left out, a 12 px gap kept so a day's last point shows whole), as a single day's page
+    var info = sel.map(function (i) { return dayRun(i, function () { var c = LAST, xr = c.m.xr; return { D: xr[xr.length - 1], z0: c.st.zmin, z1: c.st.zmax, nd: navData() }; }); });
+    var Ds = info.reduce(function (t, x) { return t + x.D; }, 0), Z0 = Math.min.apply(null, info.map(function (x) { return x.z0; })), Z1 = Math.max.apply(null, info.map(function (x) { return x.z1; }));
+    var ptW = (land ? (A4P.l[0] - 72 - 16) / 2 : A4P.p[0] - 72), kk = Math.max(1, k * ptW / cw);   // chart px per layout px on the page
+    var lg = { bins: {}, terr: {}, rain: false, sun: false, sunOk: false, stop: false }, col = null;
+    var caps = sel.map(function (i, j) {
+      return dayRun(i, function () {
+        var c = LAST, c2 = Object.assign({}, c, { st: Object.assign({}, c.st, { zmin: Z0, zmax: Z1 }), picH: 296 });
+        c.m.binCls.forEach(function (b) { lg.bins[b] = 1; });
+        (c.secs || T.secs).forEach(function (q) { lg.terr[q.terr] = 1; if (q.rain) lg.rain = true; });
+        if (c.sun) { lg.sun = true; if (c.sun.terr === 'ok') lg.sunOk = true; }
+        if (c.rows.some(function (r, jj) { return jj > 0 && jj < c.rows.length - 1 && r.stop >= C.LONG_STOP; })) lg.stop = true;
+        var w = 54 + PW * info[j].D / (Ds || 1), cap = picCharts(kk, w, c2); if (!col) col = cap.col;
+        return { cap: cap, w: w };
+      });
+    });
+    return Promise.all(caps.map(function (x) { return Promise.all([loadImg(x.cap.strip.src), loadImg(x.cap.prof.src)]); })).then(function (ims) {
+      var it = [];
+      for (var g0 = 0; g0 < 7; g0++) if (lg.bins[g0]) it.push([col['--b' + g0], BAND_LABEL[g0]]);
+      if (Object.keys(lg.terr).length > 1 || !lg.terr.trail) ['trail', 'root', 'mud', 'road', 'paved'].forEach(function (t) { if (lg.terr[t]) it.push([col[TERR_COLOR[t]], PP.terr[t].name]); });
+      if (lg.rain) it.push([col['--rain'], _t('雨天')]);
+      if (lg.sun) { if (lg.sunOk) it.push([col['--sun'], _t('無地形遮蔽日照')]); it.push([col['--dusk'], _t('暮光／曙光')], [col['--night'], _t('夜間')]); }
+      if (lg.stop) it.push([col['--stopb-ink'], _t('淺綠底標示的大休點'), 'ring']);
+      var A = { cw: cw, days: caps.map(function (x, j) { return { w: x.w, s: ims[j][0], p: ims[j][1], sh: x.cap.strip.h, ph: x.cap.prof.h, kk: kk }; }), lg: it, col: col, info: info, sel: sel };
+      A.sh = A.days[0].sh; A.ph = A.days[0].ph;
+      var L = tripLayout(land, A, sel.length);
+      return tripMap(info, sel, L.mapB, k).then(function (m) { A.map = m; return A; }, function (e) { A.mapErr = e && e.message; return A; });
+    });
+  }
+  function tripLayout(land, A, n) {   // V160: where the map, the joined profile, its legend and the table go on the overview page (pt)
+    var P = A4P[land ? 'l' : 'p'], W = P[0], H = P[1], M = 36, top = M + 48, need = (n + 2.5) * 16 + 30, lgH = 30;
+    if (land) {
+      var hw = (W - 2 * M - 16) / 2, s1 = hw / A.cw, ch = A.sh * s1 + 6 + A.ph * s1 + lgH, hh = Math.max(ch, Math.min(400, H - top - need - 40));
+      return { W: W, H: H, M: M, top: top, s: s1, mapB: [M, top, hw, hh], chX: M + hw + 16, chY: top, chW: hw, tabY: top + hh + 28 };
+    }
+    var cwp = W - 2 * M, s2 = cwp / A.cw, chH = A.sh * s2 + 6 + A.ph * s2 + lgH, mh = Math.max(220, H - top - 12 - chH - need - 40);
+    return { W: W, H: H, M: M, top: top, s: s2, mapB: [M, top, cwp, mh], chX: M, chY: top + mh + 12, chW: cwp, tabY: top + mh + 12 + chH + 24 };
+  }
+  function tripMap(info, sel, mapB, k) {   // V160: the ticked days on the navigation tab's 2D map (Rudy Map in Taiwan, else OpenTopoMap; names; the route by the sky with its arrows), the whole route in view, drawn off screen
+    var line = [], fs = [], pts = [];
+    info.forEach(function (x, j) { if (!x.nd) return; line = line.concat(x.nd.line); fs = fs.concat(x.nd.fc.features); x.nd.pts.forEach(function (q, t) { pts.push({ q: q, day: sel[j], first: t === 0 }); }); });
+    if (line.length < 2) return Promise.reject(new Error('line'));
+    var Z = 1.35, cssW = Math.round(mapB[2] * Z), cssH = Math.round(mapB[3] * Z), pr = Math.max(1, k / Z);
+    return loadML().then(function (ml) {
+      if (ml.supported && !ml.supported()) throw new Error('webgl');
+      return rmPrep({ line: line }, ml).then(function (rm) { return [ml, rm]; });
+    }).then(function (a) {
+      return new Promise(function (ok, no) {
+        var ml = a[0], rm = a[1], st = navStyle({ line: line, fc: { type: 'FeatureCollection', features: fs }, pts: [] }, rm), map, done = false;
+        delete st.terrain; delete st.sky; st.sources.trip = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
+        var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
+        line.concat(pts.map(function (p) { return [p.q.lon, p.q.lat]; })).forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
+        var div = document.createElement('div'); div.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + cssW + 'px;height:' + cssH + 'px;pointer-events:none';
+        document.body.appendChild(div);
+        try { map = new ml.Map({ container: div, style: st, bounds: [[x0, y0], [x1, y1]], fitBoundsOptions: { padding: 40 }, interactive: false, attributionControl: false, fadeDuration: 0, pixelRatio: pr,
+                                 preserveDrawingBuffer: true, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true } }); }
+        catch (e) { div.remove(); no(new Error('webgl')); return; }
+        map.on('styleimagemissing', function (e) { if (e.id === 'navArr') navArrImg(map); });
+        map.on('error', function () { /* a missing tile: drawn without it */ });
+        function fin() {
+          if (done) return; done = true;
+          try {
+            var src = map.getCanvas(), cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height;
+            var g = cv.getContext('2d'), f = src.width / cssW, fu = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim() || 'sans-serif';
+            g.drawImage(src, 0, 0);
+            g.setTransform(f, 0, 0, f, 0, 0);
+            var boxes = [];   // the points as the navigation tab marks them: a pin in the day's colour, its name and planned time beside it where there is room; each day's start its day number
+            pts.forEach(function (p) {
+              var xy = map.project([p.q.lon, p.q.lat]), c = DAYC[p.day % DAYC.length];
+              g.lineWidth = 2; g.strokeStyle = '#fff'; g.fillStyle = c; g.beginPath(); g.arc(xy.x, xy.y, p.first ? 8 : 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
+              if (p.first) { g.fillStyle = '#fff'; g.font = '700 10px ' + fu; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(p.day + 1), xy.x, xy.y + 0.5); }
+              boxes.push([xy.x - 8, xy.y - 8, xy.x + 8, xy.y + 8]);
+            });
+            pts.forEach(function (p) {
+              var xy = map.project([p.q.lon, p.q.lat]), t1 = String(p.q.name || ''), t2 = p.q.t + '｜' + p.q.z + ' m';
+              if (!t1) return;
+              g.font = '700 10px ' + fu; var w = Math.max(g.measureText(t1).width, (g.font = '400 9px ' + fu, g.measureText(t2).width)) + 8, h = 25;
+              var tries = [[10, -h / 2], [-10 - w, -h / 2], [-w / 2, -h - 10], [-w / 2, 10]], put = null;
+              for (var t = 0; t < tries.length && !put; t++) {
+                var bx = [xy.x + tries[t][0], xy.y + tries[t][1]]; bx = [bx[0], bx[1], bx[0] + w, bx[1] + h];
+                if (bx[0] < 2 || bx[1] < 2 || bx[2] > cssW - 2 || bx[3] > cssH - 2) continue;
+                if (boxes.some(function (q) { return bx[0] < q[2] && bx[2] > q[0] && bx[1] < q[3] && bx[3] > q[1]; })) continue;
+                put = bx;
+              }
+              if (!put) return; boxes.push(put);
+              g.fillStyle = 'rgba(255,255,255,0.92)'; g.strokeStyle = DAYC[p.day % DAYC.length]; g.lineWidth = 1;
+              g.beginPath(); if (g.roundRect) g.roundRect(put[0], put[1], w, h, 4); else g.rect(put[0], put[1], w, h); g.fill(); g.stroke();
+              g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#1f2328'; g.font = '700 10px ' + fu; g.fillText(t1, put[0] + 4, put[1] + 11);
+              g.fillStyle = '#57606a'; g.font = '400 9px ' + fu; g.fillText(t2, put[0] + 4, put[1] + 21);
+            });
+            var c0 = map.getCenter(), mpp = 40075016.686 * Math.cos(c0.lat * Math.PI / 180) / (512 * Math.pow(2, map.getZoom()));
+            ok({ cv: cv, mpp: mpp, cssW: cssW });
+          } catch (e) { no(e); }
+          finally { try { map.remove(); } catch (e2) { /* gone */ } div.remove(); }
+        }
+        map.once('load', function () {
+          var go = function () { map.once('idle', fin); map.triggerRepaint(); };
+          if (!rm) { go(); return; }
+          if (!RM.lb) RM.lb = rmJSON('rudymap/style-labels.json').catch(function (e) { RM.lb = null; throw e; });
+          RM.lb.then(function (ls) { ls.layers.forEach(function (l) { try { map.addLayer(JSON.parse(JSON.stringify(l)), map.getLayer('tripw') ? 'tripw' : undefined); } catch (e) { /* skip */ } }); go(); }, go);
+        });
+        setTimeout(fin, 25000);   // tiles that never come: draw what there is
+      });
+    });
+  }
   var TRIP_DASH = [[], [7, 3.5], [2, 2.5], [8, 3, 2, 3]];   // V156: each day its own line style too, for black-and-white print
   function tripBox() {   // V156: the ticked days' extent
     var sel = tripSel(), ls0 = tripLines(), b = { la0: 90, la1: -90, lo0: 180, lo1: -180 };
@@ -5537,7 +5668,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     og.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, mapB[0], mapB[1], nx * c, ny * c);
   }
-  function tripPaint(cv, k, land) {   // the overview page in pt, k px a pt
+  function tripPaint(cv, k, land, AS) {   // the overview page in pt, k px a pt; V160 AS: tripAssets (the navigation tab's map, the joined A4 profile), else the simple map and profile
     var P = A4P[land ? 'l' : 'p'], W = P[0], H = P[1], M = 36, sel = tripSel(), ls0 = tripLines(), rows = tripRows().filter(function (r) { return sel.indexOf(r.i) >= 0; }), ls = sel.map(function (i) { return ls0[i]; }), oi = sel, n = rows.length, g;   // V154: the ticked days
     cv.width = Math.round(W * k); cv.height = Math.round(H * k); g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
     var fu = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim() || 'sans-serif', ink = '#1f2328', ink2 = '#57606a', gl = '#d0d7de';
@@ -5553,11 +5684,42 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     txt(dayLbl(rows[0].date) + ' – ' + dayLbl(rows[n - 1].date) + '　' + _f('共 {0} km，爬升 +{1} m', km(tot.m), nf(tot.up)), M, M + 34, 10.5, 400, ink2, 'left', W - 2 * M);
     var top = M + 48, hw = (W - 2 * M - 16) / 2, need = (n + 2.5) * 16 + 30, hh = Math.max(250, Math.min(400, H - top - need - 40)), mh = Math.max(300, Math.min(440, H - top - 166 - need - 40));   // V156: map and profile fill the page the table leaves
     var mapB = land ? [M, top, hw, hh] : [M, top, W - 2 * M, mh], proB = land ? [M + hw + 16, top, hw, hh] : [M, top + mh + 16, W - 2 * M, 150], tabY = land ? top + hh + 28 : top + mh + 196;
+    if (AS) {   // V160: the map as the navigation tab, the days' A4 profiles side by side with one height scale, the legend of all of them
+      var LY = tripLayout(land, AS, n); mapB = LY.mapB; tabY = LY.tabY;
+      if (AS.map) {
+        g.drawImage(AS.map.cv, mapB[0], mapB[1], mapB[2], mapB[3]); g.strokeStyle = gl; g.lineWidth = 0.75; g.strokeRect(mapB[0], mapB[1], mapB[2], mapB[3]);
+        var mpt = AS.map.mpp * AS.map.cssW / mapB[2], nice2 = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], L2 = nice2[0];
+        nice2.forEach(function (v) { if (v / mpt <= mapB[2] * 0.25) L2 = v; });
+        var bx2 = mapB[0] + 8, by2 = mapB[1] + mapB[3] - 8, bw2 = L2 / mpt;
+        g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(bx2 - 4, by2 - 11, bw2 + 40, 15);
+        g.strokeStyle = ink; g.lineWidth = 1; g.beginPath(); g.moveTo(bx2, by2 - 3); g.lineTo(bx2, by2); g.lineTo(bx2 + bw2, by2); g.lineTo(bx2 + bw2, by2 - 3); g.stroke();
+        txt(L2 >= 1000 ? (L2 / 1000) + ' km' : L2 + ' m', bx2 + bw2 + 4, by2, 7.5, 400, ink);
+      } else { box(mapB); txt(_t('地圖沒有畫出來（需要網路與 WebGL）；路線與時間見下方剖面與表格。'), mapB[0] + 10, mapB[1] + 20, 9, 400, ink2, 'left', mapB[2] - 20); }
+      var sx0 = LY.chX, yS = LY.chY, s = LY.s, L0 = 42, R0 = 12, nD = AS.days.length;
+      [['s', 'sh', yS], ['p', 'ph', yS + AS.sh * s + 6]].forEach(function (row) {
+        var x = sx0;
+        AS.days.forEach(function (dd, j) {
+          var a0 = j ? L0 - 6 : 0, a1 = dd.w, im = dd[row[0]], f = im.naturalWidth / dd.w, hh2 = dd[row[1]];
+          g.drawImage(im, a0 * f, 0, (a1 - a0) * f, im.naturalHeight, x, row[2], (a1 - a0) * s, hh2 * s);
+          if (j && row[0] === 'p') { g.strokeStyle = '#57606a'; g.lineWidth = 0.8; g.setLineDash([3, 2]); g.beginPath(); g.moveTo(x - 3 * s, row[2] + 8); g.lineTo(x - 3 * s, row[2] + hh2 * s - 20); g.stroke(); g.setLineDash([]); }
+          if (row[0] === 's') txt(_f('第 {0} 天', oi[j] + 1), x + (j ? 12 * s : (L0 + 18) * s), row[2] + 9, 8, 700, DAYC[oi[j] % DAYC.length]);   // the day's name in the 1:1 row, clear of the hour marks
+          x += (a1 - a0) * s;
+        });
+      });
+      var ly = yS + AS.sh * s + 6 + AS.ph * s + 12, lx = sx0, lf = 7.5;   // the legend, as a day's page
+      AS.lg.forEach(function (it) {
+        g.font = '400 ' + lf + 'px ' + fu; var w2 = 10 + g.measureText(it[1]).width + 9;
+        if (lx + w2 > sx0 + LY.chW) { lx = sx0; ly += 11; }
+        if (it[2] === 'ring') { g.beginPath(); g.arc(lx + 3.5, ly - 2.8, 3, 0, 2 * Math.PI); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = it[0]; g.lineWidth = 1.2; g.stroke(); }
+        else { g.fillStyle = it[0]; g.fillRect(lx, ly - 6.5, 7, 7); g.strokeStyle = gl; g.lineWidth = 0.4; g.strokeRect(lx, ly - 6.5, 7, 7); }
+        txt(it[1], lx + 10, ly, lf, 400, ink2); lx += w2;
+      });
+    }
     // the map: each day in its colour, its number at its start, a scale bar
-    box(mapB);
+    if (!AS) box(mapB);
     var la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
     ls.forEach(function (l) { l.forEach(function (p) { la0 = Math.min(la0, p[0]); la1 = Math.max(la1, p[0]); lo0 = Math.min(lo0, p[1]); lo1 = Math.max(lo1, p[1]); }); });
-    if (la1 >= la0) {
+    if (!AS && la1 >= la0) {
       var kx = Math.cos((la0 + la1) / 2 * Math.PI / 180), sw = Math.max(1e-6, (lo1 - lo0) * kx), sh = Math.max(1e-6, la1 - la0), pd = 16, sc = Math.min((mapB[2] - 2 * pd) / sw, (mapB[3] - 2 * pd) / sh);
       var ox = mapB[0] + (mapB[2] - sw * sc) / 2, oy = mapB[1] + (mapB[3] + sh * sc) / 2;
       var X = function (p) { return ox + (p[1] - lo0) * kx * sc; }, Y = function (p) { return oy - (p[0] - la0) * sc; };
@@ -5578,10 +5740,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       g.restore();
     }
     // the profile: the days one after another, each in its colour
-    box(proB);
+    if (!AS) box(proB);
     var len = 0, z0 = 1e9, z1 = -1e9, offs = [];
     ls.forEach(function (l) { offs.push(len); if (l.length) { len += l[l.length - 1][3] - l[0][3]; l.forEach(function (p) { z0 = Math.min(z0, p[2]); z1 = Math.max(z1, p[2]); }); } });
-    if (len > 0 && z1 >= z0) {
+    if (!AS && len > 0 && z1 >= z0) {
       var pl = proB[0] + 36, pr = proB[0] + proB[2] - 8, pt = proB[1] + 18, pb = proB[1] + proB[3] - 16, zr = Math.max(50, z1 - z0);
       var PX = function (i, p) { return pl + (offs[i] + p[3] - ls[i][0][3]) / len * (pr - pl); }, PY = function (p) { return pb - (p[2] - z0) / zr * (pb - pt); };
       ls.forEach(function (l, i) {
@@ -5641,11 +5803,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (stp) txt(stp.label + '　' + stp.url, M, H - 30, 7.5, 400, ink2, 'left', W - 2 * M);
     txt(_t('步程試算') + '　https://shainyhsu.github.io/class-hiking-calculator/' + (rows.some(function (r) { return r.old; }) ? '　' + _t('＊用之前的設定算的') : ''), M, H - 20, 7.5, 400, ink2, 'left', W - 2 * M);
   }
-  function tripPrev(wcss, kpx, land) {   // the overview page above the day's pages, when 多日輸出
+  function tripPrev(wcss, kpx, land, A) {   // the overview page above the day's pages, when 多日輸出; V160 A: its map and joined profile
     var bx = $('tripPrevBox'); if (!bx) return;
     if (!tripMulti() || !LAST) { bx.replaceChildren(); return; }
     var cv = bx.firstChild || bx.appendChild(document.createElement('canvas'));
-    tripPaint(cv, kpx, land); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _t('多日總覽'));
+    tripPaint(cv, kpx, land, A || (TA.p && TA.done === TA.key ? TA.a : null)); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _t('多日總覽'));
   }
   function tripPictures(land) {   // each day is opened in turn for its pages, then the day on screen comes back; the overview goes first
     if (!tripOk()) return Promise.reject(new Error('stash'));
@@ -5658,10 +5820,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     return chain.then(function () {
       back();
       if (!many) return null;
-      return tripDem();
-    }).then(function (dm) {
+      return tripAssets(land, PT2PX).then(function (A) { return A || tripDem().then(function () { return null; }); });   // V160
+    }).then(function (A) {
       if (!many) return null;
-      var cv = document.createElement('canvas'); tripPaint(cv, PT2PX, land);
+      var cv = document.createElement('canvas'); tripPaint(cv, PT2PX, land, A);
       return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no(new Error('toBlob')); }, 'image/jpeg', 0.92); }).then(function (b) { return setDpi(b, 300); });
     }).then(function (b) { if (b) out.unshift({ blob: b, name: picName(land, 0, 1).replace(/\.jpg$/, _t('_多日總覽') + '.jpg') }); return out; }, function (e) { back(); throw e; });
   }
