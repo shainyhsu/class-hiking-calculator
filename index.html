@@ -963,7 +963,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     <div class="navtop" id="navTop"><p id="navL1">定位中…</p><p id="navL2" hidden></p><p id="navL3" hidden></p><p id="navL4" hidden></p></div>
     <div class="navmap" id="navMap"><button class="navmb" id="navMe" type="button" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="4.25"/><path d="M8 1.5v2.25M8 12.25v2.25M1.5 8h2.25M12.25 8h2.25"/></svg><span class="vh">回到我的位置</span></button><button class="navmb" id="navOrb" type="button" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.9 4.1"/><path d="M12.25 1.5v2.75H9.5"/><path d="M8 6.25v3.5M6.25 8h3.5"/></svg><span class="vh">環繞</span></button><button class="navmb" id="navFs" type="button" aria-pressed="false"><svg class="fs1" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 6V2.25H6M2.25 2.25l3.5 3.5M10 2.25h3.75V6M13.75 2.25l-3.5 3.5M13.75 10v3.75H10M13.75 13.75l-3.5-3.5M6 13.75H2.25V10M2.25 13.75l3.5-3.5"/></svg><svg class="fs0" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.25V6H2.25M2.25 2.25 6 6M10 2.25V6h3.75M13.75 2.25 10 6M13.75 10H10v3.75M13.75 13.75 10 10M2.25 10H6v3.75M2.25 13.75 6 10"/></svg><span class="vh fs1">全螢幕</span><span class="vh fs0">縮小</span></button></div>
     <div class="navbot" id="navBot">
-      <p class="navkey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#22d3ee" stroke-width="7"/><path d="M1 4h22" stroke="#8b3f2f" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 2.25h22" stroke="#22d3ee" stroke-width="3.5"/><path d="M1 5.75h22" stroke="#111827" stroke-width="3.5"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#fff" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#8b3f2f" stroke-width="4"/></svg>地形遮蔽無日照</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M8 0.8L20 4L8 7.2L10.5 4Z" fill="#16d43a" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/></svg>行進方向</span><span id="navSun"></span></p>
+      <p class="navkey"><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#facc15" stroke-width="7"/><path d="M1 4h22" stroke="#8b3f2f" stroke-width="4"/></svg>天亮</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 2.25h22" stroke="#facc15" stroke-width="3.5"/><path d="M1 5.75h22" stroke="#111827" stroke-width="3.5"/><path d="M1 4h22" stroke="#d97706" stroke-width="4"/></svg>曙光／暮光</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#fff" stroke-width="4" stroke-dasharray="6 3.6"/></svg>天黑</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M1 4h22" stroke="#111827" stroke-width="7"/><path d="M1 4h22" stroke="#8b3f2f" stroke-width="4"/></svg>地形遮蔽無日照</span><span><svg viewBox="0 0 24 8" aria-hidden="true"><path d="M8 0.8L20 4L8 7.2L10.5 4Z" fill="#16d43a" stroke="#fff" stroke-width="0.8" stroke-linejoin="round"/></svg>行進方向</span><span id="navSun"></span></p>
       <div class="navbtns">
         <button class="btn sm" id="navNorth" type="button" aria-pressed="false" autofocus><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.75 11.25 9h-6.5z"/><path d="M4.75 9 8 14.25 11.25 9"/></svg>北方朝上</button>
         <button class="btn sm" id="navAll" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.25 5.5V2.25H5.5M10.5 2.25h3.25V5.5M13.75 10.5v3.25H10.5M5.5 13.75H2.25V10.5"/></svg>路線全覽</button>
@@ -5194,10 +5194,10 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   var PREV_T = null, PREV_N = 0, DAYSUN = new WeakMap();   // V153 DAYSUN: each kept day's own terrain sunrise / sunset
   function dayPicDoc(o, land, k) {   // V153: a kept day's picture pages for the 多日輸出 preview, without switching the day on screen: T, LAST, PM, the terrain sun
     // and the day's own S fields are swapped in only for the synchronous steps, so nothing else ever sees them [Unverified]
-    var kp = { T: T, LAST: LAST, PM: PM, TS: TSUN, date: S.date, start: S.start, dl: S.deadline, hs: S.hourSkip, cs: S.cutSkip };
+    var kp = null;   // V161: what is on screen, taken at each step: a day switched while the pictures were drawn must not be put back over by the one before
     var d = { T: null, L: null, PM: null, TS: DAYSUN.get(o) || { key: null, state: 'idle', res: null, promise: null, at: 0 },
               date: (typeof o.date === 'string' && o.date) || S.date, start: (typeof o.start === 'string' && o.start) || S.start, dl: typeof o.deadline === 'string' ? o.deadline : '', hs: [], cs: [] };
-    function inn() { T = d.T; LAST = d.L; PM = d.PM; TSUN = d.TS; S.date = d.date; S.start = d.start; S.deadline = d.dl; S.hourSkip = d.hs; S.cutSkip = d.cs; }
+    function inn() { kp = { T: T, LAST: LAST, PM: PM, TS: TSUN, date: S.date, start: S.start, dl: S.deadline, hs: S.hourSkip, cs: S.cutSkip }; T = d.T; LAST = d.L; PM = d.PM; TSUN = d.TS; S.date = d.date; S.start = d.start; S.deadline = d.dl; S.hourSkip = d.hs; S.cutSkip = d.cs; }
     function out() {
       d.T = T; d.L = LAST; d.PM = PM; d.TS = TSUN; d.hs = S.hourSkip; d.cs = S.cutSkip; DAYSUN.set(o, d.TS);
       T = kp.T; LAST = kp.LAST; PM = kp.PM; TSUN = kp.TS; S.date = kp.date; S.start = kp.start; S.deadline = kp.dl; S.hourSkip = kp.hs; S.cutSkip = kp.cs;
@@ -5558,6 +5558,23 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var cwp = W - 2 * M, s2 = cwp / A.cw, chH = A.sh * s2 + 6 + A.ph * s2 + lgH, mh = Math.max(220, H - top - 12 - chH - need - 40);
     return { W: W, H: H, M: M, top: top, s: s2, mapB: [M, top, cwp, mh], chX: M, chY: top + mh + 12, chW: cwp, tabY: top + mh + 12 + chH + 24 };
   }
+  var TRIP_MAPX = (function () {   // V161 (Shainy 2027-01-02: 缺乏等高線標注與附近地形特徵標示): on the overview map, the contour heights and the nearby camps, huts, water, shops and other named places from the Rudy Map tiles
+    var F = ['Noto Sans TC Medium'], halo = { 'text-halo-color': 'rgba(255,255,255,0.92)', 'text-halo-width': 1.4 };
+    var camp = ['any', ['in', ['get', 'tourism'], ['literal', ['camp_site', 'alpine_hut', 'wilderness_hut', 'caravan_site']]], ['in', ['get', 'amenity'], ['literal', ['shelter']]], ['==', ['get', 'shelter'], 'yes']];
+    var shop = ['any', ['has', 'shop'], ['in', ['get', 'amenity'], ['literal', ['restaurant', 'cafe', 'fast_food', 'convenience', 'marketplace']]], ['in', ['get', 'tourism'], ['literal', ['hotel', 'guest_house', 'hostel', 'motel']]]];
+    var water = ['any', ['in', ['get', 'amenity'], ['literal', ['drinking_water', 'water_point']]], ['in', ['get', 'natural'], ['literal', ['spring', 'waterfall']]], ['==', ['get', 'drinking_water'], 'yes']];
+    var kind = ['case', camp, 1, shop, 2, water, 3, 0], col = ['match', kind, 1, '#15803d', 2, '#c2410c', 3, '#0369a1', '#57606a'];
+    var named = ['all', ['has', 'name'], ['!=', ['get', 'name'], '']];
+    return [
+      { id: 'xct', type: 'symbol', source: 'rudy', 'source-layer': 'contour', filter: ['in', ['get', 'class'], ['literal', ['elevation_major', 'elevation_medium']]],
+        layout: { 'symbol-placement': 'line', 'symbol-spacing': 220, 'text-field': ['to-string', ['get', 'ele']], 'text-font': F, 'text-size': 9, 'text-max-angle': 35, 'text-padding': 2, 'text-keep-upright': true },
+        paint: Object.assign({ 'text-color': '#8a5a2b' }, halo) },
+      { id: 'xpo', type: 'circle', source: 'rudy', 'source-layer': 'poi', filter: named, paint: { 'circle-radius': ['case', ['==', kind, 0], 2.5, 3.5], 'circle-color': col, 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 1.2 } },
+      { id: 'xpt', type: 'symbol', source: 'rudy', 'source-layer': 'poi', filter: named,
+        layout: { 'text-field': ['get', 'name'], 'text-font': F, 'text-size': ['case', ['==', kind, 0], 9, 10], 'text-anchor': 'left', 'text-offset': [0.6, 0], 'text-optional': true, 'text-padding': 2, 'symbol-sort-key': ['match', kind, 1, 0, 2, 1, 3, 2, 3] },
+        paint: Object.assign({ 'text-color': col }, halo) }
+    ];
+  })();
   function tripMap(info, sel, mapB, k) {   // V160: the ticked days on the navigation tab's 2D map (Rudy Map in Taiwan, else OpenTopoMap; names; the route by the sky with its arrows), the whole route in view, drawn off screen
     var line = [], fs = [], pts = [];
     info.forEach(function (x, j) { if (!x.nd) return; line = line.concat(x.nd.line); fs = fs.concat(x.nd.fc.features); x.nd.pts.forEach(function (q, t) { pts.push({ q: q, day: sel[j], first: t === 0 }); }); });
@@ -5619,7 +5636,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
           var go = function () { map.once('idle', fin); map.triggerRepaint(); };
           if (!rm) { go(); return; }
           if (!RM.lb) RM.lb = rmJSON('rudymap/style-labels.json').catch(function (e) { RM.lb = null; throw e; });
-          RM.lb.then(function (ls) { ls.layers.forEach(function (l) { try { map.addLayer(JSON.parse(JSON.stringify(l)), map.getLayer('tripw') ? 'tripw' : undefined); } catch (e) { /* skip */ } }); go(); }, go);
+          RM.lb.then(function (ls) { ls.layers.concat(TRIP_MAPX).forEach(function (l) { try { map.addLayer(JSON.parse(JSON.stringify(l)), map.getLayer('tripw') ? 'tripw' : undefined); } catch (e) { /* skip */ } }); go(); }, go);   // V161: and TRIP_MAPX
         });
         setTimeout(fin, 25000);   // tiles that never come: draw what there is
       });
@@ -7383,9 +7400,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     return { type: 'FeatureCollection', features: fs };
   }
-  var NAV_EDGE = '#22d3ee', NAV_CORE = '#8b3f2f';   // V157 (Shainy 2027-01-02, his map app's look): on the navigation map a cyan frame and a brown-red core by day, green arrows the way to walk
+  var NAV_CORE = '#8b3f2f';   // V157 (Shainy 2027-01-02, his map app's look): on the navigation map a brown-red core by day and green arrows the way to walk; V161: the cyan frame taken off, the frame shows the sky again (「嚴重影響原行走時段的路線光照標示」)
   function skyLayers(src, w, nav) {   // the frame under the core; 曙光／暮光 a frame in two halves (line-offset); nav: V157 colours and arrows
-    var ln = { 'line-join': 'round', 'line-cap': 'round' }, e = w + 3.5, E0 = nav ? NAV_EDGE : SKY_EDGE[0], E1 = nav ? NAV_EDGE : SKY_EDGE[1], C0 = nav ? NAV_CORE : SKY_CORE[0];
+    var ln = { 'line-join': 'round', 'line-cap': 'round' }, e = w + 3.5, E0 = SKY_EDGE[0], E1 = SKY_EDGE[1], C0 = nav ? NAV_CORE : SKY_CORE[0];
     function is(v) { return ['==', ['get', 'ls'], v]; }
     return [
       { id: 'trkE', type: 'line', source: src, filter: ['!=', ['get', 'ls'], 1], layout: ln, paint: { 'line-color': ['match', ['get', 'ls'], 0, E0, 2, SKY_EDGE[2], SKY_EDGE[3]], 'line-width': e } },
