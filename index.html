@@ -1098,6 +1098,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"已把第 {0} 天移到第 {1} 天；日期跟著那天走，要改日期在「行程設定」。": "Day {0} moved to day {1}; its date moves with it. Change dates under Trip settings.", "按住一天約半秒，拖到另一天的位置放開，就能調換順序；日期跟著那天走，按「復原」退回。": " Hold a day for about half a second and drag it onto another day's place to change the order; its date moves with it, and Undo takes it back."});   // V152
   Object.assign(EN, {"輸出哪幾天": "Days to export", "輸出：": "Export:"});   // V154
   Object.assign(EN, {"＋ 加一天（GPX／JSON）": "+ Add a day (GPX/JSON)", "GPX／KML 一次加一個；要一次加好幾天，請選存檔 JSON 或 .trail.json。": "Add a GPX or KML file one at a time; to add several days at once, pick save files (JSON) or .trail.json files.", "「{0}」是 V155 以前匯出的 .trail.json，沒有座標，不能變成一天；請重新匯出，或改用存檔 JSON": "“{0}” is a .trail.json from before V155 and has no coordinates, so it cannot become a day; export it again, or use the save file (JSON)", "「{0}」不是步程試算的存檔或 .trail.json": "“{0}” is not a save file or .trail.json from Hike Time Estimator", "同時選的 GPX／KML 沒有加入，請另外加。": " The GPX/KML files picked with them were not added; add them separately.", "已加入 {0} 天（第 {1}–{2} 天），依日期排序，各天保留自己的日期與出發時間；小休、隊伍速度等共用設定沿用這頁的。": "{0} days added (days {1}–{2}) in date order, each keeping its own date and start; shared settings such as short breaks and team speed stay as on this page. ", "檔案讀不出來。": "The files could not be read."});   // V155
+  Object.assign(EN, {"下降": "Loss", "最高": "Highest", "移動": "Moving", "終點（營地）": "End (camp)"});   // V156
   Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
@@ -2716,7 +2717,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function daySum(k) {   // the day on screen: walking m, gain, loss, start and arrival (minutes after its midnight), title
     var c = LAST; if (!c || !T.track) return null;
-    return { m: Math.round(R(c.tr.total) - (c.st.rideKm || 0)), up: Math.round(c.st.up), dn: Math.round(c.st.dn), st: c.startMin, arr: Math.round(c.rows[c.rows.length - 1].arr), nm: String(routeTitle()), k: k || tripKey() };
+    var r0 = c.rows[0], r1 = c.rows[c.rows.length - 1];
+    return { m: Math.round(R(c.tr.total) - (c.st.rideKm || 0)), up: Math.round(c.st.up), dn: Math.round(c.st.dn), st: c.startMin, arr: Math.round(r1.arr), nm: String(routeTitle()), k: k || tripKey(),
+             zx: Math.round(c.st.zmax), mv: Math.round(c.m.total * 60), a: r0 && r0.cp ? String(r0.cp.name || '') : '', b: r1 && r1.cp ? String(r1.cp.name || '') : '' };   // V156: highest, moving minutes, the start and end names
   }
   function daySnap() { var o = snapRoute(); o.date = S.date; o.start = S.start; o.deadline = S.deadline || ''; o.sum = daySum(); o.ln = { pts: dayLine() }; return o; }
   function tripOutJ() {   // what save() adds: nothing for a one-day trip; made again only when the trip changes (save() runs on every render)
@@ -5200,6 +5203,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
             planNote: '', secsFull: [], zStart: null, cps: [], seq: 1, stash: null, preSample: null, title: '' };
       restoreRoute(o);
       LAST = planCtx();
+      o.sum = daySum(); TRIP.j = null;   // V156: the overview reads this day's sums (highest, moving time, end name)
       cap = picCharts(k || 3.5, (land ? PIC_WL : PIC_W) - 32, LAST);
     } finally { out(); if (LAST) { renderStrip(LAST); renderProfile(LAST); } }   // picCharts put the kept day's charts back on the page: the day on screen returns
     if (d.TS.state === 'busy' && d.TS.promise) d.TS.promise.then(schedulePreview);   // its terrain sun arrives later: draw again then
@@ -5254,7 +5258,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       tripSel().forEach(function (i) {
         chain = chain.then(function () { if (my !== PREV_N) return null; return i === TRIP.cur ? doc : dayPicDoc(TRIP.days[i], land, kk).catch(function () { return null; }); }).then(function (x) { docs.push(x); });
       });
-      return chain.then(function () { if (my !== PREV_N || !docs.some(Boolean)) return; show(tripDocs(docs), box, info, tripMulti() ? 1 : 0); return actPart(); });
+      return chain.then(function () {
+        if (my !== PREV_N || !docs.some(Boolean)) return;
+        show(tripDocs(docs), box, info, tripMulti() ? 1 : 0);
+        if (tripMulti()) { tripPrev(wcss, kpx, land); tripDem().then(function () { if (my === PREV_N) tripPrev(wcss, kpx, land); }); }   // V156: the days' fresh sums, then the terrain shading
+        return actPart();
+      });
     }).catch(function () { /* preview only */ });
   }
   // ---------- v52: the state an example page opens with (saved by the save kit too) ----------
@@ -5480,6 +5489,49 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function tripMulti(act) { return !act && TRIP.days.length > 1 && tripSel().length > 1; }   // the overview page and several days
   function tripOut(act) { if (act || TRIP.days.length < 2) return false; var a = tripSel(); return a.length > 1 || a[0] !== TRIP.cur; }   // V154: anything but the day on screen alone
   function tripLines() { return TRIP.days.map(function (o, i) { return i === TRIP.cur ? dayLine() : ((o.ln && o.ln.pts) || dayLineOf(o)); }); }
+  var TRIP_DASH = [[], [7, 3.5], [2, 2.5], [8, 3, 2, 3]];   // V156: each day its own line style too, for black-and-white print
+  function tripBox() {   // V156: the ticked days' extent
+    var sel = tripSel(), ls0 = tripLines(), b = { la0: 90, la1: -90, lo0: 180, lo1: -180 };
+    sel.forEach(function (i) { (ls0[i] || []).forEach(function (p) { b.la0 = Math.min(b.la0, p[0]); b.la1 = Math.max(b.la1, p[0]); b.lo0 = Math.min(b.lo0, p[1]); b.lo1 = Math.max(b.lo1, p[1]); }); });
+    return b.la1 >= b.la0 ? b : null;
+  }
+  function tripDemZ(b) {   // about 400 DEM pixels across the trip; at most z12: the 20 m DEM at z13 (17 m pixels) repeats rows and columns, which shade as stripes
+    var cl = Math.cos((b.la0 + b.la1) / 2 * Math.PI / 180), ext = Math.max(500, (b.la1 - b.la0) * 111320, (b.lo1 - b.lo0) * 111320 * cl);
+    return Math.max(9, Math.min(12, Math.floor(Math.log(400 * 156543.03 * cl / ext) / Math.LN2)));
+  }
+  function tripDem() {   // V156: the terrain tiles under the overview map (padded for the map's shape); resolves even when some are missing
+    var b = tripBox(); if (!b) return Promise.resolve(null);
+    var cl = Math.cos((b.la0 + b.la1) / 2 * Math.PI / 180), w = (b.lo1 - b.lo0) * cl, h = b.la1 - b.la0, W2 = Math.max(w, h * 1.8) * 0.65, H2 = Math.max(h, w / 1.2) * 0.65;
+    var cla = (b.la0 + b.la1) / 2, clo = (b.lo0 + b.lo1) / 2, z = tripDemZ(b), need = {}, a, c;
+    for (;;) {
+      a = tileXY(cla + H2, clo - W2 / cl, z); c = tileXY(cla - H2, clo + W2 / cl, z);
+      if ((Math.floor(c[0]) - Math.floor(a[0]) + 1) * (Math.floor(c[1]) - Math.floor(a[1]) + 1) <= 48 || z <= 9) break;
+      z--;
+    }
+    for (var x = Math.floor(a[0]); x <= Math.floor(c[0]); x++) for (var y = Math.floor(a[1]); y <= Math.floor(c[1]); y++) need[z + '/' + x + '/' + y] = [z, x, y];
+    return loadTiles(need).then(function () { return z; }, function () { return z; });
+  }
+  function tripShade(g, mapB, ox, oy, la0, lo0, kx, sc, z) {   // V156: light hillshade (sun from the north-west, 45°) under the overview map; cells without terrain stay plain
+    var c = 1.2, nx = Math.ceil(mapB[2] / c), ny = Math.ceil(mapB[3] / c), E = new Float32Array(nx * ny), any = false, i, j;
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      var x = mapB[0] + (i + 0.5) * c, y = mapB[1] + (j + 0.5) * c, v = demAt(la0 + (oy - y) / sc, lo0 + (x - ox) / (kx * sc), z);
+      E[j * nx + i] = v === null ? NaN : v; if (v !== null) any = true;
+    }
+    if (!any) return;
+    var off = document.createElement('canvas'); off.width = nx; off.height = ny;
+    var og = off.getContext('2d'), im = og.createImageData(nx, ny), zen = Math.PI / 4, azr = 135 * Math.PI / 180;
+    var la = la0 + (oy - mapB[1] - mapB[3] / 2) / sc, hm0 = 156543.03 * Math.cos(la * Math.PI / 180) / Math.pow(2, z), hla = hm0 / 111320, hlo = hla / Math.cos(la * Math.PI / 180);   // slopes across one DEM pixel: no seams between its pixels
+    for (j = 0; j < ny; j++) for (i = 0; i < nx; i++) {
+      var q = (j * nx + i) * 4, e0 = E[j * nx + i]; if (isNaN(e0)) { im.data[q + 3] = 0; continue; }
+      var yy = mapB[1] + (j + 0.5) * c, xx = mapB[0] + (i + 0.5) * c, pla = la0 + (oy - yy) / sc, plo = lo0 + (xx - ox) / (kx * sc);
+      var l = demAt(pla, plo - hlo, z), r = demAt(pla, plo + hlo, z), u = demAt(pla + hla, plo, z), d = demAt(pla - hla, plo, z);
+      if (l === null) l = e0; if (r === null) r = e0; if (u === null) u = e0; if (d === null) d = e0;
+      var dx = (r - l) / (2 * hm0), dy = (u - d) / (2 * hm0), sl = Math.atan(1.5 * Math.sqrt(dx * dx + dy * dy)), as = Math.atan2(dy, -dx);
+      var hs = Math.max(0, Math.cos(zen) * Math.cos(sl) + Math.sin(zen) * Math.sin(sl) * Math.cos(azr - as)), L = 0.7 + 0.3 * hs;
+      im.data[q] = Math.round(L * 244); im.data[q + 1] = Math.round(L * 246); im.data[q + 2] = Math.round(L * 240); im.data[q + 3] = 255;
+    }
+    og.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(off, mapB[0], mapB[1], nx * c, ny * c);
+  }
   function tripPaint(cv, k, land) {   // the overview page in pt, k px a pt
     var P = A4P[land ? 'l' : 'p'], W = P[0], H = P[1], M = 36, sel = tripSel(), ls0 = tripLines(), rows = tripRows().filter(function (r) { return sel.indexOf(r.i) >= 0; }), ls = sel.map(function (i) { return ls0[i]; }), oi = sel, n = rows.length, g;   // V154: the ticked days
     cv.width = Math.round(W * k); cv.height = Math.round(H * k); g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0);
@@ -5491,10 +5543,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       g.fillText(t, x, y);
     }
     function box(b) { g.fillStyle = '#f6f8fa'; g.fillRect(b[0], b[1], b[2], b[3]); g.strokeStyle = gl; g.lineWidth = 0.75; g.strokeRect(b[0], b[1], b[2], b[3]); }
-    var tot = { m: 0, up: 0 }; rows.forEach(function (r) { if (r.s) { tot.m += r.s.m; tot.up += r.s.up; } });
+    var tot = { m: 0, up: 0, dn: 0, mv: 0, zx: -1e9 }; rows.forEach(function (r) { if (r.s) { tot.m += r.s.m; tot.up += r.s.up; tot.dn += r.s.dn || 0; tot.mv += r.s.mv || 0; if (isNum(r.s.zx)) tot.zx = Math.max(tot.zx, r.s.zx); } });
     txt(_f('多日行程｜{0} 天', n), M, M + 16, 18, 700, ink, 'left', W - 2 * M);
     txt(dayLbl(rows[0].date) + ' – ' + dayLbl(rows[n - 1].date) + '　' + _f('共 {0} km，爬升 +{1} m', km(tot.m), nf(tot.up)), M, M + 34, 10.5, 400, ink2, 'left', W - 2 * M);
-    var top = M + 48, hw = (W - 2 * M - 16) / 2, mapB = land ? [M, top, hw, 250] : [M, top, W - 2 * M, 300], proB = land ? [M + hw + 16, top, hw, 250] : [M, top + 316, W - 2 * M, 110], tabY = land ? top + 278 : top + 456;
+    var top = M + 48, hw = (W - 2 * M - 16) / 2, need = (n + 2.5) * 16 + 30, hh = Math.max(250, Math.min(400, H - top - need - 40)), mh = Math.max(300, Math.min(440, H - top - 166 - need - 40));   // V156: map and profile fill the page the table leaves
+    var mapB = land ? [M, top, hw, hh] : [M, top, W - 2 * M, mh], proB = land ? [M + hw + 16, top, hw, hh] : [M, top + mh + 16, W - 2 * M, 150], tabY = land ? top + hh + 28 : top + mh + 196;
     // the map: each day in its colour, its number at its start, a scale bar
     box(mapB);
     var la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
@@ -5504,7 +5557,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var ox = mapB[0] + (mapB[2] - sw * sc) / 2, oy = mapB[1] + (mapB[3] + sh * sc) / 2;
       var X = function (p) { return ox + (p[1] - lo0) * kx * sc; }, Y = function (p) { return oy - (p[0] - la0) * sc; };
       g.save(); g.beginPath(); g.rect(mapB[0], mapB[1], mapB[2], mapB[3]); g.clip(); g.lineJoin = 'round'; g.lineCap = 'round';
-      ls.forEach(function (l, i) { if (l.length < 2) return; g.strokeStyle = DAYC[oi[i] % DAYC.length]; g.lineWidth = 2.2; g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(X(p), Y(p)); else g.moveTo(X(p), Y(p)); }); g.stroke(); });
+      try { tripShade(g, mapB, ox, oy, la0, lo0, kx, sc, tripDemZ({ la0: la0, la1: la1, lo0: lo0, lo1: lo1 })); } catch (e) { /* plain map */ }   // V156
+      ls.forEach(function (l, i) {   // V156: a white casing, then the day's colour and line style
+        if (l.length < 2) return;
+        function path() { g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(X(p), Y(p)); else g.moveTo(X(p), Y(p)); }); }
+        g.setLineDash([]); g.strokeStyle = '#ffffff'; g.lineWidth = 4.4; path(); g.stroke();
+        g.setLineDash(TRIP_DASH[oi[i] % TRIP_DASH.length]); g.strokeStyle = DAYC[oi[i] % DAYC.length]; g.lineWidth = 2.2; path(); g.stroke(); g.setLineDash([]);
+      });
       ls.forEach(function (l, i) { if (!l.length) return; var x = X(l[0]), y = Y(l[0]), c = DAYC[oi[i] % DAYC.length]; g.fillStyle = '#fff'; g.strokeStyle = c; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, 7, 0, 2 * Math.PI); g.fill(); g.stroke(); txt(String(oi[i] + 1), x, y + 3.2, 8.5, 700, c, 'center'); });
       var mpp = 110574 / sc, nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000], L = nice[0];
       nice.forEach(function (v) { if (v / mpp <= mapB[2] * 0.3) L = v; });
@@ -5523,11 +5582,31 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       ls.forEach(function (l, i) {
         if (l.length < 2) return; var c = DAYC[oi[i] % DAYC.length], xa = PX(i, l[0]), xb = PX(i, l[l.length - 1]);
         g.beginPath(); g.moveTo(xa, pb); l.forEach(function (p) { g.lineTo(PX(i, p), PY(p)); }); g.lineTo(xb, pb); g.closePath(); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(); g.globalAlpha = 1;
-        g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(PX(i, p), PY(p)); else g.moveTo(PX(i, p), PY(p)); }); g.strokeStyle = c; g.lineWidth = 1.4; g.stroke();
+        g.beginPath(); l.forEach(function (p, j) { if (j) g.lineTo(PX(i, p), PY(p)); else g.moveTo(PX(i, p), PY(p)); }); g.strokeStyle = c; g.lineWidth = 1.6; g.setLineDash(TRIP_DASH[oi[i] % TRIP_DASH.length]); g.stroke(); g.setLineDash([]);
         if (i) { g.strokeStyle = '#8c959f'; g.lineWidth = 0.6; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(xa, pt - 8); g.lineTo(xa, pb); g.stroke(); g.setLineDash([]); }
         txt(_f('第 {0} 天', oi[i] + 1), (xa + xb) / 2, pt - 6, 7.5, 700, c, 'center', Math.max(8, xb - xa - 2));
       });
-      txt(nf(z1) + ' m', pl - 4, pt + 4, 7, 400, ink2, 'right'); txt(nf(z0) + ' m', pl - 4, pb, 7, 400, ink2, 'right');
+      var zs = [50, 100, 200, 250, 500, 1000].filter(function (v) { return zr / v <= 6; })[0] || 1000;   // V156: height lines at a round step, labelled
+      g.strokeStyle = gl; g.lineWidth = 0.5;
+      for (var zv = Math.ceil(z0 / zs) * zs; zv <= z0 + zr + 1e-6; zv += zs) { var yv = PY([0, 0, zv]); g.beginPath(); g.moveTo(pl, yv); g.lineTo(pr, yv); g.stroke(); txt(nf(zv) + (zv + zs > z0 + zr ? ' m' : ''), pl - 4, yv + 2.5, 7, 400, ink2, 'right'); }
+      var lab = [];   // V156: the first start and every day's end (the night's camp) with their names and times, kept apart from each other
+      ls.forEach(function (l, i) {
+        var r = rows[i] && rows[i].s; if (l.length < 2 || !r) return; var c = DAYC[oi[i] % DAYC.length], e0 = l[l.length - 1];
+        if (i === 0 && r.a) lab.push({ x: PX(i, l[0]), y: PY(l[0]), t: r.a + ' ' + hm(r.st), c: c });
+        if (r.b) lab.push({ x: PX(i, e0), y: PY(e0), t: r.b + ' ' + hm(r.arr), c: c });
+      });
+      var placed = [], lfs = 7;
+      lab.forEach(function (o) {
+        g.font = '700 ' + lfs + 'px ' + fu; var tw = Math.min(g.measureText(o.t).width, (pr - pl) * 0.45), al = o.x - tw / 2 < pl ? 'left' : o.x + tw / 2 > pr ? 'right' : 'center';
+        var x0 = al === 'left' ? o.x - 3 : al === 'right' ? o.x - tw + 3 : o.x - tw / 2, ty = o.y - 6;
+        if (ty - lfs < pt) ty = o.y + lfs + 5;   // no room above the point: below it
+        for (var tries = 0; tries < 4 && placed.some(function (q) { return x0 < q[2] && x0 + tw > q[0] && ty - lfs < q[3] && ty > q[1]; }); tries++) ty += lfs + 2;
+        placed.push([x0, ty - lfs, x0 + tw, ty]);
+        g.fillStyle = '#fff'; g.strokeStyle = o.c; g.lineWidth = 1.2; g.beginPath(); g.arc(o.x, o.y, 2.6, 0, 2 * Math.PI); g.fill(); g.stroke();
+        g.textAlign = al; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 2.6;
+        var tt = o.t; while (tt.length > 2 && g.measureText(tt).width > tw + 0.5) tt = tt.slice(0, -2) + '…';
+        g.strokeText(tt, o.x, ty); g.fillStyle = ink; g.fillText(tt, o.x, ty);
+      });
       txt('0', pl, pb + 10, 7, 400, ink2); txt(km(len) + ' km', pr, pb + 10, 7, 400, ink2, 'right');
       var g1 = (pr - pl) * 100 / len;   // V140: a fine tick every 100 m, a longer one every 500 m; thinner when they crowd [Unverified]
       [false, true].forEach(function (mj) {
@@ -5537,19 +5616,22 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       });
     }
     // the table
-    var cols = [0, 0.07, 0.22, 0.53, 0.65, 0.77, 0.88], TW = W - 2 * M, rh = Math.max(9, Math.min(18, (H - 44 - tabY) / (n + 1.5)));
-    var cx = function (j) { return M + cols[j] * TW; }, cw = function (j) { return ((j < 6 ? cols[j + 1] : 1) - cols[j]) * TW - 6; }, fs = Math.min(9.5, rh * 0.62);
-    [_t('天'), _t('日期'), _t('路線'), _t('距離'), _t('爬升'), _t('出發'), _t('抵達')].forEach(function (h, j) { txt(h, cx(j), tabY, Math.min(9, fs), 700, ink2, 'left', cw(j)); });
+    var cols = [0, 0.035, 0.14, 0.32, 0.395, 0.465, 0.54, 0.615, 0.685, 0.745, 0.81], TW = W - 2 * M, rh = Math.max(9, Math.min(18, (H - 44 - tabY) / (n + 1.5)));   // V156: 下降, 最高, 移動, 終點 added
+    var nc = cols.length, cx = function (j) { return M + cols[j] * TW; }, cw = function (j) { return ((j < nc - 1 ? cols[j + 1] : 1) - cols[j]) * TW - 5; }, fs = Math.min(land ? 8.5 : 8, rh * 0.62);
+    function dur(mn) { return mn >= 0 ? Math.floor(mn / 60) + ':' + pad(Math.round(mn) % 60) : '—'; }
+    [_t('天'), _t('日期'), _t('路線'), _t('距離'), _t('爬升'), _t('下降'), _t('最高'), _t('移動'), _t('出發'), _t('抵達'), _t('終點（營地）')].forEach(function (h, j) { txt(h, cx(j), tabY, fs, 700, ink2, 'left', cw(j)); });
     g.strokeStyle = gl; g.lineWidth = 0.75; g.beginPath(); g.moveTo(M, tabY + 5); g.lineTo(W - M, tabY + 5); g.stroke();
     rows.forEach(function (r, i) {
       var y = tabY + rh * (i + 1), s = r.s;
       g.fillStyle = DAYC[oi[i] % DAYC.length]; g.fillRect(cx(0), y - fs * 0.8, 3, fs);
-      [String(oi[i] + 1), dayLbl(r.date), s ? s.nm : '', s ? km(s.m) + ' km' : '—', s ? '+' + nf(s.up) + ' m' : '—', r.start || '', s ? hm(s.arr) + (r.old ? '＊' : '') : '—'].forEach(function (t, j) { txt(t, cx(j) + (j ? 0 : 7), y, fs, j === 6 ? 700 : 400, ink, 'left', cw(j) - (j ? 0 : 7)); });
+      [String(oi[i] + 1), dayLbl(r.date), s ? s.nm : '', s ? km(s.m) + ' km' : '—', s ? '+' + nf(s.up) + ' m' : '—', s && isNum(s.dn) ? '−' + nf(s.dn) + ' m' : '—', s && isNum(s.zx) ? nf(s.zx) + ' m' : '—',
+       s && isNum(s.mv) ? dur(s.mv) : '—', r.start || '', s ? hm(s.arr) + (r.old ? '＊' : '') : '—', s && s.b ? s.b : '—'].forEach(function (t, j) { txt(t, cx(j) + (j ? 0 : 7), y, fs, j === 9 ? 700 : 400, ink, 'left', cw(j) - (j ? 0 : 7)); });
     });
     var yt = tabY + rh * (n + 1) + 4;
     g.beginPath(); g.moveTo(M, yt - rh + 5); g.lineTo(W - M, yt - rh + 5); g.stroke();
     txt(_f('合計 {0} 天', n), cx(0), yt, fs, 700, ink, 'left', cw(0) + cw(1) + cw(2));
-    txt(km(tot.m) + ' km', cx(3), yt, fs, 700); txt('+' + nf(tot.up) + ' m', cx(4), yt, fs, 700);
+    txt(km(tot.m) + ' km', cx(3), yt, fs, 700); txt('+' + nf(tot.up) + ' m', cx(4), yt, fs, 700); txt('−' + nf(tot.dn) + ' m', cx(5), yt, fs, 700);
+    if (tot.zx > -1e9) txt(nf(tot.zx) + ' m', cx(6), yt, fs, 700); if (tot.mv > 0) txt(dur(tot.mv), cx(7), yt, fs, 700);
     var stp = window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null;
     if (stp) txt(stp.label + '　' + stp.url, M, H - 30, 7.5, 400, ink2, 'left', W - 2 * M);
     txt(_t('步程試算') + '　https://shainyhsu.github.io/class-hiking-calculator/' + (rows.some(function (r) { return r.old; }) ? '　' + _t('＊用之前的設定算的') : ''), M, H - 20, 7.5, 400, ink2, 'left', W - 2 * M);
@@ -5570,6 +5652,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     function back() { if (TRIP.cur !== cur) tripSet(tripMat(), cur); }
     return chain.then(function () {
       back();
+      if (!many) return null;
+      return tripDem();
+    }).then(function (dm) {
       if (!many) return null;
       var cv = document.createElement('canvas'); tripPaint(cv, PT2PX, land);
       return new Promise(function (ok, no) { cv.toBlob(function (b) { if (b) ok(b); else no(new Error('toBlob')); }, 'image/jpeg', 0.92); }).then(function (b) { return setDpi(b, 300); });
