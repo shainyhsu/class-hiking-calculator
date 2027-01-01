@@ -271,6 +271,7 @@ td .del{min-width:28px}
 .tripdays{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}   /* V138: the days of a trip */
 .tripday{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:7.5rem;padding:.45rem .7rem;border:1px solid var(--line);border-left:5px solid var(--dc);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;line-height:1.35;cursor:pointer;text-align:left}
 .tripday b{font-size:.95rem}.tripday span{color:var(--ink2)}.tripday .nm{max-width:10.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.tripday.on{background:var(--accent-soft);border-color:var(--accent);border-left-color:var(--dc)}
+.navpk{display:inline-block;flex:0 0 auto;width:.9em;height:.9em;border-radius:50%;border:2px solid #fff;margin-right:.45em;vertical-align:-.05em}#navRtP .btn{flex:1 1 100%}   /* V158: the pass's colour on the map */
 .tripday{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tripday.drag{opacity:.55;outline:2px dashed var(--accent);outline-offset:2px}.tripday.tgt{box-shadow:0 0 0 3px var(--accent)}   /* V152: hold a day and drag it to change the order */
 .triprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#tripCard{position:relative}#tripCard>.hinfo{position:absolute;top:10px;right:10px}.tripdays{padding-right:36px}.tripsum{overflow-x:auto}.tripsum:empty{display:none}
 .triptbl{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px;font-variant-numeric:tabular-nums}
@@ -985,6 +986,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <div class="navhd"><p class="navpth" id="navRtH">規劃路線</p><button type="button" class="hinfo" data-help="hpNavRt" aria-expanded="false" aria-controls="hpNavRt" aria-label="說明" title="說明">i</button></div>
         <div class="navbtns" id="navRtPick"><button class="btn sm" id="navRtNew" type="button">規劃新航線</button><button class="btn sm" id="navRtEdit" type="button">修改現存航線</button><button class="btn sm" id="navRtBack" type="button">取消</button></div>
         <div class="navbtns" id="navRtGo" hidden><button class="btn sm" id="navRtAdd" type="button">加航點</button><button class="btn sm" id="navRtSplit" type="button" hidden>分割航線</button><button class="btn sm" id="navRtDelT" type="button" hidden>刪除航線</button><button class="btn sm" id="navRtUndo" type="button">復原</button><button class="btn sm" id="navRtNo" type="button">放棄</button><button class="btn sm primary" id="navRtDay" type="button" hidden>加為新的一天</button><button class="btn sm primary" id="navRtOk" type="button">完成</button></div>
+        <div class="navbtns" id="navRtP" role="group" aria-label="選擇經過的那一次" hidden></div>
         <div class="navbtns" id="navRtQ" hidden><button class="btn sm" id="navRtQ1" type="button">只切段</button><button class="btn sm" id="navRtQ2" type="button">後段成為新的一天</button><button class="btn sm" id="navRtQ0" type="button">取消</button></div>
         <p class="hint" id="navRtStat" aria-live="polite"></p>
         <div class="helppanel" id="hpNavRt" hidden><div class="hp-sec"><p class="hint" id="navRtHint"></p></div></div>
@@ -1100,6 +1102,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"＋ 加一天（GPX／JSON）": "+ Add a day (GPX/JSON)", "GPX／KML 一次加一個；要一次加好幾天，請選存檔 JSON 或 .trail.json。": "Add a GPX or KML file one at a time; to add several days at once, pick save files (JSON) or .trail.json files.", "「{0}」是 V155 以前匯出的 .trail.json，沒有座標，不能變成一天；請重新匯出，或改用存檔 JSON": "“{0}” is a .trail.json from before V155 and has no coordinates, so it cannot become a day; export it again, or use the save file (JSON)", "「{0}」不是步程試算的存檔或 .trail.json": "“{0}” is not a save file or .trail.json from Hike Time Estimator", "同時選的 GPX／KML 沒有加入，請另外加。": " The GPX/KML files picked with them were not added; add them separately.", "已加入 {0} 天（第 {1}–{2} 天），依日期排序，各天保留自己的日期與出發時間；小休、隊伍速度等共用設定沿用這頁的。": "{0} days added (days {1}–{2}) in date order, each keeping its own date and start; shared settings such as short breaks and team speed stay as on this page. ", "檔案讀不出來。": "The files could not be read."});   // V155
   Object.assign(EN, {"下降": "Loss", "最高": "Highest", "移動": "Moving", "終點（營地）": "End (camp)"});   // V156
   Object.assign(EN, {"行進方向": "Direction"});   // V157
+  Object.assign(EN, {"選擇經過的那一次": "Pick the pass", "第 {0} 次經過：刪 {1}–{2} km": "Pass {0}: delete km {1}–{2}", "第 {0} 次經過（{1} km）": "Pass {0} (km {1})", "這裡路線經過不只一次：看地圖上的箭頭與色點，選要哪一次。": "The route passes here more than once: look at the arrows and the coloured dots on the map, and pick the pass."});   // V158
   Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
@@ -7663,6 +7666,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       { id: 'plans', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'str'], paint: { 'line-color': '#7c3aed', 'line-width': 4, 'line-dasharray': [1.6, 1] } },   // straight legs dashed,
       { id: 'planx', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'x'], paint: { 'line-color': NAV_ME, 'line-width': 3, 'line-dasharray': [1, 1] } },   // under a dragging finger,
       { id: 'planp', type: 'circle', source: 'plan', filter: ['==', ['get', 'k'], 'wp'], paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#7c3aed', 'circle-stroke-width': 3 } },   // the waypoints,
+      { id: 'pkl', type: 'line', source: 'plan', filter: ['==', ['get', 'k'], 'pkl'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'c'], 'line-width': 7, 'line-opacity': 0.75 } },   // V158: each pass's stretch that 刪除航線 would take,
+      { id: 'pk', type: 'circle', source: 'plan', filter: ['==', ['get', 'k'], 'pk'], paint: { 'circle-radius': 9, 'circle-color': ['get', 'c'], 'circle-stroke-color': '#ffffff', 'circle-stroke-width': 3 } },   // and its spot
       { id: 'planc', type: 'circle', source: 'plan', filter: ['==', ['get', 'k'], 'cut'], paint: { 'circle-radius': 7, 'circle-color': '#ffffff', 'circle-stroke-color': '#b91c1c', 'circle-stroke-width': 4 } }   // V151: the cuts (分割航線)
     ]);
     return st;
@@ -8654,7 +8659,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     return navGrow(navM([s1.lon, s1.lat], c) <= navM([s0.lon, s0.lat], c) ? 1 : 0, c);
   }
   // 復原: each change on this map first keeps the whole plan as it was (the same record as a calibration record's stash)
-  function navPush(label) { var o = { r: snapRoute(), pm: T.preMirror || null, label: label, cuts: (NR.cuts || []).slice() }; NAV.undo = (NAV.undo || []).concat([o]).slice(-30); return o; }
+  function navPush(label) { var o = { r: snapRoute(), pm: T.preMirror || null, label: label, cuts: (NR.cuts || []).map(function (k) { return Array.isArray(k) ? k : { c: k.c, d: k.d }; }) }; NAV.undo = (NAV.undo || []).concat([o]).slice(-30); return o; }
   function navKept(o) {   // after a change: an entry that changed nothing is dropped
     var u = NAV.undo || [];
     if (u[u.length - 1] === o && !o.cut && JSON.stringify(o.r) === JSON.stringify(snapRoute())) u.pop();
@@ -8669,7 +8674,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (o.date !== undefined) { S.date = o.date; S.start = o.start; }
     if (o.trip) { TRIP.days = o.trip.days; TRIP.cur = o.trip.cur; TRIP.undo = o.trip.u || null; TRIP.j = null; S.deadline = o.trip.dl; }   // V138: a day added here goes again
     restoreRoute(o.r); T.preMirror = o.pm; T.planNote = '';
-    navRtQ(null); if (NR.on === 'edit' && o.cuts) NR.cuts = o.cuts;   // V151
+    navRtQ(null); navRtPick(null); if (NR.on === 'edit' && o.cuts) NR.cuts = o.cuts;   // V151
     navPtClose(); applyInputs(); navRedraw(); NAV.uKey = JSON.stringify(snapRoute()); navBtns();
     navSay(_f('已復原：{0}。規劃分頁的時間表一起改回來了。', o.label));
   }
@@ -8682,12 +8687,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navRt').hidden = false; $('navBot').classList.add('edit'); navRtDraw(); NAV.map.resize();
   }
   function navRtClose() {
-    NR.on = ''; NR.wp = []; NR.legs = []; NR.no = 0; NR.cuts = []; navRtQ(null); navRtCancel();
+    NR.on = ''; NR.wp = []; NR.legs = []; NR.no = 0; NR.cuts = []; navRtQ(null); navRtPick(null); navRtCancel();
     if ($('navRt')) { $('navRt').hidden = true; $('navBot').classList.toggle('edit', !!NAV.pt); }
     navRtDraw(); if (NAV.map) NAV.map.resize();
   }
   function navRtMode(k) {
-    NR.on = k; NR.wp = []; NR.legs = []; NR.no = 0; NR.cuts = []; navRtQ(null);
+    NR.on = k; NR.wp = []; NR.legs = []; NR.no = 0; NR.cuts = []; navRtQ(null); navRtPick(null);
     $('navRtPick').hidden = true; $('navRtGo').hidden = false;
     $('navRtSplit').hidden = $('navRtDelT').hidden = k !== 'edit';   // V151
     $('navRtAdd').hidden = false; $('navRtNo').hidden = k !== 'new';   // V137: 加航點 in 修改 grows the route
@@ -8711,6 +8716,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     NR.wp.forEach(function (p) { fs.push({ type: 'Feature', properties: { k: 'wp' }, geometry: { type: 'Point', coordinates: p } }); });
     if (x && x.length > 1) fs.push({ type: 'Feature', properties: { k: 'x' }, geometry: { type: 'LineString', coordinates: x } });
     if (NR.on === 'edit') navCutsD().forEach(function (v) { var p = ptAt(T.trackRaw, v); fs.push({ type: 'Feature', properties: { k: 'cut' }, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }); });   // V151
+    if (NR.on === 'edit' && NR.p) NR.p.list.forEach(function (q, i) {   // V158: each pass in its colour; for 刪除航線 its whole stretch too
+      var c = NAV_PKC[i % NAV_PKC.length];
+      if (NR.p.act === 'del') { var ab = navRtPiece(q.d), cs = navCut(T.trackRaw, ab[0], ab[1]); if (cs.length > 1) fs.push({ type: 'Feature', properties: { k: 'pkl', c: c }, geometry: { type: 'LineString', coordinates: cs } }); }
+      fs.push({ type: 'Feature', properties: { k: 'pk', c: c }, geometry: { type: 'Point', coordinates: q.c } });
+    });
     src.setData({ type: 'FeatureCollection', features: fs });
   }
   function navSkyAt(x, y) {   // V141: at a steep tilt (up to 85°) a point of the map can be sky, where unproject gives no real place
@@ -8845,7 +8855,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var cps = T.cps.filter(function (c) { return c.kind !== 'hour' && c.kind !== 'km' && c.kind !== 'cut'; }).map(function (c) {
       var n = clone(c); n.d = c.kind === 'start' ? 0 : c.kind === 'end' ? total : Math.max(0, Math.min(total, f(c.d))); return n;
     });
-    var via = (T.parsed.via || []).filter(function (v) { var q = navProj(line, [v[1], v[0]]); return !q || q.m > 30 || q.d < 1 || q.d > navLen(line) - 1; });   // the waypoints off the new stretch, then its ends and the dropped spot
+    var via = (T.parsed.via || []).filter(function (v) { var q = navProj(line, [v[1], v[0]]); return !q || q.m > 30 || q.d < 1 || q.d > navLen(line) - 1; });
+    NR.cuts.forEach(function (k) { if (k && !Array.isArray(k) && k.d !== null) k.d = k.d <= A ? k.d : k.d >= B ? f(k.d) : null; });   // V158: the cuts keep their pass   // the waypoints off the new stretch, then its ends and the dropped spot
     [pA, { lon: fs[0], lat: fs[1] }, pB].forEach(function (p) { via.push([+p.lat.toFixed(6), +p.lon.toFixed(6)]); });
     S.cutSkip = (S.cutSkip || []).filter(function (v) { return v >= r0 && v <= r1; }).map(function (v) { return Math.round(f(v - r0)); });
     T.parsed = { name: T.parsed.name, pts: pts, wpts: T.parsed.wpts || [], via: navViaSort(pts, via) };
@@ -8864,17 +8875,51 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   // V151 (Shainy 2027-01-01): 修改現存航線 — 分割航線 cuts the route at the crosshair (只切段, or 後段成為新的一天); 刪除航線 takes out the stretch
   // between the cuts (or a cut and the start or end) around the crosshair; a middle stretch is joined again along the trails; its points stay [Unverified]
-  function navCutsD() {   // the cuts as track metres, in order (a cut no longer on the route is left out)
-    if (!T.trackRaw || !NR.cuts.length) return [];
-    var line = T.trackRaw.raw.map(function (p) { return [p.lon, p.lat]; }), tot = T.trackRaw.total;
-    return NR.cuts.map(function (c) { var q = navProj(line, c); return q && q.m < 30 && q.d > 1 && q.d < tot - 1 ? q.d : null; })
-      .filter(function (v) { return v !== null; }).sort(function (a, b) { return a - b; });
+  function navProjAll(pts, ll, lim, gap) {   // V158: every pass of polyline pts within lim m of ll, one spot each (passes more than gap m apart along it): [{ d, m }] by d
+    var kx = Math.cos(ll[1] * Math.PI / 180) * 111320, hit = [], s0 = 0, L2 = lim * lim;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], ax = (a[0] - ll[0]) * kx, ay = (a[1] - ll[1]) * 110574, vx = (b[0] - a[0]) * kx, vy = (b[1] - a[1]) * 110574, L = vx * vx + vy * vy;
+      var t = L ? Math.max(0, Math.min(1, -(ax * vx + ay * vy) / L)) : 0, ex = ax + t * vx, ey = ay + t * vy, e = ex * ex + ey * ey, l = Math.sqrt(L);
+      if (e <= L2) hit.push({ d: s0 + t * l, e: e });
+      s0 += l;
+    }
+    var out = [];
+    hit.forEach(function (h) { var o = out[out.length - 1]; if (o && h.d - o.last <= gap) { o.last = h.d; if (h.e < o.e) { o.e = h.e; o.d = h.d; } } else out.push({ d: h.d, e: h.e, last: h.d }); });
+    return out.map(function (o) { return { d: o.d, m: Math.sqrt(o.e) }; });
   }
-  function navRtAt(what) {   // the crosshair's spot on the route: { d, c }, else null (and says why)
+  function navCutsD() {   // the cuts as track metres, in order (a cut no longer on the route is left out); V158: a cut { c, d } keeps the pass nearest its d, so a cut on the way back stays on the way back
+    if (!T.trackRaw || !NR.cuts.length) return [];
+    var line = T.trackRaw.raw.map(function (p) { return [p.lon, p.lat]; }), tot = T.trackRaw.total, out = [];
+    NR.cuts = NR.cuts.map(function (k) { return Array.isArray(k) ? { c: k, d: null } : k; });
+    NR.cuts.forEach(function (k) {
+      var cs = navProjAll(line, k.c, 30, 60); if (!cs.length) return;
+      var b = cs[0]; if (k.d !== null) cs.forEach(function (q) { if (Math.abs(q.d - k.d) < Math.abs(b.d - k.d)) b = q; });
+      k.d = b.d; if (b.d > 1 && b.d < tot - 1) out.push(b.d);
+    });
+    return out.sort(function (a, b) { return a - b; });
+  }
+  function navRtAt(what) {   // the crosshair's spots on the route, one for each time the route passes there (V158): [{ d, c }], else null (and says why)
     var c = navCross(); if (!c) { navSay(_t('十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。')); return null; }
-    var line = T.trackRaw.raw.map(function (p) { return [p.lon, p.lat]; }), q = navProj(line, c);
-    if (!q || q.m > 30) { navSay(_f('十字游標不在路線上：對準路線再按「{0}」。', _t(what))); return null; }
-    var p = ptAt(T.trackRaw, q.d); return { d: q.d, c: [p.lon, p.lat] };
+    var line = T.trackRaw.raw.map(function (p) { return [p.lon, p.lat]; }), qs = navProjAll(line, c, 30, 60);
+    if (!qs.length) { navSay(_f('十字游標不在路線上：對準路線再按「{0}」。', _t(what))); return null; }
+    return qs.map(function (q) { var p = ptAt(T.trackRaw, q.d); return { d: q.d, c: [p.lon, p.lat] }; });
+  }
+  var NAV_PKC = ['#2563eb', '#f97316', '#16a34a', '#9333ea'];   // V158: the passes' colours
+  function navRtPiece(d) {   // the stretch 刪除航線 takes around d: between the cuts, the start and the end
+    var tot = T.trackRaw.total, A = 0, B = tot;
+    navCutsD().forEach(function (v) { if (v <= d && v > A) A = v; if (v > d && v < B) B = v; });
+    return [A, B];
+  }
+  function navRtPick(p) {   // V158: where the route passes the crosshair more than once (out and back the same way), one button for each pass, in the order walked; the map marks each
+    NR.p = p; if (!$('navRtP')) return;
+    var row = $('navRtP'); row.hidden = !p; $('navRtGo').hidden = !!p || !!NR.q || !NR.on;
+    if (!p) { row.innerHTML = ''; if (NR.on) navRtDraw(); return; }
+    row.innerHTML = p.list.map(function (q, i) {
+      var t = p.act === 'del' ? (function (ab) { return _f('第 {0} 次經過：刪 {1}–{2} km', i + 1, km(R(ab[0])), km(R(ab[1]))); })(navRtPiece(q.d)) : _f('第 {0} 次經過（{1} km）', i + 1, km(R(q.d)));
+      return '<button class="btn sm" type="button" data-p="' + i + '"><i class="navpk" style="background:' + NAV_PKC[i % NAV_PKC.length] + '"></i>' + esc(t) + '</button>';
+    }).join('') + '<button class="btn sm" type="button" data-p="-1">' + esc(_t('取消')) + '</button>';
+    $('navRtStat').textContent = _t('這裡路線經過不只一次：看地圖上的箭頭與色點，選要哪一次。');
+    navRtDraw();
   }
   function navRtQ(q) {   // the 只切段 / 後段成為新的一天 row in place of the usual buttons while a cut waits
     NR.q = q; if (!$('navRtQ')) return;
@@ -8884,7 +8929,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navRtSplit() {
     if (NR.busy || NR.on !== 'edit' || !T.track) return;
-    var q = navRtAt('分割航線'); if (!q) return;
+    var qs = navRtAt('分割航線'); if (!qs) return;
+    if (qs.length > 1) { navSay(''); navRtPick({ act: 'split', list: qs }); return; }
+    navRtSplitAt(qs[0]);
+  }
+  function navRtSplitAt(q) {
     if (q.d < 50 || q.d > T.trackRaw.total - 50) { navSay(_t('離起點或終點太近：兩邊至少各留 50 m 再切。')); return; }
     if (navCutsD().some(function (v) { return Math.abs(v - q.d) < 20; })) { navSay(_t('這裡已經有切點。')); return; }
     navSay(''); navRtQ(q);
@@ -8892,7 +8941,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navRtSplitGo(k) {
     var q = NR.q; navRtQ(null); if (!q || !k || NR.busy) return;
     if (k === 1) {
-      var o = navPush(_t('分割航線')); o.cut = true; NR.cuts.push(q.c); navKept(o); navRtDraw();
+      var o = navPush(_t('分割航線')); o.cut = true; NR.cuts.push({ c: q.c, d: q.d }); navKept(o); navRtDraw();
       navSay(_f('已在 {0} km 切開。要刪掉一段：在它的另一端也切開，再把十字游標移到那一段按「刪除航線」。', km(R(q.d)))); return;
     }
     if (T.stash) { navSay(_t('先按「回到原本的路線」（校準用紀錄載入中），再切換或調整行程的天。')); return; }
@@ -8911,11 +8960,16 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function navRtDelT() {
     if (NR.busy || NR.on !== 'edit' || !T.track) return;
-    var q = navRtAt('刪除航線'); if (!q) return;
-    var tot = T.trackRaw.total, A = 0, B = tot;
-    navCutsD().forEach(function (v) { if (v <= q.d && v > A) A = v; if (v > q.d && v < B) B = v; });
+    var qs = navRtAt('刪除航線'); if (!qs) return;
+    var tot = T.trackRaw.total;
+    if (!navCutsD().length) { navSay(_t('這條路線還沒有切點：先在要刪那一段的兩端按「分割航線」。')); return; }
+    if (qs.length > 1) { navSay(''); navRtPick({ act: 'del', list: qs }); return; }
+    navRtDelAt(qs[0]);
+  }
+  function navRtDelAt(q) {
+    var tot = T.trackRaw.total, ab = navRtPiece(q.d), A = ab[0], B = ab[1];
     if (A < 1 && B > tot - 1) { navSay(_t('這條路線還沒有切點：先在要刪那一段的兩端按「分割航線」。')); return; }
-    function drop() { NR.cuts = NR.cuts.filter(function (c) { var d = navProj(T.trackRaw.raw.map(function (p) { return [p.lon, p.lat]; }), c); return !(d && d.m < 30 && (Math.abs(d.d - A) < 1 || Math.abs(d.d - B) < 1)); }); }
+    function drop() { navCutsD(); NR.cuts = NR.cuts.filter(function (k) { return !(k.d !== null && (Math.abs(k.d - A) < 1 || Math.abs(k.d - B) < 1)); }); }
     var a0 = km(R(A)), b0 = km(R(B));
     if (A < 1 || B > tot - 1) {   // a stretch at the start or the end: the route is cut short there
       var o = navPush(_t('刪除航線')); drop();
@@ -8930,7 +8984,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var mid = navDense(g.pts);
       return navEle(mid.slice(1, -1)).then(function (zs) {
         if (zs.filter(function (z) { return z !== null; }).length < zs.length * 0.5) throw new Error('dem');
-        var cut = NR.cuts.slice(); drop(); var keepCuts = NR.cuts; NR.cuts = cut;   // the undo entry keeps the cuts as they were
+        var cut = NR.cuts.map(function (k) { return { c: k.c, d: k.d }; }); drop(); var keepCuts = NR.cuts; NR.cuts = cut;   // the undo entry keeps the cuts as they were
         navReplace(A, B, mid, zs, mid[mid.length >> 1], _t('刪除航線'));
         NR.cuts = keepCuts;
         navSay((why ? navWhy(why, ter) : '') + _f('已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位移到接上的路線，規劃分頁的時間表一起改了。', a0, b0, km(navLen(mid))));
@@ -8949,6 +9003,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var nc = [0]; for (i = 1; i < pts.length; i++) nc.push(nc[i - 1] + C.hav(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon));
     var total = nc[nc.length - 1], sc = total / ((B - A) || 1);
     function f(d) { return Math.max(0, Math.min(total, (d - A) * sc)); }   // old track metres → new
+    NR.cuts.forEach(function (k) { if (k && !Array.isArray(k) && k.d !== null) k.d = f(k.d); });   // V158
     var sec = [];
     (T.secsFull || []).forEach(function (q) {   // the sections on the part kept
       var a = Math.max(q.a, r0), b = Math.min(q.b, r1);
@@ -9411,6 +9466,11 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('navRtNew').addEventListener('click', function () { navRtMode('new'); }); $('navRtEdit').addEventListener('click', function () { navRtMode('edit'); });
     $('navRtAdd').addEventListener('click', function () { navRtAdd(); }); $('navRtNo').addEventListener('click', navRtNo); $('navRtOk').addEventListener('click', function () { navRtOk(false); }); $('navRtDay').addEventListener('click', function () { navRtOk(true); });
     $('navRtSplit').addEventListener('click', navRtSplit); $('navRtDelT').addEventListener('click', navRtDelT);   // V151
+    $('navRtP').addEventListener('click', function (e) {   // V158
+      var b = e.target.closest('[data-p]'); if (!b || !NR.p) return; var i = +b.getAttribute('data-p'), p = NR.p; navRtPick(null);
+      if (i < 0) return; var q = p.list[i];
+      if (p.act === 'split') navRtSplitAt(q); else navRtDelAt(q);
+    });
     $('navRtQ1').addEventListener('click', function () { navRtSplitGo(1); }); $('navRtQ2').addEventListener('click', function () { navRtSplitGo(2); }); $('navRtQ0').addEventListener('click', function () { navRtSplitGo(0); });
     window.addEventListener('resize', function () { if (NAV.map && dlg.open) { NAV.map.resize(); navCamSoon(); } });
   }
