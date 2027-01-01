@@ -8088,7 +8088,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       map.addImage('navblk', { width: 12, height: 12, data: new Uint8Array(576) });
       map.addSource('blk', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       var before = map.getLayer('tripw') ? 'tripw' : undefined;   // under the other days, the route and you
-      st.layers.forEach(function (l) { map.addLayer(JSON.parse(JSON.stringify(l)), before); });
+      st.layers.concat(TRIP_MAPX).forEach(function (l) { map.addLayer(JSON.parse(JSON.stringify(l)), before); });   // V162 (Shainy 2027-01-02): the overview's contour heights and named places here too
       map.addLayer({ id: 'blk', type: 'symbol', source: 'blk', layout: { 'icon-image': 'navblk', 'icon-allow-overlap': true, 'icon-ignore-placement': false, 'icon-rotation-alignment': 'viewport', 'icon-pitch-alignment': 'viewport' }, paint: { 'icon-opacity': 0 } });   // on top: placed first
       NAV.blk = true; NAV.usig = null; navBlk();
     }).catch(function () { /* no labels (an offline copy stored before V139): the map as before */ });
