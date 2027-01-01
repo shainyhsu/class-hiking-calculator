@@ -975,7 +975,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
         <button class="btn sm primary" id="navClose" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.75 3.75l8.5 8.5M12.25 3.75l-8.5 8.5"/></svg>關閉</button>
         <button type="button" class="hinfo" data-help="hpNav" aria-expanded="false" aria-controls="hpNav" aria-label="說明" title="說明">i</button>
       </div>
-      <div class="helppanel" id="hpNav" hidden><div class="hp-sec"><p class="hint">按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。</p><p class="hint">地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。</p><p class="hint">「分享」只送出一條短連結，不帶標題或其他文字；手機與平板交給訊息 App，電腦則複製連結。打開連結就直接進導航頁、在這一天（多日行程帶全部天數），以全螢幕顯示路線全覽並開始環繞；碰一下地圖或按「環繞」停下，按右下「縮小」回到一般畫面。</p><p class="hint">地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。</p><p class="hint">「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。</p><p class="hint">被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。</p><p class="hint">地圖右下最下面的「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤、十字游標與地圖上的按鈕；同一顆按鈕變成「縮小」，按它、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。地圖右上的「回到我的位置」在沒有跟著你時出現，按了就回到跟隨。</p></div></div>
+      <div class="helppanel" id="hpNav" hidden><div class="hp-sec"><p class="hint">按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。</p><p class="hint">「新增點」把點位加在十字游標下；十字游標不在航線上時，點位留在原處（點位編輯列顯示離航線幾公尺），時間依最近的航線位置估算。刪除或改走一段航線時，段內的點位也留在原處。</p><p class="hint">地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。</p><p class="hint">「分享」只送出一條短連結，不帶標題或其他文字；手機與平板交給訊息 App，電腦則複製連結。打開連結就直接進導航頁、在這一天（多日行程帶全部天數），以全螢幕顯示路線全覽並開始環繞；碰一下地圖或按「環繞」停下，按右下「縮小」回到一般畫面。</p><p class="hint">地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。</p><p class="hint">「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。</p><p class="hint">被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。</p><p class="hint">地圖右下最下面的「全螢幕」讓地圖佔滿畫面，只留上方的提示、羅盤、十字游標與地圖上的按鈕；同一顆按鈕變成「縮小」，按它、手機的返回鍵或 Esc 回到原來的樣子，地圖的角度與位置不變。地圖右上的「回到我的位置」在沒有跟著你時出現，按了就回到跟隨。</p></div></div>
       <form class="navpt" id="navPt" hidden>
         <div class="navhd"><p class="navpth" id="navPtH"></p><button type="button" class="hinfo" data-help="hpNavPt" aria-expanded="false" aria-controls="hpNavPt" aria-label="說明" title="說明">i</button></div>
         <div class="navptrow"><label>名稱<input id="navPtName" type="text" maxlength="60" autocomplete="off" enterkeyhint="done"></label><label id="navPtStopL">大休（分）<input id="navPtStop" type="number" min="0" step="5" inputmode="numeric"></label></div>
@@ -1103,6 +1103,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"下降": "Loss", "最高": "Highest", "移動": "Moving", "終點（營地）": "End (camp)"});   // V156
   Object.assign(EN, {"行進方向": "Direction"});   // V157
   Object.assign(EN, {"選擇經過的那一次": "Pick the pass", "第 {0} 次經過：刪 {1}–{2} km": "Pass {0}: delete km {1}–{2}", "第 {0} 次經過（{1} km）": "Pass {0} (km {1})", "這裡路線經過不只一次：看地圖上的箭頭與色點，選要哪一次。": "The route passes here more than once: look at the arrows and the coloured dots on the map, and pick the pass."});   // V158
+  Object.assign(EN, {"已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted; the route is now {2} km. The points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted and its ends joined again with {2} km; the points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "｜離航線 {0} m": " | {0} m off the route", "「新增點」把點位加在十字游標下；十字游標不在航線上時，點位留在原處（點位編輯列顯示離航線幾公尺），時間依最近的航線位置估算。刪除或改走一段航線時，段內的點位也留在原處。": "Add point puts a point under the crosshair; off the route it stays where it is (the point's editor shows how far off the route it is) and is timed from the nearest spot of the route. Deleting or re-routing a stretch leaves its points where they are too."});   // V159
   Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
@@ -5344,7 +5345,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       '<extensions><ctp:plan xmlns:ctp="' + CTP_NS + '">' + xmlEsc(JSON.stringify(planState())) + '</ctp:plan></extensions></metadata>'];   // V56: the plan, for 步程試算 itself
     var mine = [], grp = [], half = tr.total / 2, outBack = T.mirrored && !T.range;   // mine: [lat, lon, name]
     rows.forEach(function (r, i) {   // every point of the timetable, in the order walked
-      var p = ptAt(tr, r.cp.d), z = C.zAt(tr, r.cp.d), first = i === 0, isLast = i === rows.length - 1;
+      var p = cpPos(tr, r.cp), z = C.zAt(tr, r.cp.d), first = i === 0, isLast = i === rows.length - 1;
       var nm = String(r.cp.name || '').trim() || String(i), sym = r.cp.sym || '';
       var t = first ? _t('出發 ') + hm(r.dep) : _t('抵達 ') + hm(r.arr) + (r.stop > 0 && !isLast ? _f('，停 {0} 分，{1} 出發', Math.round(r.stop), hm(r.dep)) : '');
       mine.push({ lat: p.lat, lon: p.lon, name: r.cp.name, sym: sym });
@@ -6369,7 +6370,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + r0)]);
       if (auto || (cp.kind === 'user' && /^\d+(\.\d+)? km$/.test(cp.name))) cp.name = km(R(d)) + ' km';   // a name that only said where it was
       if (auto) cp.kind = 'user';
-      cp.d = d;
+      cp.d = d; delete cp.ll;   // V159: moved along the route, it is on it
       T.cps.sort(function (a, b) { return a.d - b.d; });
       render();
       undoMsg(_f('「{0}」移到 GPX {1} km（{2} m）。', cp.name, ((d + r0) / 1000).toFixed(2), nf(zFull(d + r0))));
@@ -7245,7 +7246,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var line = tr.raw.map(function (p) { return [p.lon, p.lat]; }), ze = tr.raw.map(function (p) { return isFinite(p.ele) ? +p.ele : 0; });
     var cps = LAST ? LAST.rows.map(function (r) { return r.cp; }) : T.cps;
     var pts = cps.map(function (cp, i) {
-      var p = ptAt(tr, cp.d);
+      var p = cpPos(tr, cp);
       var zz = C.zAt(tr, cp.d);
       return { lon: p.lon, lat: p.lat, i: i, name: cp.name || '', km: km(R(cp.d)), t: LAST && LAST.rows[i] ? hm(LAST.rows[i].arr) : '', z: nf(zz), zz: isFinite(zz) ? +zz : 0 };
     }).filter(function (q, i) { var k = cps[i].kind; return k !== 'hour' && k !== 'km'; });   // V125: no every-hour or every-km points in 3D, whatever the A4 shows
@@ -7633,15 +7634,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var pts = [];
     c.rows.forEach(function (r, j) {
       var k = r.cp.kind; if (k === 'hour' || k === 'km') return;   // as the 3D orbit (V125)
-      var p = ptAt(tr, r.cp.d), zz = C.zAt(tr, r.cp.d);
+      var p = cpPos(tr, r.cp), zz = C.zAt(tr, r.cp.d);
       pts.push({ i: j, id: r.cp.id, name: r.cp.name || '', d: r.cp.d, arr: r.arr, lon: p.lon, lat: p.lat, zz: isFinite(zz) ? +zz : 0, t: hm(r.arr), z: nf(zz) });
     });
     return { tr: tr, line: tr.raw.map(function (p) { return [p.lon, p.lat]; }), fc: skyFC(c, tr), pts: pts, rows: c.rows, m: c.m, buf: c.buf, sun: c.sun };
   }
-  function navKey(d) { return d.line.length + '|' + d.line[0] + '|' + d.line[d.line.length - 1] + '|' + d.pts.map(function (p) { return p.i + p.name + p.t; }).join(',') + '|' + d.fc.features.map(function (f) { return f.properties.ls + ':' + f.geometry.coordinates.length; }).join(','); }
+  function navKey(d) { return d.line.length + '|' + d.line[0] + '|' + d.line[d.line.length - 1] + '|' + d.pts.map(function (p) { return p.i + p.name + p.t + '@' + p.lon.toFixed(5) + ',' + p.lat.toFixed(5); }).join(',') + '|' + d.fc.features.map(function (f) { return f.properties.ls + ':' + f.geometry.coordinates.length; }).join(','); }
   function navBox(d) {
     var x0 = 180, x1 = -180, y0 = 90, y1 = -90;
-    d.line.forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });
+    d.line.concat(d.pts.map(function (p) { return [p.lon, p.lat]; })).forEach(function (q) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; });   // V159: points off the route in view too
     return [[x0, y0], [x1, y1]];
   }
   var NAV_SKY = { 'sky-color': '#5b9bdc', 'horizon-color': '#dcecf7', 'fog-color': '#e3edf3', 'sky-horizon-blend': 0.7, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.9, 'atmosphere-blend': 0 };   // V143 [Unverified]: zenith blue to a pale horizon, a thin haze only at the far edge of the ground
@@ -8064,8 +8065,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function navAdd() {   // 新增點: a point on the route under the crosshair, named by its km as on the profile, then its editor
     var m = NAV.map; if (!m || !NAV.ready || !T.track) return;
     var box = m.getContainer(), s = navSnap(box.clientWidth / 2, box.clientHeight / 2, navZs());
-    if (!s || s.px > NAV_CROSS) { navSay(_t('十字游標不在路線上：拖動地圖，讓路線在十字游標下面，再按「新增點」。')); return; }
-    var u = navPush(_t('新增點')), p = { d: s.d, name: km(R(s.d)) + ' km', kind: 'user', stop: 0, trans: false }, cp = addCp(p, true);
+    var off = null;   // V159 (Shainy 2027-01-02): a point need not be on the route: off it, it stays where the crosshair is and takes its time from the nearest spot of the route
+    if (!s || s.px > NAV_CROSS) {
+      var cc = navCross(); if (!cc) { navSay(_t('十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。')); return; }
+      var q0 = navProj(T.track.raw.map(function (x) { return [x.lon, x.lat]; }), cc); if (!q0) return;
+      s = { d: Math.max(0, Math.min(T.track.total, q0.d)) }; if (q0.m > 30) off = [+cc[0].toFixed(6), +cc[1].toFixed(6)];
+    }
+    var u = navPush(_t('新增點')), p = { d: s.d, name: km(R(s.d)) + ' km', kind: 'user', stop: 0, trans: false }; if (off) p.ll = off;
+    var cp = off ? (T.cps.push(Object.assign(p, { id: T.seq++ })), T.cps.sort(function (a, b) { return a.d - b.d; }), p) : addCp(p, true);
     render(); navBuild(); navKept(u);
     navPtOpen(cp.id, '');
     if (cp === p) { var f = $('navPtName'); try { f.focus(); f.select(); } catch (e) { /* no focus */ } }
@@ -8075,7 +8082,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     rows.forEach(function (r, j) { if (r.cp.id === id) i = j; });
     var r = rows[i];
     NAV.pt = id; NAV.ptDel = 0; clearTimeout(NAV.ptDelT);
-    $('navPtH').textContent = _f('第 {0} 點', i) + _t('｜') + km(R(cp.d)) + ' km' + (r ? _f('｜計畫 {0}', hm(i === 0 ? r.dep : r.arr)) : '');
+    var offm = cp.ll ? Math.round(C.hav(cp.ll[1], cp.ll[0], ptAt(T.track, cp.d).lat, ptAt(T.track, cp.d).lon)) : 0;   // V159
+    $('navPtH').textContent = _f('第 {0} 點', i) + _t('｜') + km(R(cp.d)) + ' km' + (offm > 30 ? _f('｜離航線 {0} m', nf(offm)) : '') + (r ? _f('｜計畫 {0}', hm(i === 0 ? r.dep : r.arr)) : '');
     $('navPtName').value = cp.name; $('navPtStop').value = cp.stop || 0;
     $('navPtStopL').hidden = cp.kind === 'end';   // as the timetable: the end has no 大休, the start and the end are not deleted
     $('navPtDel').hidden = cp.kind === 'start' || cp.kind === 'end'; $('navPtDel').textContent = _t('刪除');
@@ -8123,7 +8131,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     if (cp.kind === 'cut') S.cutSkip = (S.cutSkip || []).concat([Math.round(cp.d + r0)]);
     if (auto || (cp.kind === 'user' && /^\d+(\.\d+)? km$/.test(cp.name))) cp.name = km(R(d)) + ' km';   // a name that only said where it was
     if (auto) cp.kind = 'user';
-    cp.d = d; T.cps.sort(function (a, b) { return a.d - b.d; });
+    cp.d = d; delete cp.ll; T.cps.sort(function (a, b) { return a.d - b.d; });
     render(); navBuild(); navKept(u);
     navSay(_f('「{0}」移到 {1} km，規劃分頁的時間表一起改了。', cp.name, km(R(d))));
   }
@@ -8853,7 +8861,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
     var zS = r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), total = nc[nc.length - 1];
     var cps = T.cps.filter(function (c) { return c.kind !== 'hour' && c.kind !== 'km' && c.kind !== 'cut'; }).map(function (c) {
-      var n = clone(c); n.d = c.kind === 'start' ? 0 : c.kind === 'end' ? total : Math.max(0, Math.min(total, f(c.d))); return n;
+      var n = clone(c); n.d = c.kind === 'start' ? 0 : c.kind === 'end' ? total : Math.max(0, Math.min(total, f(c.d)));
+      if (c.kind !== 'start' && c.kind !== 'end' && c.d > A + 1 && c.d < B - 1) {   // V159: a point on the replaced stretch stays where it is; off the new line it keeps its place (ll)
+        var op = cpPos(tr, c), oq = navProj(line, [op.lon, op.lat]);
+        if (oq && oq.m > 30) n.ll = [+op.lon.toFixed(6), +op.lat.toFixed(6)]; else delete n.ll;
+      }
+      return n;
     });
     var via = (T.parsed.via || []).filter(function (v) { var q = navProj(line, [v[1], v[0]]); return !q || q.m > 30 || q.d < 1 || q.d > navLen(line) - 1; });
     NR.cuts.forEach(function (k) { if (k && !Array.isArray(k) && k.d !== null) k.d = k.d <= A ? k.d : k.d >= B ? f(k.d) : null; });   // V158: the cuts keep their pass   // the waypoints off the new stretch, then its ends and the dropped spot
@@ -8875,6 +8888,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   // V151 (Shainy 2027-01-01): 修改現存航線 — 分割航線 cuts the route at the crosshair (只切段, or 後段成為新的一天); 刪除航線 takes out the stretch
   // between the cuts (or a cut and the start or end) around the crosshair; a middle stretch is joined again along the trails; its points stay [Unverified]
+  function cpPos(tr, cp) { return cp && cp.ll ? { lon: cp.ll[0], lat: cp.ll[1] } : ptAt(tr, cp.d); }   // V159: a point off the route (ll) is shown where it is; its time comes from its nearest spot on the route (d)
   function navProjAll(pts, ll, lim, gap) {   // V158: every pass of polyline pts within lim m of ll, one spot each (passes more than gap m apart along it): [{ d, m }] by d
     var kx = Math.cos(ll[1] * Math.PI / 180) * 111320, hit = [], s0 = 0, L2 = lim * lim;
     for (var i = 1; i < pts.length; i++) {
@@ -8975,7 +8989,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var o = navPush(_t('刪除航線')); drop();
       var m = navKeep(A < 1 ? B : 0, A < 1 ? tot : A, true);
       navRedraw(); navKept(o); navRtDraw();
-      navSay(_f('已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位移到新的{3}旁，規劃分頁的時間表一起改了。', a0, b0, km(m), _t(A < 1 ? '起點' : '終點'))); return;
+      navSay(_f('已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。', a0, b0, km(m))); return;
     }
     var pa = ptAt(T.trackRaw, A), pb = ptAt(T.trackRaw, B), why = '', ter = 0;   // a middle stretch: its two ends joined again along the trails, else over the ground
     NR.busy = true; navSay(_t('正在找路…'));
@@ -8987,7 +9001,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         var cut = NR.cuts.map(function (k) { return { c: k.c, d: k.d }; }); drop(); var keepCuts = NR.cuts; NR.cuts = cut;   // the undo entry keeps the cuts as they were
         navReplace(A, B, mid, zs, mid[mid.length >> 1], _t('刪除航線'));
         NR.cuts = keepCuts;
-        navSay((why ? navWhy(why, ter) : '') + _f('已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位移到接上的路線，規劃分頁的時間表一起改了。', a0, b0, km(navLen(mid))));
+        navSay((why ? navWhy(why, ter) : '') + _f('已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。', a0, b0, km(navLen(mid))));
       });
     }).catch(function (e) {
       NR.err = e && (e.stack || e.message);   // read by the tests
@@ -9014,18 +9028,21 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
                  zEnd: b <= B + 1 && q.b <= r1 + 1 && isNum(q.zEnd) ? +q.zEnd : null });
     });
     if (sec.length) { sec[0].a = 0; sec[sec.length - 1].b = total; }
-    var zS = A < 1 && r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), cps = [], lo = [], hi = [];
+    var zS = A < 1 && r0 < 1 && isNum(T.zStart) ? +T.zStart : null, hadKm = hasKm(), cps = [], nl = pts.map(function (p) { return [p.lon, p.lat]; });
+    function stay(n, c) {   // V159 (Shainy 2027-01-02): a point on the part taken away stays where it is (ll), timed from its nearest spot of what is left
+      var op = cpPos(tr, c), q = navProj(nl, [op.lon, op.lat]);
+      n.d = q ? Math.max(1, Math.min(total - 1, q.d)) : 1; if (!q || q.m > 30) n.ll = [+op.lon.toFixed(6), +op.lat.toFixed(6)]; else delete n.ll;
+      cps.push(n);
+    }
     T.cps.forEach(function (c) {
       if (c.kind === 'hour' || c.kind === 'km' || c.kind === 'cut') return;
       var n = clone(c), own = c.name && c.name !== '起點' && c.name !== '終點' && c.name !== _t('起點') && c.name !== _t('終點');
-      if (c.kind === 'start') { if (A < 1) { n.d = 0; cps.push(n); } else if (mv && own) { n.kind = 'user'; lo.push(n); } return; }   // an end cut off: kept as a point when it has a name of its own
-      if (c.kind === 'end') { if (B > tr.total - 1) { n.d = total; cps.push(n); } else if (mv && own) { n.kind = 'user'; hi.push(n); } return; }
-      if (c.d >= A - 1 && c.d <= B + 1) { n.d = f(c.d); cps.push(n); } else if (mv) (c.d < A ? lo : hi).push(n);
+      if (c.kind === 'start') { if (A < 1) { n.d = 0; cps.push(n); } else if (mv && own) { n.kind = 'user'; stay(n, c); } return; }   // an end cut off: kept as a point when it has a name of its own
+      if (c.kind === 'end') { if (B > tr.total - 1) { n.d = total; cps.push(n); } else if (mv && own) { n.kind = 'user'; stay(n, c); } return; }
+      if (c.d >= A - 1 && c.d <= B + 1) { n.d = f(c.d); cps.push(n); } else if (mv) stay(n, c);
     });
     if (A >= 1) cps.push({ d: 0, name: _t('起點'), kind: 'start', stop: 0, trans: false, id: T.seq++ });
     if (B <= tr.total - 1) cps.push({ d: total, name: _t('終點'), kind: 'end', stop: 0, trans: false, id: T.seq++ });
-    lo.forEach(function (n, j) { n.d = Math.min(total, (j + 1) * C.STEP); cps.push(n); });   // in their order, 20 m apart, next to the new start
-    hi.forEach(function (n, j) { n.d = Math.max(0, total - (hi.length - j) * C.STEP); cps.push(n); });   // and next to the new end
     var line = pts.map(function (p) { return [p.lon, p.lat]; });
     var via = (T.parsed.via || []).filter(function (v) { var q = navProj(line, [v[1], v[0]]); return q && q.m <= 30; });
     [pA, pB].forEach(function (p) { via.push([+p.lat.toFixed(6), +p.lon.toFixed(6)]); });
