@@ -3415,24 +3415,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     document.body.classList.toggle('noroute', none);
     $('btnReverse').disabled = none; $('btnMirror').disabled = none;
     if (none) { renderEmpty(); renderTrip(); return; }
-    var tr = T.track, st = walkStats(tr, T.stats);   // V118: distance and gain count walking only
-    var b = buf();
-    PM = MP();
-    var m = C.applyBuffer(C.runModelV3(tr, T.secs, null, PM), b);
-    var mSun = C.applyBuffer(C.runModelV3(tr, T.secs, 'sun', PM), b), mRain = C.applyBuffer(C.runModelV3(tr, T.secs, 'rain', PM), b);
-    var startMin = parseHM(S.start); if (startMin === null) startMin = 450;
-    syncCuts();                  // v50
-    syncHours(m, b, startMin);   // v33
-    var rows = C.scheduleV3(T.cps, m, b, startMin);
-    var arrSun = C.scheduleV3(T.cps, mSun, b, startMin).pop().arr, arrRain = C.scheduleV3(T.cps, mRain, b, startMin).pop().arr;
-    var sun = null;
-    try { sun = C.sunDay(S.date || todayStr(), tr.raw[0].lat, tr.raw[0].lon, TZ); } catch (e) { sun = null; }
-    sun = terrainSun(sun, tr);   // v46
-    var ctx = { tr: tr, st: st, m: m, mSun: mSun, mRain: mRain, buf: b, rows: rows, sun: sun, startMin: startMin, arrSun: arrSun, arrRain: arrRain };
-    ctx.clocks = tr.x.map(function (d) { return C.clockAtV3(rows, m, b, d); });   // v51
-    var dlT = parseHM(S.deadline), tp = dlT !== null && rows[rows.length - 1].arr > dlT ? planTurn(dlT) : null; ctx.turn = turnAt(ctx, tp); ctx.turnNone = !!(tp && tp.none);   // V103, V106: what 依最晚抵達自動折返 would give
-    ctx.lit = sunBand(ctx, ctx.clocks);
-    groupSun(ctx);
+    var ctx = planCtx();   // V153: the plan's numbers apart from the page, so another day's pictures can be made
     LAST = ctx;
     if (!DEFER) DEFER_DUE = false;   // V123: a full render does the deferred work itself
     renderStatus(); renderSections(); renderSummary(ctx); renderTeam(); renderStrip(ctx); renderProfile(ctx); renderTable(ctx); renderCopy(ctx); foldSubs(ctx);
@@ -4404,6 +4387,27 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     src.pick = best || src; src.pickTrack = tr;
     return src.pick;
   }
+  function planCtx() {   // V153: renderNow's sums for the plan in T and S, without touching the page
+    var tr = T.track, st = walkStats(tr, T.stats);   // V118: distance and gain count walking only
+    var b = buf();
+    PM = MP();
+    var m = C.applyBuffer(C.runModelV3(tr, T.secs, null, PM), b);
+    var mSun = C.applyBuffer(C.runModelV3(tr, T.secs, 'sun', PM), b), mRain = C.applyBuffer(C.runModelV3(tr, T.secs, 'rain', PM), b);
+    var startMin = parseHM(S.start); if (startMin === null) startMin = 450;
+    syncCuts();                  // v50
+    syncHours(m, b, startMin);   // v33
+    var rows = C.scheduleV3(T.cps, m, b, startMin);
+    var arrSun = C.scheduleV3(T.cps, mSun, b, startMin).pop().arr, arrRain = C.scheduleV3(T.cps, mRain, b, startMin).pop().arr;
+    var sun = null;
+    try { sun = C.sunDay(S.date || todayStr(), tr.raw[0].lat, tr.raw[0].lon, TZ); } catch (e) { sun = null; }
+    sun = terrainSun(sun, tr);   // v46
+    var ctx = { tr: tr, st: st, m: m, mSun: mSun, mRain: mRain, buf: b, rows: rows, sun: sun, startMin: startMin, arrSun: arrSun, arrRain: arrRain };
+    ctx.clocks = tr.x.map(function (d) { return C.clockAtV3(rows, m, b, d); });   // v51
+    var dlT = parseHM(S.deadline), tp = dlT !== null && rows[rows.length - 1].arr > dlT ? planTurn(dlT) : null; ctx.turn = turnAt(ctx, tp); ctx.turnNone = !!(tp && tp.none);   // V103, V106: what 依最晚抵達自動折返 would give
+    ctx.lit = sunBand(ctx, ctx.clocks);
+    groupSun(ctx);
+    return ctx;
+  }
   function actWhen(ms, ref) {   // V119: M/D HH:MM in the plan's time zone; HH:MM alone on the same day as ref
     var d = new Date(ms + TZ * 3600e3), r = ref == null ? null : new Date(ref + TZ * 3600e3), hhmm = pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
     return r && r.getUTCFullYear() === d.getUTCFullYear() && r.getUTCMonth() === d.getUTCMonth() && r.getUTCDate() === d.getUTCDate() ? hhmm : (d.getUTCMonth() + 1) + '/' + d.getUTCDate() + ' ' + hhmm;
@@ -5176,7 +5180,38 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       return chain.then(function () { return out; });
     });
   }
-  var PREV_T = null, PREV_N = 0;
+  var PREV_T = null, PREV_N = 0, DAYSUN = new WeakMap();   // V153 DAYSUN: each kept day's own terrain sunrise / sunset
+  function dayPicDoc(o, land, k) {   // V153: a kept day's picture pages for the 多日輸出 preview, without switching the day on screen: T, LAST, PM, the terrain sun
+    // and the day's own S fields are swapped in only for the synchronous steps, so nothing else ever sees them [Unverified]
+    var kp = { T: T, LAST: LAST, PM: PM, TS: TSUN, date: S.date, start: S.start, dl: S.deadline, hs: S.hourSkip, cs: S.cutSkip };
+    var d = { T: null, L: null, PM: null, TS: DAYSUN.get(o) || { key: null, state: 'idle', res: null, promise: null, at: 0 },
+              date: (typeof o.date === 'string' && o.date) || S.date, start: (typeof o.start === 'string' && o.start) || S.start, dl: typeof o.deadline === 'string' ? o.deadline : '', hs: [], cs: [] };
+    function inn() { T = d.T; LAST = d.L; PM = d.PM; TSUN = d.TS; S.date = d.date; S.start = d.start; S.deadline = d.dl; S.hourSkip = d.hs; S.cutSkip = d.cs; }
+    function out() {
+      d.T = T; d.L = LAST; d.PM = PM; d.TS = TSUN; d.hs = S.hourSkip; d.cs = S.cutSkip; DAYSUN.set(o, d.TS);
+      T = kp.T; LAST = kp.LAST; PM = kp.PM; TSUN = kp.TS; S.date = kp.date; S.start = kp.start; S.deadline = kp.dl; S.hourSkip = kp.hs; S.cutSkip = kp.cs;
+    }
+    var cap = null, fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () { return null; }) : null;
+    inn();
+    try {
+      T = { name: '', fileName: '', reversed: false, range: null, mirrored: false, preMirror: null, undoTurn: null, isSample: false, warn: '', suggest: null, recorded: false, smooth: null,
+            planNote: '', secsFull: [], zStart: null, cps: [], seq: 1, stash: null, preSample: null, title: '' };
+      restoreRoute(o);
+      LAST = planCtx();
+      cap = picCharts(k || 3.5, (land ? PIC_WL : PIC_W) - 32, LAST);
+    } finally { out(); if (LAST) { renderStrip(LAST); renderProfile(LAST); } }   // picCharts put the kept day's charts back on the page: the day on screen returns
+    if (d.TS.state === 'busy' && d.TS.promise) d.TS.promise.then(schedulePreview);   // its terrain sun arrives later: draw again then
+    return Promise.all([loadImg(cap.strip.src), loadImg(cap.prof.src), fonts]).then(function (r) {
+      var doc; inn();
+      try { doc = buildPicDoc(cap, r[0], r[1], land, d.L); } finally { out(); }
+      return { n: doc.n, W: doc.W, H: doc.H, paint: function (cv, i, kk) { inn(); try { return doc.paint(cv, i, kk); } finally { out(); } } };
+    });
+  }
+  function tripDocs(docs) {   // V153: the days' pages one after another as one document
+    docs = docs.filter(Boolean);
+    return { n: docs.reduce(function (t, x) { return t + x.n; }, 0), W: docs[0].W, H: docs[0].H,
+             paint: function (cv, i, k) { for (var j = 0; j < docs.length; j++) { if (i < docs[j].n) return docs[j].paint(cv, i, k); i -= docs[j].n; } return cv; } };
+  }
   function routeTitle() { return T.title || T.name || T.fileName || _t('路線'); }   // V99: the plan picture's title can be typed; the file name stays the default
   function syncTitles() {   // V99
     var p = $('picTitle'), a = $('actTitle'), r = $('actTtlRow');
@@ -5195,12 +5230,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var land = S.picOri === 'l', my = ++PREV_N, dpr = Math.min(2, window.devicePixelRatio || 1);
     var PW = A4P[land ? 'l' : 'p'][0], kpx = wcss * dpr / PW;
     tripPrev(wcss, kpx, land);   // V138
-    function show(doc, bx, inf) {
+    function show(doc, bx, inf, x0) {   // V153 x0: pages before these (the 多日 overview)
+      x0 = x0 || 0;
       while (bx.children.length > doc.n) bx.removeChild(bx.lastChild);
       while (bx.children.length < doc.n) bx.appendChild(document.createElement('canvas'));
-      for (var i = 0; i < doc.n; i++) { var cv = bx.children[i]; doc.paint(cv, i, kpx); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _f('第 {0} 頁', i + 1)); }
+      for (var i = 0; i < doc.n; i++) { var cv = bx.children[i]; doc.paint(cv, i, kpx); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _f('第 {0} 頁', i + 1 + x0)); }
       var w = Math.round(doc.W * PT2PX), h = Math.round(doc.H * PT2PX);
-      inf.textContent = _f(land ? 'A4 橫式・{0} 頁・{1} × {2} px・300 dpi' : 'A4 直式・{0} 頁・{1} × {2} px・300 dpi', I18N.lang === 'en' ? (doc.n === 1 ? '1 page' : doc.n + ' pages') : doc.n, nf(w), nf(h));
+      inf.textContent = _f(land ? 'A4 橫式・{0} 頁・{1} × {2} px・300 dpi' : 'A4 直式・{0} 頁・{1} × {2} px・300 dpi', I18N.lang === 'en' ? (doc.n + x0 === 1 ? '1 page' : (doc.n + x0) + ' pages') : doc.n + x0, nf(w), nf(h));
     }
     function actPart() {   // V77: the 實走分析圖 under it
       var ab = $('actPages'), ai = $('actInfo');
@@ -5208,10 +5244,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       return makePicDoc(land, Math.max(1, kpx * 1.4), true).then(function (d2) { if (my !== PREV_N) return; $('actHead').hidden = false; $('btnActPic').hidden = false; $('btnActPdf').hidden = false; $('btnActSave').hidden = false; show(d2, ab, ai); });
     }
     if (!LAST) { box.replaceChildren(); info.textContent = ''; return Promise.resolve().then(actPart).catch(function () { /* preview only */ }); }   // V82: no route: only the walk; V111: the promise tells goAct when it is drawn
-    return makePicDoc(land, Math.max(1, kpx * 1.4)).then(function (doc) {
+    var kk = Math.max(1, kpx * 1.4);
+    return makePicDoc(land, kk).then(function (doc) {
       if (my !== PREV_N) return;
-      show(doc, box, info);
-      return actPart();
+      if (!tripMulti()) { show(doc, box, info); return actPart(); }
+      var docs = [], chain = Promise.resolve();   // V153: 多日輸出: every day's pages, in the trip's order, as the pictures and the PDF have them
+      TRIP.days.forEach(function (o, i) {
+        chain = chain.then(function () { if (my !== PREV_N) return null; return i === TRIP.cur ? doc : dayPicDoc(o, land, kk).catch(function () { return null; }); }).then(function (x) { docs.push(x); });
+      });
+      return chain.then(function () { if (my !== PREV_N) return; show(tripDocs(docs), box, info, 1); return actPart(); });
     }).catch(function () { /* preview only */ });
   }
   // ---------- v52: the state an example page opens with (saved by the save kit too) ----------
