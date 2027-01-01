@@ -271,6 +271,7 @@ td .del{min-width:28px}
 .tripdays{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}   /* V138: the days of a trip */
 .tripday{display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:7.5rem;padding:.45rem .7rem;border:1px solid var(--line);border-left:5px solid var(--dc);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:.86rem;line-height:1.35;cursor:pointer;text-align:left}
 .tripday b{font-size:.95rem}.tripday span{color:var(--ink2)}.tripday .nm{max-width:10.5rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}.tripday.on{background:var(--accent-soft);border-color:var(--accent);border-left-color:var(--dc)}
+.tripday{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.tripday.drag{opacity:.55;outline:2px dashed var(--accent);outline-offset:2px}.tripday.tgt{box-shadow:0 0 0 3px var(--accent)}   /* V152: hold a day and drag it to change the order */
 .triprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}#tripCard{position:relative}#tripCard>.hinfo{position:absolute;top:10px;right:10px}.tripdays{padding-right:36px}.tripsum{overflow-x:auto}.tripsum:empty{display:none}
 .triptbl{width:100%;border-collapse:collapse;font-size:.86rem;margin-top:10px;font-variant-numeric:tabular-nums}
 .triptbl th,.triptbl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.triptbl th{color:var(--ink2);font-weight:600}
@@ -1094,6 +1095,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"多日行程": "Multi-day trip", "行程的每一天": "Days of the trip", "＋ 加一天（GPX）": "+ Add a day (GPX)", "複製": "Copy", "單日輸出／多日輸出：行程有兩天以上時出現。單日輸出只輸出選取的這一天，和以前一樣；多日輸出的 PDF 與圖片先放一頁總覽（各天日期、距離、爬升、出發、抵達、地圖與剖面），再放每一天原本的頁面，連結與檔案帶全部天數。": "One day / All days: shown when the trip has two or more days. One day exports only the selected day, as before; All days puts one overview page first in the PDF and pictures (each day's date, distance, gain, start, arrival, map and profile), then each day's own pages, and the link and file carry every day.", "刪除這天": "Delete this day", "輸出範圍": "Output range", "單日輸出": "One day", "多日輸出": "All days", "加為新的一天": "Add as a new day", "取代這一天": "Replace this day", "{0}/{1}（{2}）": "{0}/{1} ({2})", "第 {0} 天": "Day {0}", "合計 {0} 天": "Total, {0} days", "天": "Day", "日期": "Date", "先按「回到原本的路線」（校準用紀錄載入中），再切換或調整行程的天。": "A calibration record is loaded: press Back to the original route first, then switch or change the trip's days.", "已複製為第 {0} 天（{1}）。": "Copied as day {0} ({1}).", "「複製」把選取的這天加在最後：日期是最後一天的隔天，出發時間相同。": " Copy adds the selected day after the last one: the next date, the same start time.", "已刪除第 {0} 天。": "Day {0} deleted.", "已加為第 {0} 天（{1}），出發時間與前一天相同；日期、時間在「行程設定」改。": "Added as day {0} ({1}), starting at the same time as the day before; change the date and time under Trip settings.", "一天一條路線。按「＋ 加一天（GPX）」載入下一天的路線，或在導航圖「規劃路線 → 規劃新航線」畫好後按「加為新的一天」。": "One route is one day. Press + Add a day (GPX) to load the next day's route, or draw one on the navigation map (Plan route, then Plan a new route) and press Add as a new day.", "點一天切換。日期、出發時間在「行程設定」改，只改選取的這一天。": "Tap a day to switch to it. Its date and start time are set under Trip settings and change only the selected day.", "＊這天是用之前的設定算的，點那天會重算。": " * Worked out with earlier settings; tap that day to work it out again.", "多日行程｜{0} 天": "Multi-day trip | {0} days", "共 {0} km，爬升 +{1} m": "{0} km in all, gain +{1} m", "＊用之前的設定算的": "* worked out with earlier settings", "多日總覽": "Trip overview", "_多日總覽": "_trip_overview", "_多日": "_trip", "｜{0} 天行程": " | {0}-day trip", "畫好按「加為新的一天」加進行程，或按「取代這一天」換掉這天的路線。": "When it is drawn, press Add as a new day to add it to the trip, or Replace this day to swap out this day's route.", "已加為第 {0} 天（{1}）：{2} km，規劃分頁的時間表已重算。": "Added as day {0} ({1}): {2} km; the timetable on the Plan tab is worked out."});   // V138: multi-day trip
   Object.assign(EN, {"按住地圖上的點位（圖釘或名稱）約半秒，就能沿路線拖動，放開就定位，時間表的時間一起重算；按「復原」可以退回。規劃路線（新航線、修改）與切換到其他天時也一樣。": "Hold a point on the map (its pin or its name) for about half a second to drag it along the route; it stays where you let go and the timetable's times are worked out again. Undo takes it back. This works the same while planning a route (new or changing one) and on any day of the trip.", "地圖上的地名、溪流、山名與高度、步道與公路名稱來自魯地圖，會讓開點位與名稱；第一次看到的字會存在這台裝置，下載離線地圖時一起存。": "The names of places, rivers and streams, peaks with their height, trails and roads come from Rudy Map and give way to the points and their labels. The letters are kept on this device once seen, and stored with the offline map when you download it.", "「分享」只送出一條短連結，不帶標題或其他文字；手機與平板交給訊息 App，電腦則複製連結。打開連結就直接進導航頁、在這一天（多日行程帶全部天數），以全螢幕顯示路線全覽並開始環繞；碰一下地圖或按「環繞」停下，按右下「縮小」回到一般畫面。": "Share sends only the short link, with no title or other text. On phones and tablets it goes to your messaging apps; on a computer the link is copied. Opening the link goes straight to this navigation map on this day (a multi-day trip carries every day), full screen, showing the whole route and orbiting; touch the map or tap Orbit to stop it, and Exit full screen at the bottom right brings back the usual view.", "正在準備分享…": "Getting the share ready…", "已複製導航連結。打開連結就直接進導航頁、在這一天。": "Navigation link copied. It opens straight into the navigation map on this day.", "已分享導航連結。": "Navigation link shared.", "連結好了，再按一次「分享」。": "The link is ready. Tap Share again."});   // V139
   Object.assign(EN, {"分割航跡": "Split track", "刪除航跡": "Delete track", "只切段": "Just split", "後段成為新的一天": "Second part as a new day", "要刪掉一段：十字游標對準路線，在那一段的兩端各按一次「分割航跡」，再把十字游標移到那一段按「刪除航跡」；段內的點位會留下。分割時可以選只切段，或把後段變成新的一天。": " To delete a stretch: aim the crosshair at the route and press Split track once at each end of it, then move the crosshair onto that stretch and press Delete track; the points on it stay. When splitting you can just split, or make the second part a new day.", "十字游標不在路線上：對準路線再按「{0}」。": "The crosshair is not on the route: aim it at the route and press {0} again.", "在 {0} km 切開：": "Split at km {0}:", "離起點或終點太近：兩邊至少各留 50 m 再切。": "Too close to the start or the end: leave at least 50 m on each side.", "這裡已經有切點。": "There is a split here already.", "已在 {0} km 切開。要刪掉一段：在它的另一端也切開，再把十字游標移到那一段按「刪除航跡」。": "Split at km {0}. To delete a stretch, split its other end too, then move the crosshair onto it and press Delete track.", "已在 {0} km 切開：後段成為第 {1} 天（{2}），地圖上以虛線顯示；這天留前段，規劃分頁的時間表已重算。": "Split at km {0}: the second part is now day {1} ({2}), shown dashed on the map; this day keeps the first part, and the timetable on the Plan tab is worked out again.", "之後各天的日期都往後一天。": " The later days each move one day later.", "這條路線還沒有切點：先在要刪那一段的兩端按「分割航跡」。": "This route has no splits yet: first press Split track at both ends of the stretch to delete.", "已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位移到新的{3}旁，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted; the route is now {2} km. The points on it moved next to the new {3}, and the timetable on the Plan tab changed with it.", "已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位移到接上的路線，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted and its ends joined again with {2} km; the points on it moved onto the new stretch, and the timetable on the Plan tab changed with it."});   // V151
+  Object.assign(EN, {"已把第 {0} 天移到第 {1} 天；日期跟著那天走，要改日期在「行程設定」。": "Day {0} moved to day {1}; its date moves with it. Change dates under Trip settings.", "按住一天約半秒，拖到另一天的位置放開，就能調換順序；日期跟著那天走，按「復原」退回。": " Hold a day for about half a second and drag it onto another day's place to change the order; its date moves with it, and Undo takes it back."});   // V152
   Object.assign(EN, {"環繞": "Orbit", "地圖右下的「環繞」讓畫面以十字游標為中心、照現在的傾斜與遠近一直轉（一圈 40 秒），碰一下地圖或再按「環繞」就停在當下；轉的時候按鈕是藍色。": "Orbit, at the bottom right of the map, keeps turning the view round the crosshair (40 seconds a turn), keeping the tilt and zoom you have now; touch the map or tap Orbit again and it stops right there. The button is blue while it turns."});   // V140
   Object.assign(EN, {"十字游標對著天空：把地圖往回傾一點，讓十字游標落在地面上。": "The crosshair is on the sky: tilt the map back a little so it is on the ground."});   // V141
   Object.assign(EN, {"擷取座標": "Copy coordinates", "已複製座標 {0}": "Coordinates copied: {0}", "複製這組座標：": "Copy these coordinates:", "十字游標對著天空，沒有座標可擷取。": "The crosshair is on the sky: there are no coordinates to copy.", "「擷取座標」把十字游標下地面的座標（緯度, 經度，小數 7 位）複製起來，可以貼到其他地圖或訊息；十字游標對著天空時不複製。": "Copy coordinates copies the place on the ground under the crosshair (latitude, longitude, 7 decimals), to paste into another map or a message; with the crosshair on the sky nothing is copied.", "被山脊擋住、從現在的角度看不到的點位，圖釘與名稱框改用虛線。": "A point hidden behind a ridge from this view has a dashed pin and name box."});   // V142
@@ -5677,6 +5679,39 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     d.splice(n, 1);
     tripSet(d, Math.min(n, d.length - 1), _f('已刪除第 {0} 天。', n + 1));
   }
+  function tripMove(a, b) {   // V152: day a goes to place b; each day keeps its own date, start and settings; the day on screen stays on screen
+    if (a === b || !tripOk()) return;
+    var d = tripMat(), cur = d[TRIP.cur];
+    TRIP.undo = { days: d.slice(), cur: TRIP.cur };
+    var x = d.splice(a, 1)[0]; d.splice(b, 0, x);
+    tripSet(d, d.indexOf(cur), _f('已把第 {0} 天移到第 {1} 天；日期跟著那天走，要改日期在「行程設定」。', a + 1, b + 1));
+  }
+  function tripDrag() {   // V152: hold a day button 0.45 s, then drag it onto another day's place; a short press still switches days
+    var box = $('tripDays'), g = null;
+    function at(x, y) { var e = document.elementFromPoint(x, y), t = e && e.closest && e.closest('.tripday'); return t && box.contains(t) ? +t.getAttribute('data-day') : -1; }
+    function mark(j) { box.querySelectorAll('.tripday').forEach(function (t) { t.classList.toggle('tgt', +t.getAttribute('data-day') === j && j !== g.i); }); }
+    function end(ok) {
+      if (!g) return; var h = g; g = null; clearTimeout(h.t);
+      window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', cc);
+      box.querySelectorAll('.tripday').forEach(function (t) { t.classList.remove('drag', 'tgt'); });
+      if (h.armed) { box.dataset.skip = '1'; setTimeout(function () { delete box.dataset.skip; }, 400); if (ok && h.to >= 0 && h.to !== h.i) tripMove(h.i, h.to); }
+    }
+    function mv(e) {
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.armed) { if (Math.abs(e.clientX - g.x) > 8 || Math.abs(e.clientY - g.y) > 8) end(false); return; }
+      g.to = at(e.clientX, e.clientY); mark(g.to);
+    }
+    function up(e) { if (g && e.pointerId === g.id) end(true); }
+    function cc(e) { if (g && e.pointerId === g.id) end(false); }
+    box.addEventListener('pointerdown', function (e) {
+      var b = e.target.closest('.tripday'); if (!b || g || e.button > 0 || TRIP.days.length < 2) return;
+      g = { i: +b.getAttribute('data-day'), id: e.pointerId, x: e.clientX, y: e.clientY, armed: false, to: -1, b: b };
+      g.t = setTimeout(function () { if (!g) return; g.armed = true; g.to = g.i; g.b.classList.add('drag'); if (navigator.vibrate) try { navigator.vibrate(15); } catch (er) { /* none */ } }, 450);
+      window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', cc);
+    });
+    box.addEventListener('touchmove', function (e) { if (g && g.armed) e.preventDefault(); }, { passive: false });   // a held day does not scroll the page
+    box.addEventListener('contextmenu', function (e) { if (e.target.closest('.tripday')) e.preventDefault(); });
+  }
   function tripBack() { var u = TRIP.undo; if (!u || !tripOk()) return; TRIP.undo = null; tripSet(u.days, u.cur, _t('已復原。')); }
   function tripAdd(file) {   // 加一天: a GPX becomes a new day after the last; with no route of its own yet (or the example) it is simply loaded
     if (!file) return;
@@ -5714,7 +5749,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     $('tripUndo').hidden = !TRIP.undo;
     say('tripHint', n < 2 ? _t('一天一條路線。按「＋ 加一天（GPX）」載入下一天的路線，或在導航圖「規劃路線 → 規劃新航線」畫好後按「加為新的一天」。')
       : _t('點一天切換。日期、出發時間在「行程設定」改，只改選取的這一天。') + (old ? _t('＊這天是用之前的設定算的，點那天會重算。') : ''));
-    $('tripHint').textContent += _t('「複製」把選取的這天加在最後：日期是最後一天的隔天，出發時間相同。');
+    $('tripHint').textContent += _t('「複製」把選取的這天加在最後：日期是最後一天的隔天，出發時間相同。') + (n > 1 ? _t('按住一天約半秒，拖到另一天的位置放開，就能調換順序；日期跟著那天走，按「復原」退回。') : '');
     if (n < 2) { $('tripSum').replaceChildren(); return; }
     rows.forEach(function (r) { if (r.s) { tot.m += r.s.m; tot.up += r.s.up; } });
     $('tripSum').innerHTML = '<table class="triptbl"><thead><tr><th>' + esc(_t('天')) + '</th><th>' + esc(_t('日期')) + '</th><th>' + esc(_t('距離')) + '</th><th>' + esc(_t('爬升')) + '</th><th>' + esc(_t('出發')) + '</th><th>' + esc(_t('抵達')) + '</th></tr></thead><tbody>'
@@ -5725,7 +5760,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function tripBind() {
     if (!$('tripCard')) return;
-    $('tripDays').addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b) tripGo(+b.getAttribute('data-day')); });
+    $('tripDays').addEventListener('click', function (e) { var b = e.target.closest('[data-day]'); if (b && !$('tripDays').dataset.skip) tripGo(+b.getAttribute('data-day')); });
+    tripDrag();   // V152
     $('tripFile').addEventListener('change', function (e) { tripAdd(e.target.files && e.target.files[0]); });
     $('tripCopy').addEventListener('click', tripCopy);
     $('tripDel').addEventListener('click', tripDel);
