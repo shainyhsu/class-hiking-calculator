@@ -38,7 +38,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE). The 
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V164 | 2027-01-02 08:47 | Share picture footers, the copied text and the GPX no longer carry the case number, version or link (案號…第 N 版…尚未分享 https://…); the day pages keep 步程試算 © and the page number, the overview keeps the tool link.
+- V164 | 2027-01-02 08:45 | Share picture footers, the copied text and the GPX no longer carry the case number, version or link (案號…第 N 版…尚未分享 https://…); the day pages keep 步程試算 © and the page number, the overview keeps the tool link.
 - V163 | 2027-01-02 08:26 | Export tab: with several days, a 計畫圖標題 (plan picture title) box for each day, labelled with its day and date, whichever day is on screen; a kept day's title is stored with it. Plan tab: a trip of one day no longer says 第 1 天 (day 1) on its card.
 - V162 | 2027-01-02 07:41 | Navigation map: the contour heights and the nearby named places (camps and huts green, shops, food and lodging orange, water blue, others grey) as on the multi-day overview map; their names give way to the pins and the points' labels like the map's other names.
 - V161 | 2027-01-02 07:33 | Navigation map: the route's cyan frame is taken off, so the frame shows the light at the planned walking time again (the brown-red core and the green arrows stay). Multi-day overview map: contour heights, and the nearby named places from the Rudy Map tiles (camps and huts in green, shops, food and lodging in orange, water in blue, others in grey) besides the peaks, streams, roads and place names. Drawing the other days' pages for the preview no longer puts a previous day back if the day on screen is switched meanwhile.
