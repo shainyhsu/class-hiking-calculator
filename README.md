@@ -38,7 +38,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE). The 
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
-- V168 | 2027-01-02 16:08 | Plan picture redesigned: a date and gear kicker, the title as a headline, one row of distance, gain, loss, moving time, start and arrival, quieter notes; a one-day plan has the navigation tab's 2D map filling the rest of page 1 instead of a separate overview page, the 1:1 strip stays with the profile; at most 18 pt of spare room between blocks, the rest at the page foot.
+- V168 | 2027-01-02 16:06 | Plan picture redesigned: a date and gear kicker, the title as a headline, one row of distance, gain, loss, moving time, start and arrival, quieter notes; a one-day plan has the navigation tab's 2D map filling the rest of page 1 instead of a separate overview page, the 1:1 strip stays with the profile; at most 18 pt of spare room between blocks, the rest at the page foot.
 - V167 | 2027-01-02 15:40 | Overview map (one-day and multi-day): the navigation tab's compass rose at the top centre, with room kept so the route and labels stay clear of it.
 - V166 | 2027-01-02 15:07 | One-day trips get the overview page too: the share pictures and PDF start with it (2D map as the navigation tab, the A4 profile, the table), titled with the route, file name ending _總覽.jpg; its map is fetched only once the page is scrolled into view.
 - V165 | 2027-01-02 14:31 | Save file (下載檔案) of a multi-day trip is named for the whole trip: 步程試算_N天行程_<first start>-<last end>_<first date>至<last date>.json, whichever day is on screen; one-day saves keep their old name.
