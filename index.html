@@ -5609,7 +5609,8 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     info.forEach(function (x, j) { if (!x.nd) return; line = line.concat(x.nd.line); fs = fs.concat(x.nd.fc.features); x.nd.pts.forEach(function (q, t) { pts.push({ q: q, day: sel[j], first: t === 0 }); }); });
     if (line.length < 2) return Promise.reject(new Error('line'));
     var Z = 1.35, cssW = Math.round(mapB[2] * Z), cssH = Math.round(mapB[3] * Z), pr = Math.max(1, k / Z);
-    return loadML().then(function (ml) {
+    var RS = 52, RI = null;   // V167 (Shainy 2027-01-02): the navigation tab's compass, top centre; the map is north up
+    return roseImg().then(function (im) { RI = im; }, function () { /* drawn without it */ }).then(loadML).then(function (ml) {
       if (ml.supported && !ml.supported()) throw new Error('webgl');
       return rmPrep({ line: line }, ml).then(function (rm) { return [ml, rm]; });
     }).then(function (a) {
@@ -5620,7 +5621,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         line.concat(pts.map(function (p) { return [p.q.lon, p.q.lat]; })).forEach(function (q) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); });
         var div = document.createElement('div'); div.style.cssText = 'position:fixed;left:-20000px;top:0;width:' + cssW + 'px;height:' + cssH + 'px;pointer-events:none';
         document.body.appendChild(div);
-        try { map = new ml.Map({ container: div, style: st, bounds: [[x0, y0], [x1, y1]], fitBoundsOptions: { padding: 40 }, interactive: false, attributionControl: false, fadeDuration: 0, pixelRatio: pr,
+        try { map = new ml.Map({ container: div, style: st, bounds: [[x0, y0], [x1, y1]], fitBoundsOptions: { padding: { top: 8 + RS + 6, bottom: 40, left: 40, right: 40 } }, interactive: false, attributionControl: false, fadeDuration: 0, pixelRatio: pr,
                                  preserveDrawingBuffer: true, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true } }); }
         catch (e) { div.remove(); no(new Error('webgl')); return; }
         map.on('styleimagemissing', function (e) { if (e.id === 'navArr') navArrImg(map); });
@@ -5632,7 +5633,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
             var g = cv.getContext('2d'), f = src.width / cssW, fu = getComputedStyle(document.documentElement).getPropertyValue('--font-ui').trim() || 'sans-serif';
             g.drawImage(src, 0, 0);
             g.setTransform(f, 0, 0, f, 0, 0);
-            var boxes = [];   // the points as the navigation tab marks them: a pin in the day's colour, its name and planned time beside it where there is room; each day's start its day number
+            var boxes = [[cssW / 2 - RS * 39 / 72, 4, cssW / 2 + RS * 39 / 72, 8 + RS]];   // V167: the compass's place; the points as the navigation tab marks them: a pin in the day's colour, its name and planned time beside it where there is room; each day's start its day number
             pts.forEach(function (p) {
               var xy = map.project([p.q.lon, p.q.lat]), c = DAYC[p.day % DAYC.length];
               g.lineWidth = 2; g.strokeStyle = '#fff'; g.fillStyle = c; g.beginPath(); g.arc(xy.x, xy.y, p.first ? 8 : 4.5, 0, 2 * Math.PI); g.fill(); g.stroke();
@@ -5656,6 +5657,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
               g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = '#1f2328'; g.font = '700 10px ' + fu; g.fillText(t1, put[0] + 4, put[1] + 11);
               g.fillStyle = '#57606a'; g.font = '400 9px ' + fu; g.fillText(t2, put[0] + 4, put[1] + 21);
             });
+            if (RI) { var R2 = RS * 80 / 72; g.drawImage(RI, cssW / 2 - R2 / 2, 8 + RS / 2 - R2 / 2, R2, R2); }   // its viewBox has room for the N
             var c0 = map.getCenter(), mpp = 40075016.686 * Math.cos(c0.lat * Math.PI / 180) / (512 * Math.pow(2, map.getZoom()));
             ok({ cv: cv, mpp: mpp, cssW: cssW });
           } catch (e) { no(e); }
@@ -7625,6 +7627,15 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   // where north runs on screen at the map's centre, read from the map's own projection, so the tilt is counted. topoFit()
   // keeps the track and pins under the compass below its band and topoSides() starts the labels below it; if anything still
   // reaches in, the compass fades so that it shows through.
+  var ROSE_IM = null;
+  function roseImg() {   // V167: the compass rose (ROSE, north up) as an image for the overview map
+    if (!ROSE_IM) ROSE_IM = new Promise(function (ok, no) {
+      var sv = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 80 80" width="240" height="240">' + ROSE.replace('<text>N</text>', '<text x="0" y="-32.5" font-family="Georgia,\'Times New Roman\',serif" font-style="italic" font-weight="700" font-size="13" fill="#b91c1c" text-anchor="middle" dominant-baseline="central" paint-order="stroke" stroke="#f1e6d0" stroke-width="2.4">N</text>') + '</svg>';
+      var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ROSE_IM = null; no(new Error('rose')); };
+      im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(sv);
+    });
+    return ROSE_IM;
+  }
   function roseSize(W) { return W < 480 ? 52 : 60; }   // the rose with its N reaches 39/72 of this from its centre
   function topoRose(vis, P, lh, V, K) {
     var rose = TOPO.lay.querySelector('.tprose'), m = TOPO.map, c = TOPO.c, d = TOPO.d; if (!rose || !c || !d) return;
