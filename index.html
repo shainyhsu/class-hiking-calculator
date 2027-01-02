@@ -5350,7 +5350,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     function ll(p) { return 'lat="' + (+p.lat).toFixed(6) + '" lon="' + (+p.lon).toFixed(6) + '"'; }
     var L = ['<?xml version="1.0" encoding="UTF-8"?>',
       _t('<gpx version="1.1" creator="步程試算 © 2026 shainyhsu" xmlns="http://www.topografix.com/GPX/1/1">').replace(/>$/, ' xmlns:locus="http://www.locusmap.eu">'),   // V75: Locus turn actions
-      '<metadata><name>' + xmlEsc(name) + '</name><desc>' + xmlEsc(_f('{0}（{1}）{2} 出發，{3} 抵達｜移動 {4}｜{5}', ds, WD[dd.getDay()], hm(c.startMin), hm(last.arr), durZh(c.m.total * 60), wxText())) + '</desc>' + (function () { var cs = (window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null); return cs && !cs.mod ? '<link href="' + xmlEsc(cs.url) + '"><text>' + xmlEsc(cs.label) + '</text></link>' : ''; })() + '<time>' + new Date().toISOString() + '</time>' +
+      '<metadata><name>' + xmlEsc(name) + '</name><desc>' + xmlEsc(_f('{0}（{1}）{2} 出發，{3} 抵達｜移動 {4}｜{5}', ds, WD[dd.getDay()], hm(c.startMin), hm(last.arr), durZh(c.m.total * 60), wxText())) + '</desc>' + '<time>' + new Date().toISOString() + '</time>' +
       '<extensions><ctp:plan xmlns:ctp="' + CTP_NS + '">' + xmlEsc(JSON.stringify(planState())) + '</ctp:plan></extensions></metadata>'];   // V56: the plan, for 步程試算 itself
     var mine = [], grp = [], half = tr.total / 2, outBack = T.mirrored && !T.range;   // mine: [lat, lon, name]
     rows.forEach(function (r, i) {   // every point of the timetable, in the order walked
@@ -7019,7 +7019,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var ta = $('copyText'), msg = $('copyMsg');
       function fallback() { ta.focus(); ta.select(); msg.textContent = _t('已選取全文，請用系統的複製。'); }
       try {
-        var cs = (window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null), txt = ta.value + (cs ? '\n\n' + cs.label + (cs.mod ? '' : '\n' + cs.url) : '');   // V69: which case and version
+        var txt = ta.value;   // V164: no case, version or link in the copied text
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { msg.textContent = _t('已複製。'); }, fallback);
         else fallback();
       } catch (err) { fallback(); }
