@@ -5277,7 +5277,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       if (my !== PREV_N) return;
       if (!tripOut()) {   // V166: a one-day trip: its overview page first
         show(doc, box, info, tripOne() ? 1 : 0);
-        if (tripOne()) tripAssets(land, kpx).then(function (A) { if (my === PREV_N && A) tripPrev(wcss, kpx, land, A); });
+        if (tripOne()) whenSeen($('tripPrevBox'), function () { if (my === PREV_N) tripAssets(land, kpx).then(function (A) { if (my === PREV_N && A) tripPrev(wcss, kpx, land, A); }); });   // the map only once the page is in view
         return actPart();
       }
       var docs = [], chain = Promise.resolve();   // V153: every day's pages, in the trip's order, as the pictures and the PDF have them; V154: the ticked days
@@ -5515,6 +5515,13 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function tripMulti(act) { return !act && TRIP.days.length > 1 && tripSel().length > 1; }   // the overview page and several days
   function tripOne(act) { return !act && TRIP.days.length < 2; }   // V166 (Shainy 2027-01-02): a one-day trip gets the overview page too
   function tripOv(act) { return tripMulti(act) || tripOne(act); }
+  var SEEN = null;   // V166: fn() once el is in view (a one-day overview's map is not fetched for a share card nobody scrolled to)
+  function whenSeen(el, fn) {
+    if (SEEN) { SEEN.disconnect(); SEEN = null; }
+    if (!el || typeof IntersectionObserver !== 'function') return fn();
+    SEEN = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { SEEN.disconnect(); SEEN = null; fn(); } });
+    SEEN.observe(el);
+  }
   function tripOut(act) { if (act || TRIP.days.length < 2) return false; var a = tripSel(); return a.length > 1 || a[0] !== TRIP.cur; }   // V154: anything but the day on screen alone
   function tripLines() { return TRIP.days.map(function (o, i) { return i === TRIP.cur ? dayLine() : ((o.ln && o.ln.pts) || dayLineOf(o)); }); }
   var TA = { key: null, p: null };   // V160: the overview's map and charts, kept while nothing in them changes
