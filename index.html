@@ -5137,7 +5137,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var top = pi ? TOPY + RUN : TOPY, spare = lim - ends[pi];
       if (pg.length > 1 && spare > 0 && spare <= 0.35 * (lim - top)) pg.forEach(function (e, j) { e.y += spare * j / (pg.length - 1); });
     });
-    var N = pages.length, foot = _t('步程試算 © 2026 shainyhsu'), CS = (window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null), fF = function (w, z) { return w + ' ' + z + 'px ' + fu; };
+    var N = pages.length, foot = _t('步程試算 © 2026 shainyhsu'), fF = function (w, z) { return w + ' ' + z + 'px ' + fu; };
     return {
       W: PW, H: PH, n: N,
       paint: function (cv, i, k) {
@@ -5155,8 +5155,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
         });
         g.fillStyle = col['--line']; g.fillRect(M0, BOTY - FOOT + 4, CWp, 0.6);
         g.font = fF(400, 7.2); g.fillStyle = col['--ink2']; g.textBaseline = 'alphabetic';
-        var ft = foot, pgw = N > 1 ? 40 : 0;   // V69: the case and version, and the link to the newest when it fits
-        if (CS) { ft += '｜' + CS.label; if (!CS.mod && g.measureText(ft + '  ' + CS.url).width < CWp - pgw) ft += '  ' + CS.url; }
+        var ft = foot;   // V164: no case, version or link in the picture footer
         g.textAlign = 'left'; g.fillText(ft, M0, BOTY - 2);
         if (N > 1) { g.textAlign = 'right'; g.fillText(I18N.lang === 'en' ? 'Page ' + (i + 1) + ' of ' + N : (i + 1) + '／' + N, M0 + CWp, BOTY - 2); }
         return cv;
@@ -5825,8 +5824,6 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     txt(_f('合計 {0} 天', n), cx(0), yt, fs, 700, ink, 'left', cw(0) + cw(1) + cw(2));
     txt(km(tot.m) + ' km', cx(3), yt, fs, 700); txt('+' + nf(tot.up) + ' m', cx(4), yt, fs, 700); txt('−' + nf(tot.dn) + ' m', cx(5), yt, fs, 700);
     if (tot.zx > -1e9) txt(nf(tot.zx) + ' m', cx(6), yt, fs, 700); if (tot.mv > 0) txt(dur(tot.mv), cx(7), yt, fs, 700);
-    var stp = window.__savekit && window.__savekit.stamp ? window.__savekit.stamp() : null;
-    if (stp) txt(stp.label + '　' + stp.url, M, H - 30, 7.5, 400, ink2, 'left', W - 2 * M);
     txt(_t('步程試算') + '　https://shainyhsu.github.io/class-hiking-calculator/' + (rows.some(function (r) { return r.old; }) ? '　' + _t('＊用之前的設定算的') : ''), M, H - 20, 7.5, 400, ink2, 'left', W - 2 * M);
   }
   function tripPrev(wcss, kpx, land, A) {   // the overview page above the day's pages, when 多日輸出; V160 A: its map and joined profile
