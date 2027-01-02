@@ -1,6 +1,7 @@
 # Hike Time Estimator: changelog
 
 Newest first. Each update of the page is one version. Times are Taiwan time (UTC+8).
+- V166 | 2027-01-02 15:03 | One-day trips get the overview page too: the share pictures and PDF start with it (2D map as the navigation tab, the A4 profile, the table), titled with the route, file name ending _總覽.jpg.
 - V165 | 2027-01-02 14:31 | Save file (下載檔案) of a multi-day trip is named for the whole trip: 步程試算_N天行程_<first start>-<last end>_<first date>至<last date>.json, whichever day is on screen; one-day saves keep their old name.
 - V164 | 2027-01-02 08:45 | Share picture footers, the copied text and the GPX no longer carry the case number, version or link (案號…第 N 版…尚未分享 https://…); the day pages keep 步程試算 © and the page number, the overview keeps the tool link.
 - V163 | 2027-01-02 08:26 | Export tab: with several days, a 計畫圖標題 (plan picture title) box for each day, labelled with its day and date, whichever day is on screen; a kept day's title is stored with it. Plan tab: a trip of one day no longer says 第 1 天 (day 1) on its card.
