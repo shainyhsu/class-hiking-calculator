@@ -900,7 +900,8 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
     <h2 id="hCopy" tabindex="-1">匯出<button type="button" class="hinfo" data-help="hpShare" aria-expanded="false" aria-controls="hpShare" aria-label="說明" title="說明">i</button></h2>
     <div class="helppanel" id="hpShare" hidden><div class="hp-sec"><p class="hint">圖片（A4 JPG）：匯出 A4 圖片，下方可預覽。直式適合手機閱讀，橫式適合呈現較寬的路線剖面。實走分析圖完成後可用「儲存圖片」直接存到本機。<br>PDF：同樣的 A4 頁面合成一個 PDF 檔，多頁也只有一個檔案；每頁的 JPG 原樣放進 PDF，不再壓縮。訊息 App 傳圖片時常會壓縮畫質，改傳 PDF 檔，對方打開就是 300 dpi 原圖。<br>複製全文：複製純文字時間表，適合登山計畫報備與訊息分享。<br>GPX：匯出的 GPX 包含路線軌跡、整點計劃經過點、地標點及其預計時間，可匯入其他登山 App，顯示路線與時間點。同名、同圖示且相距 30 m 內的航點會合併。同一位置若有多次經過，名稱會附上時間，例如「左轉 09:44」、「右轉 13:14」。<br>分段時間（JSON）：路線每 20 m 一段，附路況、路況係數 η 與預計移動分鐘；載入實走紀錄時另附實際移動分鐘。給路線剖面比較的負荷卡算步速與熱量。<br>輸出哪幾天：行程有兩天以上時出現，每天一個勾選框，勾哪幾天，圖片與 PDF 就輸出哪幾天。勾兩天以上時，先放一頁總覽（各天日期、距離、爬升、出發、抵達、地圖與剖面），再依行程順序放每一天的頁面，下方預覽也一樣。只勾畫面上這一天時，連結與檔案只帶這一天，和以前的單日輸出一樣；其他勾法，連結與檔案帶全部天數。</p></div></div>
     <div class="tripout" id="tripOut" role="group" aria-label="輸出哪幾天" hidden></div>
-    <div class="ttlrow"><label for="picTitle">計畫圖標題</label><input type="text" id="picTitle" maxlength="80" autocomplete="off" spellcheck="false"></div>
+    <div class="ttlrow" id="picTtlRow"><label for="picTitle">計畫圖標題</label><input type="text" id="picTitle" maxlength="80" autocomplete="off" spellcheck="false"></div>
+    <div id="picTitles" role="group" aria-label="各天計畫圖標題" hidden></div>
     <div class="tools">
       <span class="picgrp"><span class="seg" role="radiogroup" aria-label="圖片方向"><input type="radio" name="pori" id="poP" value="p" checked><label for="poP">直式</label><input type="radio" name="pori" id="poL" value="l"><label for="poL">橫式</label></span><span class="picbtns"><button class="btn primary" id="btnPic" type="button" data-umami-event="hike-export" data-umami-event-as="jpg" data-umami-event-of="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.25" y="3" width="11.5" height="10" rx="1.5"/><path d="M2.75 11.25 6 8l2.5 2.5 1.75-1.75 3 3"/><circle cx="10.5" cy="5.9" r="1"/></svg><span id="btnPicTxt">下載圖片</span></button><button class="btn" id="btnPdf" type="button" data-umami-event="hike-export" data-umami-event-as="pdf" data-umami-event-of="plan"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9 1.75H4.5A1.75 1.75 0 0 0 2.75 3.5v9a1.75 1.75 0 0 0 1.75 1.75h7a1.75 1.75 0 0 0 1.75-1.75V6z"/><path d="M9 1.75V6h4.25"/><path d="M5.5 9.25h5M5.5 11.75h3.5"/></svg><span id="btnPdfTxt">下載 PDF</span></button></span></span>
       <button class="btn" id="btn3d" type="button" data-umami-event="hike-share" data-umami-event-as="3d"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.75 12.75 6 5.5l2.4 3.6 1.6-2.1 4.25 5.75z"/><path d="M8 2.25v1.5M11.9 3.6l-1 1.1M4.1 3.6l1 1.1"/></svg>分享3D影片</button>
@@ -5228,6 +5229,14 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   function syncTitles() {   // V99
     var p = $('picTitle'), a = $('actTitle'), r = $('actTtlRow');
     if (p && document.activeElement !== p) { p.value = T.title || ''; p.placeholder = T.name || T.fileName || _t('路線'); }
+    var box = $('picTitles'), many = TRIP.days.length > 1;   // V163 (Shainy 2027-01-02): several days: a title box for each, whichever day is on screen
+    if (box) {
+      $('picTtlRow').hidden = many; box.hidden = !many;
+      if (many && !box.contains(document.activeElement)) box.innerHTML = TRIP.days.map(function (o, i) {
+        var cur = i === TRIP.cur, v = cur ? (T.title || '') : (o && o.title) || '', ph = cur ? (T.name || T.fileName || _t('路線')) : (o && (o.name || o.fileName)) || _t('路線'), dt = cur ? S.date : o && o.date;
+        return '<div class="ttlrow"><label for="picTitle' + i + '">' + esc(_f('第 {0} 天', i + 1) + ' ' + dayLbl(dt)) + '</label><input type="text" id="picTitle' + i + '" data-t="' + i + '" maxlength="80" autocomplete="off" spellcheck="false" value="' + esc(v) + '" placeholder="' + esc(ph) + '"></div>';
+      }).join('');
+    }
     if (a) { r.hidden = !ACT; if (ACT && document.activeElement !== a) { a.value = (T.act && T.act.title) || ''; a.placeholder = actDefTitle(); } }
   }
   function actDefTitle() { return ACT ? enRecordName((ACT.c.alone ? ACT.c.name : (T.name || T.fileName)) || _t('路線')) + _t('（實際行程）') : ''; }
@@ -6105,7 +6114,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var rows = tripRows(), old = rows.some(function (r) { return r.old; }), tot = { m: 0, up: 0 };
     $('tripDays').innerHTML = rows.map(function (r) {
       var s = r.s;
-      return '<button type="button" class="tripday' + (r.cur ? ' on' : '') + '" role="tab" aria-selected="' + r.cur + '" data-day="' + r.i + '" style="--dc:' + DAYC[r.i % DAYC.length] + '"><b>' + esc(_f('第 {0} 天', r.i + 1)) + '</b>' + (s ? '<span class="nm">' + esc(s.nm) + '</span>' : '') + '<span>' + esc(dayLbl(r.date)) + '</span>'
+      return '<button type="button" class="tripday' + (r.cur ? ' on' : '') + '" role="tab" aria-selected="' + r.cur + '" data-day="' + r.i + '" style="--dc:' + DAYC[r.i % DAYC.length] + '">' + (n < 2 ? (s ? '<b>' + esc(s.nm) + '</b>' : '') : '<b>' + esc(_f('第 {0} 天', r.i + 1)) + '</b>' + (s ? '<span class="nm">' + esc(s.nm) + '</span>' : '')) + '<span>' + esc(dayLbl(r.date)) + '</span>'
         + '<span>' + esc((r.start || '') + (s ? ' → ' + hm(s.arr) : '') + (r.old ? '＊' : '')) + '</span>' + (s ? '<span>' + esc(km(s.m) + ' km　+' + nf(s.up) + ' m') + '</span>' : '') + '</button>';
     }).join('');
     $('tripDel').hidden = n < 2;
@@ -6996,6 +7005,12 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       var d = b.closest('details.fold'); if (show && d && !d.open) d.open = true;
     }, true);
     $('picTitle').addEventListener('input', function () { T.title = this.value.trim().slice(0, 80); save(); schedulePreview(); if (LAST) renderCopy(LAST); });   // V99
+    $('picTitles').addEventListener('input', function (e) {   // V163: each day's own title; a kept day's is stored with it
+      var f = e.target.closest('[data-t]'); if (!f) return; var i = +f.getAttribute('data-t'), v = f.value.trim().slice(0, 80);
+      if (i === TRIP.cur) { T.title = v; $('picTitle').value = v; if (LAST) renderCopy(LAST); }
+      else { var o = TRIP.days[i]; if (!o) return; o.title = v; if (o.sum) o.sum.nm = v || o.name || o.fileName || _t('路線'); TRIP.j = null; TA.key = null; }
+      save(); renderTrip(); schedulePreview();
+    });
     $('actTitle').addEventListener('input', function () { if (T.act) T.act.title = this.value.trim().slice(0, 80); save(); schedulePreview(); });   // V131: the walk record and its title are saved with the work  // V91: always save the completed walk picture locally
     $('actFile').addEventListener('change', function (e) { handleActFile(e.target.files && e.target.files[0]); });
     $('actClear').addEventListener('click', function () { T.act = null; $('actError').hidden = true; render(); });
