@@ -1105,6 +1105,7 @@ details.fold>.foldbody{display:grid;gap:12px;margin-top:14px;min-width:0}
   Object.assign(EN, {"行進方向": "Direction"});   // V157
   Object.assign(EN, {"步程試算_{0}天行程_": "HikeTime_{0}-day_trip_", "至": "_to_"});   // V165
   Object.assign(EN, {"_總覽": "_overview"});   // V166
+  Object.assign(EN, {"地圖載入中…": "Loading the map…", "地圖沒有畫出來（需要網路與 WebGL）": "The map could not be drawn (it needs the network and WebGL)", "另搭車 {0} km": "plus {0} km by vehicle"});   // V168
   Object.assign(EN, {"選擇經過的那一次": "Pick the pass", "第 {0} 次經過：刪 {1}–{2} km": "Pass {0}: delete km {1}–{2}", "第 {0} 次經過（{1} km）": "Pass {0} (km {1})", "這裡路線經過不只一次：看地圖上的箭頭與色點，選要哪一次。": "The route passes here more than once: look at the arrows and the coloured dots on the map, and pick the pass."});   // V158
   Object.assign(EN, {"已刪除 {0}–{1} km 這段，路線剩 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted; the route is now {2} km. The points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "已刪除 {0}–{1} km 這段，兩端重新接上 {2} km；段內的點位留在原處，時間依最近的航線位置估算，規劃分頁的時間表一起改了。": "Km {0}–{1} deleted and its ends joined again with {2} km; the points on it stay where they are, timed from the nearest spot of the route, and the timetable on the Plan tab changed with it.", "｜離航線 {0} m": " | {0} m off the route", "「新增點」把點位加在十字游標下；十字游標不在航線上時，點位留在原處（點位編輯列顯示離航線幾公尺），時間依最近的航線位置估算。刪除或改走一段航線時，段內的點位也留在原處。": "Add point puts a point under the crosshair; off the route it stays where it is (the point's editor shows how far off the route it is) and is timed from the nearest spot of the route. Deleting or re-routing a stretch leaves its points where they are too."});   // V159
   Object.assign(EN, {"地圖沒有畫出來（需要網路與 WebGL）；路線與時間見下方剖面與表格。": "The map could not be drawn (it needs the network and WebGL); see the profile and the table below for the route and times."});   // V160
@@ -4860,6 +4861,23 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       headerMeta = _f('{0}（{1}）{2} 出發，{3} 抵達', day, WD[dd.getDay()], hm(pointRows[0].dep), hm(last.arr));
       metricLine = _f('{0} km｜爬升 {1} m｜下降 {2} m｜移動 {3}｜休息 {4}（{5} 次）', km(R(A.db) - R(A.da)), nf(A.up), nf(A.dn), durZh(V.mv), durZh(V.st), V.n) + (V.gap ? _t('｜紀錄中斷 ') + durZh(V.gap) : '');
     }
+    if (!act) {   // V168 (Shainy 2027-01-02, "Patagonia 總編輯的品味"): a kicker line, the title as a headline, one row of the numbers that matter, a hairline
+      var kick = _f('{0}（{1}）', day, WD[dd.getDay()]) + '　' + gearText0 + (c.st.rideKm ? '　' + _f('另搭車 {0} km', km(c.st.rideKm)) : ''), kickF = '600 12px ' + fu;
+      text(fit(kick, kickF, CW), X, titleY + 14, kickF, col['--ink2']);
+      var hlF = '700 30px ' + fu; if (tw(title, hlF) > CW) hlF = '700 ' + Math.max(18, Math.floor(30 * CW / tw(title, hlF))) + 'px ' + fu;
+      text(title, X, titleY + 50, hlF, col['--ink']);
+      var stats = [[_t('距離'), km(R(c.tr.total) - (c.st.rideKm || 0)) + ' km'], [_t('爬升'), '+' + nf(c.st.up) + ' m'], [_t('下降'), '−' + nf(c.st.dn) + ' m'], [_t('移動'), dur(c.m.total * 60)], [_t('出發'), hm(c.startMin)], [_t('抵達'), hm(last.arr)]];
+      var sw = CW / stats.length, sy = titleY + 66;
+      ops.push(function (g) { g.fillStyle = col['--ink']; g.fillRect(X, sy, CW, 1.2); });
+      stats.forEach(function (it, i) {
+        var sx = X + i * sw;
+        if (i) ops.push(function (g) { g.fillStyle = col['--line']; g.fillRect(sx - 8, sy + 10, 0.8, 38); });
+        text(it[0], sx, sy + 22, '600 11px ' + fu, col['--ink2']);
+        text(it[1], sx, sy + 46, '700 20px ' + fnum, col['--ink']);
+      });
+      ops.push(function (g) { g.fillStyle = col['--line']; g.fillRect(X, sy + 58, CW, 0.8); });
+      y = sy + 60;
+    } else {
     // Keep the title and its metadata on one full-width line; shrink both together instead of wrapping either side.
     var headerTextW = tw(title, '700 20px ' + fu) + headerGap + tw(headerMeta, '600 15px ' + fu), headerScale = Math.min(1, CW / headerTextW);
     var titleF = '700 ' + Math.max(13, Math.floor(20 * headerScale)) + 'px ' + fu, metaF = '600 ' + Math.max(11, Math.floor(15 * headerScale)) + 'px ' + fu;
@@ -4871,6 +4889,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var metricDisplay = fit(metricLine, metricF, CW);
     text(metricDisplay, X + CW - tw(metricDisplay, metricF), y + 19, metricF, col['--ink2']);
     y += 19;
+    }
 
     var leftHeads = [], rightHeads = [];
     if (!act) {
@@ -4890,6 +4909,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     }
     // Sunrise, terrain-shaded sunrise/sunset, sunset and dusk belong at the end of the right column.
     if (c.sun) sunLines(c.sun, true).forEach(function (ln) { rightHeads.push([ln, '400 13px ' + fu, col['--ink2'], 19]); });
+    if (!act) [leftHeads, rightHeads].forEach(function (L) { L.forEach(function (h) { h[1] = '400 12px ' + fu; h[3] = 17; }); });   // V168: the notes under the numbers, one quiet size
     function drawHeadColumn(list, x0, y0) {
       var yy = y0;
       list.forEach(function (h) { wrap(h[0], h[1], headerW).forEach(function (ln) { yy += h[3]; text(ln, x0, yy, h[1], h[2]); }); });
@@ -4899,8 +4919,31 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var leftY = drawHeadColumn(leftHeads, X, y), rightCondY = drawHeadColumn(rightHeads, X + headerW + headerGap, y);
     y = Math.max(leftY, rightCondY);
     y += 12; cut();
+    if (!act && PICMAP.slot) {   // V168: a one-day plan: the navigation tab's 2D map on its own page, no separate overview
+      var P1 = A4P[land ? 'l' : 'p'], hd = blocks.reduce(function (t, b) { return t + b.h; }, 0);
+      var mh = Math.max(240, Math.floor((P1[1] - 2 * 28.35 - 22) / ((P1[0] - 2 * 28.35) / CW) - hd - 18)), ym = y, MI = PICMAP.im;   // the rest of page 1
+      DMASP[land ? 'l' : 'p'] = mh / CW;
+      ops.push(function (g) {
+        if (MI) {
+          var iw = MI.cv.width, ih = MI.cv.height, ba = mh / CW, sw = iw, sh = ih;
+          if (ba < ih / iw) sh = iw * ba; else sw = ih / ba;   // cropped to the room, centred
+          g.drawImage(MI.cv, (iw - sw) / 2, (ih - sh) / 2, sw, sh, X, ym, CW, mh); g.strokeStyle = col['--line']; g.lineWidth = 0.8; g.strokeRect(X, ym, CW, mh);
+          var mpl = MI.mpp * MI.cssW * (sw / iw) / CW, nice = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], L = nice[0];
+          nice.forEach(function (v) { if (v / mpl <= CW * 0.22) L = v; });
+          var bx = X + 12, by = ym + mh - 12, bw = L / mpl;
+          g.fillStyle = 'rgba(255,255,255,0.85)'; g.fillRect(bx - 6, by - 16, bw + 56, 22);
+          g.strokeStyle = col['--ink']; g.lineWidth = 1.4; g.beginPath(); g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + bw, by); g.lineTo(bx + bw, by - 5); g.stroke();
+          g.font = '400 11px ' + fu; g.fillStyle = col['--ink']; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText(L >= 1000 ? (L / 1000) + ' km' : L + ' m', bx + bw + 6, by);
+        } else {
+          g.fillStyle = col['--surface2'] || '#f6f8fa'; g.fillRect(X, ym, CW, mh); g.strokeStyle = col['--line']; g.lineWidth = 0.8; g.strokeRect(X, ym, CW, mh);
+          g.font = '400 13px ' + fu; g.fillStyle = col['--ink2']; g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText(PICMAP.fail ? _t('地圖沒有畫出來（需要網路與 WebGL）') : _t('地圖載入中…'), X + CW / 2, ym + mh / 2); g.textBaseline = 'alphabetic';
+        }
+      });
+      y += mh + 14; cut();
+    }
     // charts
-    var ys = y; ops.push(function (g) { g.drawImage(imS, X, ys, cap.strip.w, cap.strip.h); }); y += cap.strip.h + 6; cut();
+    var ys = y; ops.push(function (g) { g.drawImage(imS, X, ys, cap.strip.w, cap.strip.h); }); y += cap.strip.h + 6; if (!(PICMAP.slot && !act)) cut();   // V168: with the map the 1:1 strip goes with the profile
     var yp = y; ops.push(function (g) { g.drawImage(imP, X, yp, cap.prof.w, cap.prof.h); }); y += cap.prof.h + 4;
     var profOps = ops, profH = y; ops = []; y = 0;   // the profile and its legend stay together
     // legend: only what this route shows
@@ -5143,7 +5186,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     OX = M0 + CWp * (1 - SH) / 2;
     pages.forEach(function (pg, pi) {   // V70: spread the room left on a page between its blocks, unless the page is mostly empty
       var top = pi ? TOPY + RUN : TOPY, spare = lim - ends[pi];
-      if (pg.length > 1 && spare > 0 && spare <= 0.35 * (lim - top)) pg.forEach(function (e, j) { e.y += spare * j / (pg.length - 1); });
+      if (pg.length > 1 && spare > 0 && spare <= 0.35 * (lim - top)) { var st = Math.min(spare / (pg.length - 1), 18); pg.forEach(function (e, j) { e.y += st * j; }); }   // V168: at most 18 pt between blocks, the rest at the foot
     });
     var N = pages.length, foot = _t('步程試算 © 2026 shainyhsu'), fF = function (w, z) { return w + ' ' + z + 'px ' + fu; };
     return {
@@ -5170,11 +5213,28 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
       }
     };
   }
-  function makePicDoc(land, k, act) {   // V77: act = the 實走分析圖
+  function makePicDoc(land, k, act, wait) {   // V77: act = the 實走分析圖; V168 wait: draw the one-day map first (pictures, PDF); the preview draws it when it is in view
     var c = act ? (ACT && ACT.c) : LAST;
     if (!c) return Promise.reject(new Error('nothing to draw'));
     var cap = picCharts(k || 3.5, (land ? PIC_WL : PIC_W) - 32, c), fonts = document.fonts && document.fonts.ready ? document.fonts.ready.catch(function () { return null; }) : null;
-    return Promise.all([loadImg(cap.strip.src), loadImg(cap.prof.src), fonts]).then(function (r) { return buildPicDoc(cap, r[0], r[1], land, c); });
+    var mp = !act && tripOne() ? (wait ? dayMap(land, k || 3.5) : Promise.resolve(DM.key === dmKey(land) ? DM.im : null)) : Promise.resolve(undefined);
+    return Promise.all([loadImg(cap.strip.src), loadImg(cap.prof.src), fonts, mp.catch(function () { return null; })]).then(function (r) {
+      function build(im) { PICMAP = { slot: r[3] !== undefined, im: im || null, fail: DM.fail && DM.key === dmKey(land) }; try { return buildPicDoc(cap, r[0], r[1], land, c); } finally { PICMAP = { slot: false, im: null }; } }
+      var doc = build(r[3]);
+      if (wait && r[3] !== undefined && DM.key !== dmKey(land)) return dayMap(land).catch(function () { return null; }).then(build);   // V168: the room came out another shape: the map again at that shape
+      return doc;
+    });
+  }
+  var PICMAP = { slot: false, im: null }, DM = { key: null, p: null, im: null, fail: false };   // V168: the one-day page's map, kept while the route and its times stay the same
+  var DMASP = { p: 1.1, l: 0.42 };   // V168: height ÷ width of the room page 1 leaves the map, from the last page drawn
+  function dmKey(land) { return JSON.stringify([land, Math.round(DMASP[land ? 'l' : 'p'] * 50), tripKey(), daySum(), LAST && LAST.rows.map(function (r) { return [r.cp.name, r.cp.d, r.arr]; })]); }
+  function dayMap(land, k) {
+    var key = dmKey(land);
+    if (DM.key === key && DM.p && (DM.im || DM.fail || DM.busy)) return DM.p;
+    var W0 = (land ? PIC_WL : PIC_W) - 32, H0 = Math.round(W0 * DMASP[land ? 'l' : 'p']);   // the room page 1 leaves it
+    DM = { key: key, im: null, fail: false, busy: true };
+    DM.p = tripMap([{ nd: navData() }], [TRIP.cur], [0, 0, W0, H0], 3.5).then(function (m) { if (DM.key === key) { DM.im = m; DM.busy = false; } return m; }, function (e) { if (DM.key === key) { DM.fail = true; DM.busy = false; } return null; });
+    return DM.p;
   }
   function setDpi(blob, dpi) {   // JFIF density: dots per inch
     return blob.arrayBuffer().then(function (b) {
@@ -5186,7 +5246,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     });
   }
   function makePictures(land, act) {   // A4 at 300 dpi: 2,480 × 3,508 px a page
-    return makePicDoc(land, 3.5, act).then(function (doc) {
+    return makePicDoc(land, 3.5, act, true).then(function (doc) {
       var out = [], chain = Promise.resolve();
       for (var i = 0; i < doc.n; i++) (function (i) {
         chain = chain.then(function () {
@@ -5275,9 +5335,9 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var kk = Math.max(1, kpx * 1.4);
     return makePicDoc(land, kk).then(function (doc) {
       if (my !== PREV_N) return;
-      if (!tripOut()) {   // V166: a one-day trip: its overview page first
-        show(doc, box, info, tripOne() ? 1 : 0);
-        if (tripOne()) whenSeen($('tripPrevBox'), function () { if (my === PREV_N) tripAssets(land, kpx).then(function (A) { if (my === PREV_N && A) tripPrev(wcss, kpx, land, A); }); });   // the map only once the page is in view
+      if (!tripOut()) {
+        show(doc, box, info);
+        if (tripOne() && !(DM.key === dmKey(land) && (DM.im || DM.fail))) whenSeen(box, function () { if (my === PREV_N) dayMap(land).then(function () { if (my === PREV_N) schedulePreview(); }); });   // V168: the page's map once it is in view
         return actPart();
       }
       var docs = [], chain = Promise.resolve();   // V153: every day's pages, in the trip's order, as the pictures and the PDF have them; V154: the ticked days
@@ -5438,7 +5498,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var land = S.picOri === 'l', msg = $(act ? 'actMsg' : 'copyMsg');   // V82: the walk's messages under its own row (the plan's tools are hidden without a route)
     if (act ? !ACT : !LAST) return;   // V82: the walk needs no route
     msg.textContent = act ? _t('製作實走分析圖中…') : _t('製作圖片中…');
-    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripOut(act) || tripOne(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
+    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripOut(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
       var files = null;
       try { files = list.map(function (o) { return new File([o.blob], o.name, { type: 'image/jpeg' }); }); } catch (e) { files = null; }
       function saveAll() { list.forEach(function (o, i) { setTimeout(function () { saveBlob(o.blob, o.name, msg); }, i * 700); }); }
@@ -5490,7 +5550,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
     var land = S.picOri === 'l', msg = $(act ? 'actMsg' : 'copyMsg'), name = '', title = '';
     if (act ? !ACT : !LAST) return;
     msg.textContent = _t('製作 PDF 中…');
-    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripOut(act) || tripOne(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
+    waitTerrain(3000, act).then(function () { if (act) renderAct(); return tripOut(act) ? tripPictures(land) : makePictures(land, act); }).then(function (list) {
       name = picName(land, 0, 1, act).replace(/\.jpg$/, tripMulti(act) ? _t('_多日') + '.pdf' : '.pdf');
       title = _t('步程試算｜') + (act ? ((T.act && T.act.title) || actDefTitle()) : routeTitle()) + (tripMulti(act) ? _f('｜{0} 天行程', tripSel().length) : '');
       return Promise.all(list.map(function (o) { return o.blob.arrayBuffer(); }));
@@ -5514,7 +5574,6 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function tripMulti(act) { return !act && TRIP.days.length > 1 && tripSel().length > 1; }   // the overview page and several days
   function tripOne(act) { return !act && TRIP.days.length < 2; }   // V166 (Shainy 2027-01-02): a one-day trip gets the overview page too
-  function tripOv(act) { return tripMulti(act) || tripOne(act); }
   var SEEN = null;   // V166: fn() once el is in view (a one-day overview's map is not fetched for a share card nobody scrolled to)
   function whenSeen(el, fn) {
     if (SEEN) { SEEN.disconnect(); SEEN = null; }
@@ -5852,7 +5911,7 @@ var SAMPLE = {"name": "四季公墓→巨木登山口後 239 m 營地", "pts": [
   }
   function tripPrev(wcss, kpx, land, A) {   // the overview page above the day's pages, when 多日輸出; V160 A: its map and joined profile
     var bx = $('tripPrevBox'); if (!bx) return;
-    if (!tripOv() || !LAST) { bx.replaceChildren(); return; }
+    if (!tripMulti() || !LAST) { bx.replaceChildren(); return; }
     var cv = bx.firstChild || bx.appendChild(document.createElement('canvas'));
     tripPaint(cv, kpx, land, A || (TA.p && TA.done === TA.key ? TA.a : null)); cv.style.width = wcss + 'px'; cv.setAttribute('aria-label', _t('多日總覽'));
   }
