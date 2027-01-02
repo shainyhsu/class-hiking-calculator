@@ -38,6 +38,7 @@ Copyright (c) 2026 Shainy Hsu. All rights reserved. See [LICENSE](LICENSE). The 
 
 Newest first. Times are Taiwan time (UTC+8). Also kept in [CHANGELOG.md](CHANGELOG.md).
 
+- V167 | 2027-01-02 15:42 | Overview map (one-day and multi-day): the navigation tab's compass rose at the top centre, with room kept so the route and labels stay clear of it.
 - V166 | 2027-01-02 15:07 | One-day trips get the overview page too: the share pictures and PDF start with it (2D map as the navigation tab, the A4 profile, the table), titled with the route, file name ending _總覽.jpg; its map is fetched only once the page is scrolled into view.
 - V165 | 2027-01-02 14:31 | Save file (下載檔案) of a multi-day trip is named for the whole trip: 步程試算_N天行程_<first start>-<last end>_<first date>至<last date>.json, whichever day is on screen; one-day saves keep their old name.
 - V164 | 2027-01-02 08:45 | Share picture footers, the copied text and the GPX no longer carry the case number, version or link (案號…第 N 版…尚未分享 https://…); the day pages keep 步程試算 © and the page number, the overview keeps the tool link.
